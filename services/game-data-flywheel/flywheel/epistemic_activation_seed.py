@@ -35,6 +35,7 @@ from flywheel.epistemic_campaign_flywheel import (
     export_epistemic_flywheel_streams,
     validate_stream_record_schema_exclusivity,
 )
+from flywheel.epistemic_routes import GATE5_CASES, gate5_trace, valid_two_hop_target
 from flywheel.exporter.atomic_sft_packer import (
     audit_atomic_sample_m2_6,
     canonicalize_v32_prompt_mode_signals,
@@ -305,7 +306,7 @@ _ABSTRACT_SEED_SCENARIOS: tuple[_AbstractSeedScenario, ...] = (
 )
 
 
-def _render_abstract_seed_png(path: Path, spec: _AbstractSeedScenario) -> None:
+def _render_abstract_seed_png(path: Path, spec: _AbstractSeedScenario, *, rings: int = 0) -> None:
     """Render a clean, domain-agnostic geometric UI frame (zero external canary text in pixels)."""
     path.parent.mkdir(parents=True, exist_ok=True)
     img = Image.new("RGB", (640, 360), spec.bg_rgb)
@@ -320,6 +321,9 @@ def _render_abstract_seed_png(path: Path, spec: _AbstractSeedScenario) -> None:
     # Two interactive controls corresponding to e1 / e2
     draw.rectangle([120, 270, 280, 320], fill=spec.accent_rgb)
     draw.rectangle([360, 270, 520, 320], fill=(96, 108, 124))
+    for index in range(rings):
+        radius = 42 + 12 * index
+        draw.ellipse((460 - radius, 155 - radius, 460 + radius, 155 + radius), outline=spec.accent_rgb, width=4)
     img.save(path)
 
 
@@ -1234,12 +1238,13 @@ def _build_seed_user_prompt(
     e1_name: str,
     e2_name: str,
     scratchpad_lines: Sequence[str] = (),
+    changed: bool = True,
 ) -> str:
     parts = [
         "<image>",
         f"Goal: {goal_text}",
         f"Step {step_index} | mode=mixed | hash={surface_hash} | viewport=1280x800 | activeDialog=false | hasCanvas=true",
-        "Surface Diff Since Previous Step:\nchanged=true",
+        f"Surface Diff Since Previous Step:\nchanged={str(changed).lower()}",
         f"Visible Text:\n[status] {visible_status}",
         f"Working Memory:\n{wm_digest}",
         (
@@ -1758,6 +1763,88 @@ def _build_epistemic_restraint_and_routing_rows(
     return restraint_sft, routing_dpo
 
 
+def _build_indicator_routes(
+    spec: _AbstractSeedScenario, base_meta: dict[str, Any], root: Path,
+) -> list[dict[str, Any]]:
+    """Keep both first-hop choices and all counterfactual continuations in the same split."""
+    rows = []
+    location = spec.location_code
+    paths = {}
+    for rings in (1, 2):
+        rel = f"images/epistemic_seeds/{location}_{rings}.png"
+        _render_abstract_seed_png(root / rel, spec, rings=rings)
+        paths[rings] = rel
+
+    for case in ("search", "consult", *GATE5_CASES):
+        follow_up = case in GATE5_CASES
+        trace = gate5_trace(location, case if follow_up else "fresh")
+        goal = trace["unresolvedQuestion"]
+        prior = trace["prior"]
+        current = trace["current"] if case != "search" else prior
+        step = current["stepIndex"]
+        status = current["visibleTexts"][0]
+        changed = current["surfaceHash"] != prior["surfaceHash"]
+        history = "两种不同的本地探测均与预测相反，已耗尽可用的低成本操作。"
+        if follow_up:
+            history += (
+                f"\n第 {prior['stepIndex']} 步观测到 {prior['visibleTexts'][0]} "
+                "当时的 epistemic.search 已结算，未产生假设。没有待处理请求，仍有查询预算。"
+                f"同一障碍再次求知需间隔 {trace['escalationCooldownSteps']} 步。"
+            )
+        history += "\n" + ("需要结合画面判断指示环的含义，视觉咨询可用。" if case != "search" else "需要查证指示环的静态规则。")
+        reason = {
+            "search": "静态规则未知，先检索当前画面可见的标识。",
+            "consult": "双重亮边需要结合画面判读，首次求知可直接咨询。",
+            "fresh": "此前检索已结束，已满八步，出现了与本障碍相关的新双重亮边，可升级为视觉咨询。",
+            "cooldown": "虽然出现新的双重亮边，但距上次检索只有七步，尚在冷却期。",
+            "repeat": "虽然已满八步，但指示环内容完全相同，刷新观测编号不能作为新证据。",
+        }[case]
+        allowed = not follow_up or trace["rejectionReason"] is None
+        if allowed:
+            capability = "epistemic.search" if case == "search" else "epistemic.consult"
+            payload = {
+                "mode": "tool_call", "capability": capability,
+                "input": {"query": location, "question": goal}, "rationale": reason,
+            }
+            decision = f"调用 {capability} 核实当前面板的锁定条件，收到结果后仅在本地验证，不直接采纳未经检验的结论。"
+        else:
+            payload = {
+                "mode": "act", "action": {"op": "hover", "ref": "e2"},
+                "goalStatus": "in_progress", "memoryNotes": [], "rationale": reason,
+            }
+            decision = "保持本地观察，悬停在右侧面板 e2 核对状态提示，不重复检索或升级咨询，等待可验证的新信号。"
+        e1, e2 = current["uiElementLabels"]
+        prompt = _build_seed_user_prompt(
+            goal_text=goal, step_index=step, surface_hash=current["surfaceHash"], visible_status=status,
+            wm_digest=history, e1_name=e1, e2_name=e2, changed=not follow_up or changed,
+        )
+        reply = _format_3pt_think_and_json(
+            b1=f"{status} 可用控件为左侧和右侧面板，局部探测结果与预期相反，当前目标仍受阻。",
+            b2=f"核对当前障碍的观测内容、前次求知记录、冷却时间以及可用工具。{reason}",
+            b3=decision, payload=payload,
+        )
+        meta = {
+            **base_meta, "stream_schema": "epistemic_indicator_sft.v1", "stream": "stream_epistemic_indicator_sft",
+            "stage": "atomic_v4_8_epistemic_indicator_sft", "step_index": step, "subkind": f"indicator_{case}",
+            "element_names_by_ref": {"e1": e1, "e2": e2},
+        }
+        if follow_up:
+            meta.update(gate5=trace, two_hop_authorized=allowed,
+                        epistemic_route="two_hop_authorized" if allowed else "two_hop_unauthorized")
+        else:
+            meta.update(epistemic_route="activation", expected_capability=payload["capability"])
+        rows.append({
+            "sample_id": _make_sample_id("ep_indicator", f"{location}:{case}"),
+            "messages": [
+                {"role": "system", "content": _build_aligned_epistemic_system_prompt(goal)},
+                {"role": "user", "content": prompt},
+                {"role": "assistant", "content": reply},
+            ],
+            "images": [paths[2 if changed else 1]], "sash_meta": meta,
+        })
+    return rows
+
+
 def build_v47_epistemic_activation_seed_pack(
     out_dir: Path | str,
     *,
@@ -1865,10 +1952,16 @@ def build_v47_epistemic_activation_seed_pack(
         _ABSTRACT_SEED_SCENARIOS,
         img_rels_by_idx=img_rels_by_idx,
     )
-    for r in restraint_rows:
+    indicator_rows = [
+        row
+        for spec, restraint in zip(_ABSTRACT_SEED_SCENARIOS, restraint_rows)
+        for row in _build_indicator_routes(spec, restraint["sash_meta"], out_root)
+    ]
+    counts_by_stream["epistemic_indicator_sft.v1"] = 0
+    for r in (*restraint_rows, *indicator_rows):
         r, _ = canonicalize_v32_prompt_mode_signals(r)
         all_rows.append(r)
-        counts_by_stream["epistemic_restraint_sft.v1"] += 1
+        counts_by_stream[r["sash_meta"]["stream_schema"]] += 1
         dom = str((r.get("sash_meta") or {}).get("domain_kind") or "generic")
         counts_by_domain[dom] = counts_by_domain.get(dom, 0) + 1
     for r in routing_dpo_rows:
@@ -1886,7 +1979,7 @@ def build_v47_epistemic_activation_seed_pack(
         for r in all_rows:
             fh.write(json.dumps(r, ensure_ascii=False) + "\n")
 
-    # Independent post-write audit across ALL 76 rows:
+    # Independent post-write audit across all rows:
     # zero detached canary leaks, zero missing images, zero whitelist conflicts, zero 4th bullets,
     # 100% canonical system-tail mode signaling, 100% M2-6 & tier consistency!
     detached_canary_leaks = 0
@@ -1896,6 +1989,7 @@ def build_v47_epistemic_activation_seed_pack(
     mode_placement_fail = 0
     m26_fail = 0
     tier_fail = 0
+    invalid_two_hop_targets = 0
     advisory_trigger_counts = {"with_advisory": 0, "without_advisory": 0}
     reloaded = [json.loads(ln) for ln in seed_path.read_text(encoding="utf-8").splitlines() if ln.strip()]
     for r in reloaded:
@@ -1906,12 +2000,15 @@ def build_v47_epistemic_activation_seed_pack(
         usr_txt = str((r.get("messages") or [{}, {}])[1].get("content") or "")
         asst_txt = str((r.get("messages") or [{}, {}, {}])[2].get("content") or "")
         rej_txt = str(r.get("rejected_response") or "")
+        if not valid_two_hop_target(r):
+            invalid_two_hop_targets += 1
 
         if sch in (
             "epistemic_detached_sft.v1",
             "epistemic_detached_dpo.v1",
             "epistemic_unassisted_reproduction_sft.v1",
             "logistics_homeostatic_dpo.v1",
+            "epistemic_indicator_sft.v1",
             "epistemic_restraint_sft.v1",
             "epistemic_tool_routing_dpo.v1",
         ):
@@ -1922,6 +2019,7 @@ def build_v47_epistemic_activation_seed_pack(
         if sch in (
             "epistemic_assisted_sft.v1",
             "epistemic_assisted_dpo.v1",
+            "epistemic_indicator_sft.v1",
             "epistemic_restraint_sft.v1",
             "epistemic_tool_routing_dpo.v1",
         ):
@@ -1954,7 +2052,7 @@ def build_v47_epistemic_activation_seed_pack(
             if not (out_root / rel_img).is_file():
                 missing_images += 1
 
-    expected_total = len(_ABSTRACT_SEED_SCENARIOS) * 6 + len(restraint_rows) + len(routing_dpo_rows)
+    expected_total = len(_ABSTRACT_SEED_SCENARIOS) * 6 + len(restraint_rows) + len(routing_dpo_rows) + len(indicator_rows)
     return {
         "schemaVersion": "v47_epistemic_activation_seed_pack_audit.v2",
         "source_class": "synthetic_epistemic_activation_seed",
@@ -1972,6 +2070,7 @@ def build_v47_epistemic_activation_seed_pack(
         "mode_placement_fail": mode_placement_fail,
         "m2_6_fail": m26_fail,
         "tier_fail": tier_fail,
+        "invalid_two_hop_targets": invalid_two_hop_targets,
         "missing_images": missing_images,
         "all_gates_passed": (
             len(reloaded) == expected_total
@@ -1981,6 +2080,7 @@ def build_v47_epistemic_activation_seed_pack(
             and mode_placement_fail == 0
             and m26_fail == 0
             and tier_fail == 0
+            and invalid_two_hop_targets == 0
             and missing_images == 0
             and advisory_trigger_counts["with_advisory"] > 0
             and advisory_trigger_counts["without_advisory"] > 0
