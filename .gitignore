@@ -20,6 +20,8 @@ venv/
 *.p12
 
 # Local runtime outputs, recordings, weights, ROMs & personal game saves
+.whetstone/
+.agent-ops/local/
 tmp/
 .codex-artifacts/
 *.basalt
