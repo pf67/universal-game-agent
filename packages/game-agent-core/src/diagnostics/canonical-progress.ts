@@ -1,5 +1,9 @@
 import type { ConsequenceLexicon } from '../contracts/consequence-policy'
-import type { AtomicSurfaceObservation, OfflineEvaluatedState } from '../contracts/surface'
+import type {
+  AtomicSurfaceCapabilities,
+  AtomicSurfaceObservation,
+  OfflineEvaluatedState,
+} from '../contracts/surface'
 
 import {
   classifyElementConsequence,
@@ -21,12 +25,22 @@ export interface CanonicalLocalStateRecord {
   perceptualHash?: string
   focusKey: string
   textDigest: string
+  semanticLayoutDigest?: string
+  hasSemanticLayoutEvidence?: boolean
+  hasAmbientStagnationFailures?: boolean
   nonProgressActionCounts: Record<string, number>
   nonProgressTargetCounts: Record<string, number>
   lastOutgoingAction?: {
     summary: string
     targetKey?: string
   }
+}
+
+export interface AmbientStaticActionRecord {
+  actionKey: string
+  op: string
+  point?: { x: number, y: number }
+  semanticDigest: string
 }
 
 export interface CanonicalProgressState {
@@ -47,6 +61,8 @@ export interface CanonicalProgressState {
   consecutiveNonProgressSteps: number
   consecutiveReversibleInspectionSteps: number
   consecutiveDarkWaitSteps?: number
+  consecutivePointerNoProgressSteps?: number
+  recentStaticSemanticActions?: AmbientStaticActionRecord[]
 }
 
 export interface CanonicalProgressStepInput {
@@ -81,11 +97,40 @@ export interface CanonicalProgressStepResult {
   scoreImproved: boolean
   newPlaceDiscovered: boolean
   newUniqueNarrativeCount: number
+  ambientAnimationStagnation?: boolean
 }
 
+export const DEFAULT_CANVAS_KEYBOARD_EXPLORATION_KEYS = [
+  'ArrowDown',
+  'ArrowUp',
+  'Enter',
+  'Space',
+  'ArrowRight',
+  'ArrowLeft',
+  'Escape',
+] as const
+
 const PIXEL_IDLE_BOB_MAX_HAMMING = 3
+const AMBIENT_SEMANTIC_MATCH_MAX_HAMMING = 16
+const AMBIENT_POINT_PROXIMITY_PX = 16
+const AMBIENT_SCENE_CUT_DIFF_THRESHOLD = 0.25
+const AMBIENT_TEXTLESS_POINTER_MAX_DIFF = 0.08
+const AMBIENT_TEXTLESS_POINTER_MAX_HAMMING = 10
+const AMBIENT_DIRECTIONAL_HUD_MAX_DIFF = 0.03
+const AMBIENT_DIRECTIONAL_HUD_MAX_HAMMING = 6
+const MAX_AMBIENT_STATIC_ACTION_WINDOW = 4
 const MAX_TRACKED_LOCAL_STATES = 16
 const MAX_CONSECUTIVE_DARK_WAIT_PROGRESS_STEPS = 4
+
+export function isPureCanvasSurfaceObservation(
+  obs?: Pick<AtomicSurfaceObservation, 'hasCanvas' | 'elements' | 'surfaceMode'>,
+): boolean {
+  if (!obs || !obs.hasCanvas || obs.surfaceMode === 'pixel')
+    return false
+  return obs.elements.every(
+    el => el.tag.toLowerCase() === 'canvas' || el.source === 'ocr' || el.source === 'detector',
+  )
+}
 
 function pushSlidingWindow(list: readonly string[], item: string | undefined, cap: number): string[] {
   if (!item)
@@ -108,11 +153,187 @@ function normalizeNarrativeFingerprint(raw: string): string | undefined {
   return computeGenericTextDigest(cleaned)
 }
 
+interface ObservationSemanticLayoutSummary {
+  digest: string
+  focusKey: string
+  hasSemanticLayoutEvidence: boolean
+  hasInteractiveControls: boolean
+}
+
+const DIRECTIONAL_KEY_TOKENS = new Set([
+  'up',
+  'down',
+  'left',
+  'right',
+  'arrowup',
+  'arrowdown',
+  'arrowleft',
+  'arrowright',
+  'w',
+  'a',
+  's',
+  'd',
+])
+
+function isSimpleDirectionalKeyTarget(actionOp?: string, actionTargetKey?: string, actionSummary?: string): boolean {
+  if ((actionOp ?? '').trim().toLowerCase() !== 'press_key')
+    return false
+  const rawTarget = (actionTargetKey ?? '').trim().toLowerCase()
+  if (rawTarget.startsWith('key:'))
+    return DIRECTIONAL_KEY_TOKENS.has(rawTarget.slice(4))
+  if (rawTarget)
+    return DIRECTIONAL_KEY_TOKENS.has(rawTarget)
+  const summaryMatch = /^press_key[\s(]+([a-z]+)/i.exec((actionSummary ?? '').trim())
+  return summaryMatch ? DIRECTIONAL_KEY_TOKENS.has(summaryMatch[1]!.toLowerCase()) : false
+}
+
+function parseCoordinatePair(raw?: string): { x: number, y: number } | undefined {
+  if (!raw)
+    return undefined
+  const trimmed = raw.trim()
+  const directMatch = /^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/.exec(trimmed)
+  if (directMatch)
+    return { x: Math.round(Number(directMatch[1])), y: Math.round(Number(directMatch[2])) }
+  const wrappedMatch = /(?:xy)?\(\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*\)/i.exec(trimmed)
+  if (wrappedMatch)
+    return { x: Math.round(Number(wrappedMatch[1])), y: Math.round(Number(wrappedMatch[2])) }
+  return undefined
+}
+
+function parseActionRepeatSignature(input: Pick<CanonicalProgressStepInput, 'actionOp' | 'actionSummary' | 'actionTargetKey'>): {
+  op: string
+  actionKey: string
+  point?: { x: number, y: number }
+} | undefined {
+  const op = (input.actionOp ?? '').trim().toLowerCase()
+  if (op === 'wait')
+    return undefined
+  const rawTarget = input.actionTargetKey?.trim()
+  const rawSummary = input.actionSummary?.trim()
+  if (!rawTarget && !rawSummary)
+    return undefined
+
+  const targetPoint = parseCoordinatePair(rawTarget)
+  const summaryPoint = parseCoordinatePair(rawSummary)
+  if (targetPoint || (!rawTarget && summaryPoint)) {
+    const pt = targetPoint ?? summaryPoint!
+    const effOp = op || 'click'
+    return {
+      op: effOp,
+      actionKey: `${effOp}:xy(${pt.x},${pt.y})`,
+      point: pt,
+    }
+  }
+
+  const normalized = (rawTarget || rawSummary || '').toLowerCase()
+  return {
+    op: op || 'act',
+    actionKey: `${op || 'act'}:${normalized}`,
+  }
+}
+
+function doesActionRecordMatch(
+  a: Pick<AmbientStaticActionRecord, 'op' | 'actionKey' | 'point'>,
+  b: Pick<AmbientStaticActionRecord, 'op' | 'actionKey' | 'point'>,
+): boolean {
+  if (a.op !== b.op)
+    return false
+  if (a.point && b.point)
+    return Math.hypot(a.point.x - b.point.x, a.point.y - b.point.y) <= AMBIENT_POINT_PROXIMITY_PX
+  return a.actionKey === b.actionKey
+}
+
+/**
+ * Computes a deterministic semantic + interactive UI layout digest that preserves
+ * numeric/text tokens and interactive control structure while remaining invariant to
+ * raw background animation pixel noise (clouds, waterfalls, Live2D breathing, shaders).
+ */
+export function computeObservationSemanticLayoutDigest(obs: AtomicSurfaceObservation): ObservationSemanticLayoutSummary {
+  const focusKey = (obs.layerV2?.focus?.description ?? obs.layerV2?.focus?.label ?? '').trim().toLowerCase()
+  const urlKey = (obs.url ?? '').trim().toLowerCase()
+  const dialogKey = obs.hasActiveDialog ? '1' : '0'
+
+  const ocrTokens = new Set<string>()
+  if (obs.layerV2?.ocrBlocks && obs.layerV2.ocrBlocks.length > 0) {
+    for (const block of obs.layerV2.ocrBlocks) {
+      const cleaned = stripWhitespaceAndPunctuation(block.text)
+      if (cleaned.length >= 1)
+        ocrTokens.add(cleaned)
+    }
+  }
+
+  const visibleTokens = new Set<string>()
+  for (const block of obs.visibleTextBlocks.slice(0, 16)) {
+    const cleaned = stripWhitespaceAndPunctuation(block.text)
+    if (cleaned.length >= 1)
+      visibleTokens.add(`${block.region.trim().toLowerCase()}:${cleaned}`)
+  }
+
+  const layoutEntries: string[] = []
+  for (const el of obs.elements) {
+    const tag = el.tag.trim().toLowerCase()
+    if (tag === 'canvas')
+      continue
+    const source = el.source ?? 'dom'
+    const role = el.role.trim().toLowerCase()
+    const name = stripWhitespaceAndPunctuation(el.name)
+    const cx = Math.round((el.bbox.x + el.bbox.width / 2) / 32)
+    const cy = Math.round((el.bbox.y + el.bbox.height / 2) / 32)
+    layoutEntries.push([
+      source,
+      role,
+      tag,
+      name,
+      el.disabled ? '1' : '0',
+      el.checked === undefined ? '' : (el.checked ? 'c1' : 'c0'),
+      el.pressed === undefined ? '' : (el.pressed ? 'p1' : 'p0'),
+      el.expanded === undefined ? '' : (el.expanded ? 'e1' : 'e0'),
+      el.value ?? '',
+      el.inDialog ? 'd' : 'b',
+      `${cx},${cy}`,
+    ].join('|'))
+  }
+  layoutEntries.sort()
+
+  const semanticEntries: string[] = []
+  if (obs.layerV2?.semantic) {
+    for (const [k, v] of Object.entries(obs.layerV2.semantic)) {
+      semanticEntries.push(`${k}=${String(v)}`)
+    }
+    semanticEntries.sort()
+  }
+
+  const sortedOcr = [...ocrTokens].sort()
+  const sortedVisible = [...visibleTokens].sort()
+  const hasSemanticLayoutEvidence = sortedOcr.length > 0
+    || sortedVisible.length > 0
+    || layoutEntries.length > 0
+    || focusKey.length > 0
+    || semanticEntries.length > 0
+
+  const payload = [
+    `url:${urlKey}`,
+    `dlg:${dialogKey}`,
+    `focus:${focusKey}`,
+    `ocr:${sortedOcr.join('\u001F')}`,
+    `vis:${sortedVisible.join('\u001F')}`,
+    `els:${layoutEntries.join('\u001F')}`,
+    `sem:${semanticEntries.join('\u001F')}`,
+  ].join('\n')
+
+  return {
+    digest: computeGenericTextDigest(payload),
+    focusKey,
+    hasSemanticLayoutEvidence,
+    hasInteractiveControls: layoutEntries.length > 0,
+  }
+}
+
 function computeObservationFocusAndTextKey(obs: AtomicSurfaceObservation): {
   focusKey: string
   textDigest: string
 } {
-  const focusKey = (obs.layerV2?.focus?.description ?? '').trim().toLowerCase()
+  const focusKey = (obs.layerV2?.focus?.description ?? obs.layerV2?.focus?.label ?? '').trim().toLowerCase()
   let rawJoined = ''
   if (obs.layerV2?.ocrBlocks && obs.layerV2.ocrBlocks.length > 0) {
     const dialogOrStage = obs.layerV2.ocrBlocks.filter(
@@ -139,10 +360,18 @@ function findMatchingLocalStateIndex(
   states: readonly CanonicalLocalStateRecord[],
   obs: AtomicSurfaceObservation,
   isPixelObs: boolean,
+  options?: {
+    allowAmbientSemanticMatch?: boolean
+    requireAmbientFailures?: boolean
+  },
 ): number {
   const { focusKey, textDigest } = computeObservationFocusAndTextKey(obs)
   const phash = obs.frameMetrics?.perceptualHash
   const allowVisualMatch = usesVisualPerceptualStateMatching(obs, isPixelObs)
+  const semanticLayout = options?.allowAmbientSemanticMatch
+    ? computeObservationSemanticLayoutDigest(obs)
+    : undefined
+
   for (let i = states.length - 1; i >= 0; i--) {
     const rec = states[i]!
     if (!allowVisualMatch) {
@@ -152,11 +381,25 @@ function findMatchingLocalStateIndex(
     }
     if (rec.focusKey !== focusKey || rec.textDigest !== textDigest)
       continue
-    if (phash && rec.perceptualHash) {
-      if (hammingDistanceHex(phash, rec.perceptualHash) <= PIXEL_IDLE_BOB_MAX_HAMMING)
+    if (!options?.allowAmbientSemanticMatch) {
+      if (phash && rec.perceptualHash) {
+        if (hammingDistanceHex(phash, rec.perceptualHash) <= PIXEL_IDLE_BOB_MAX_HAMMING)
+          return i
+      }
+      else if (rec.surfaceHash === obs.surfaceHash) {
+        return i
+      }
+      continue
+    }
+    if (options.requireAmbientFailures && !rec.hasAmbientStagnationFailures)
+      continue
+    if (!semanticLayout || rec.semanticLayoutDigest !== semanticLayout.digest)
+      continue
+    if (semanticLayout.hasSemanticLayoutEvidence && rec.hasSemanticLayoutEvidence) {
+      if (!phash || !rec.perceptualHash || semanticLayout.hasInteractiveControls || hammingDistanceHex(phash, rec.perceptualHash) <= AMBIENT_SEMANTIC_MATCH_MAX_HAMMING)
         return i
     }
-    else if (rec.surfaceHash === obs.surfaceHash) {
+    else if (!phash || !rec.perceptualHash || hammingDistanceHex(phash, rec.perceptualHash) <= AMBIENT_TEXTLESS_POINTER_MAX_HAMMING) {
       return i
     }
   }
@@ -168,12 +411,23 @@ function ensureLocalStateRecord(
   nextSeq: number,
   obs: AtomicSurfaceObservation,
   isPixelObs: boolean,
+  options?: { allowAmbientSemanticMatch?: boolean },
 ): { index: number, nextSeq: number, isExisting: boolean } {
-  const existingIdx = findMatchingLocalStateIndex(states, obs, isPixelObs)
+  let existingIdx = findMatchingLocalStateIndex(states, obs, isPixelObs)
+  if (existingIdx < 0 && options?.allowAmbientSemanticMatch) {
+    existingIdx = findMatchingLocalStateIndex(states, obs, isPixelObs, { allowAmbientSemanticMatch: true })
+  }
   if (existingIdx >= 0) {
+    const existing = states[existingIdx]!
+    if (!existing.semanticLayoutDigest) {
+      const sem = computeObservationSemanticLayoutDigest(obs)
+      existing.semanticLayoutDigest = sem.digest
+      existing.hasSemanticLayoutEvidence = sem.hasSemanticLayoutEvidence
+    }
     return { index: existingIdx, nextSeq, isExisting: true }
   }
   const { focusKey, textDigest } = computeObservationFocusAndTextKey(obs)
+  const sem = computeObservationSemanticLayoutDigest(obs)
   const seq = nextSeq + 1
   const created: CanonicalLocalStateRecord = {
     stateId: `ls-${seq}`,
@@ -182,6 +436,8 @@ function ensureLocalStateRecord(
     ...(obs.frameMetrics?.perceptualHash ? { perceptualHash: obs.frameMetrics.perceptualHash } : {}),
     focusKey,
     textDigest,
+    semanticLayoutDigest: sem.digest,
+    hasSemanticLayoutEvidence: sem.hasSemanticLayoutEvidence,
     nonProgressActionCounts: {},
     nonProgressTargetCounts: {},
   }
@@ -241,6 +497,8 @@ export function createCanonicalProgressState(windowSize = 6): CanonicalProgressS
     consecutiveNonProgressSteps: 0,
     consecutiveReversibleInspectionSteps: 0,
     consecutiveDarkWaitSteps: 0,
+    consecutivePointerNoProgressSteps: 0,
+    recentStaticSemanticActions: [],
   }
 }
 
@@ -302,7 +560,7 @@ export function evaluateAndRecordCanonicalProgress(
     (afterScore !== undefined && (bestObjectiveScore === undefined ? afterScore > (input.evalBefore?.objectiveScore ?? 0) : afterScore > bestObjectiveScore))
     || (afterNetDiff !== undefined && bestNetScoreDiff !== undefined && afterNetDiff > bestNetScoreDiff),
   )
-  const newPlaceDiscovered = input.uniqueVisitedPlacesAfter > maxUniqueVisitedPlaces
+  const rawNewPlaceDiscovered = input.uniqueVisitedPlacesAfter > maxUniqueVisitedPlaces
 
   let newUniqueNarrativeCount = 0
   if (!readOnlyInspectionModal) {
@@ -329,12 +587,117 @@ export function evaluateAndRecordCanonicalProgress(
     && recentLocalStateIds.includes(existingAfterState.stateId)
 
   const revisitedWindow = revisitedSurfaceHash || revisitedDomScope || revisitedPixelLocalState
+
+  const evalScoreChanged = (
+    input.evalBefore?.objectiveScore !== undefined
+    || input.evalAfter?.objectiveScore !== undefined
+  )
+    ? input.evalBefore?.objectiveScore !== input.evalAfter?.objectiveScore
+    : false
+  const evalOppScoreChanged = (
+    input.evalBefore?.opponentObjectiveScore !== undefined
+    || input.evalAfter?.opponentObjectiveScore !== undefined
+  )
+    ? input.evalBefore?.opponentObjectiveScore !== input.evalAfter?.opponentObjectiveScore
+    : false
+
+  const beforeLayout = computeObservationSemanticLayoutDigest(input.observationBefore)
+  const afterLayout = computeObservationSemanticLayoutDigest(input.observationAfter)
+  const actionRepeatSig = parseActionRepeatSignature(input)
+  const afterDiff = input.observationAfter.diffFromPrevious
+  const diffHasNoSemanticMutation = !afterDiff || (
+    afterDiff.addedElements.length === 0
+    && afterDiff.removedElements.length === 0
+    && afterDiff.changedElements.length === 0
+    && afterDiff.addedTextSnippets.length === 0
+    && (afterDiff.removedTextSnippets?.length ?? 0) === 0
+  )
+  const visualAmbientSurface = usesVisualPerceptualStateMatching(input.observationBefore, input.isPixelObs)
+    && usesVisualPerceptualStateMatching(input.observationAfter, input.isPixelObs)
+  const beforePhash = input.observationBefore.frameMetrics?.perceptualHash
+  const pHashDist = (beforePhash && afterPerceptualHash)
+    ? hammingDistanceHex(beforePhash, afterPerceptualHash)
+    : undefined
+  const pixelDiffRatio = afterDiff?.pixelDiffRatio
+  const isMajorVisualSceneCut = pixelDiffRatio !== undefined && pixelDiffRatio >= AMBIENT_SCENE_CUT_DIFF_THRESHOLD
+  const isDirectionalKeyAction = isSimpleDirectionalKeyTarget(input.actionOp, input.actionTargetKey, input.actionSummary)
+  const isPointerAction = input.actionOp === 'click' || input.actionOp === 'hover'
+
+  let passesAmbientVisualMotionBound = !isMajorVisualSceneCut
+  if (passesAmbientVisualMotionBound) {
+    if (!afterLayout.hasSemanticLayoutEvidence) {
+      // Textless/elementless visual surfaces: only guard repeated pointer clicks with mild ambient pixel drift
+      // so textless pixel-world directional exploration is never falsely suppressed.
+      passesAmbientVisualMotionBound = isPointerAction
+        && (pixelDiffRatio === undefined || pixelDiffRatio < AMBIENT_TEXTLESS_POINTER_MAX_DIFF)
+        && (pHashDist === undefined || pHashDist <= AMBIENT_TEXTLESS_POINTER_MAX_HAMMING)
+    }
+    else if (!afterLayout.hasInteractiveControls && isDirectionalKeyAction) {
+      // Constant HUD text + directional movement without UI buttons: only guard when visual shift is tiny idle motion.
+      passesAmbientVisualMotionBound = (pixelDiffRatio !== undefined && pixelDiffRatio < AMBIENT_DIRECTIONAL_HUD_MAX_DIFF)
+        || (pHashDist !== undefined && pHashDist <= AMBIENT_DIRECTIONAL_HUD_MAX_HAMMING)
+    }
+  }
+
+  // On ambient-animated UI/mixed screens (unchanged OCR, visible text, controls, and sub-scene-cut pixel diff),
+  // background animation (clouds, shaders, Live2D breathing) can drift perceptualHash past `placeMatchThreshold`
+  // and mint a new visual-place anchor without any genuine room/screen transition. Do not let spurious place drift
+  // mask repeated dead clicks as monotonic spatial progress.
+  const spuriousAmbientPlaceDrift = Boolean(
+    rawNewPlaceDiscovered
+    && visualAmbientSurface
+    && beforeLayout.digest === afterLayout.digest
+    && diffHasNoSemanticMutation
+    && passesAmbientVisualMotionBound
+    && (
+      (!input.isPixelObs && afterLayout.hasSemanticLayoutEvidence)
+      || (input.isPixelObs && isPointerAction && pixelDiffRatio !== undefined && pixelDiffRatio < AMBIENT_TEXTLESS_POINTER_MAX_DIFF)
+    ),
+  )
+  const newPlaceDiscovered = rawNewPlaceDiscovered && !spuriousAmbientPlaceDrift
+
   const hasMonotonicAdvance = Boolean(
     input.evalAfter?.isTerminal
     || scoreImproved
     || newPlaceDiscovered
     || newUniqueNarrativeCount > 0,
   )
+
+  const isCandidateAmbientStaticStep = Boolean(
+    input.dispatched
+    && input.uiChanged
+    && visualAmbientSurface
+    && !hasMonotonicAdvance
+    && !evalScoreChanged
+    && !evalOppScoreChanged
+    && !readOnlyInspectionModal
+    && !revisitedWindow
+    && actionRepeatSig
+    && beforeLayout.digest === afterLayout.digest
+    && diffHasNoSemanticMutation
+    && passesAmbientVisualMotionBound,
+  )
+
+  const prevStaticActions = (prevState.recentStaticSemanticActions ?? []).filter(
+    rec => rec.semanticDigest === afterLayout.digest,
+  )
+  const matchedPriorStaticAction = isCandidateAmbientStaticStep && actionRepeatSig
+    ? prevStaticActions.some(rec => doesActionRecordMatch(rec, actionRepeatSig))
+    : false
+  const ambientAnimationStagnation = Boolean(isCandidateAmbientStaticStep && matchedPriorStaticAction)
+
+  let nextRecentStaticSemanticActions: AmbientStaticActionRecord[] = []
+  if (isCandidateAmbientStaticStep && actionRepeatSig) {
+    const nextEntry: AmbientStaticActionRecord = {
+      op: actionRepeatSig.op,
+      actionKey: actionRepeatSig.actionKey,
+      ...(actionRepeatSig.point ? { point: actionRepeatSig.point } : {}),
+      semanticDigest: afterLayout.digest,
+    }
+    nextRecentStaticSemanticActions = [...prevStaticActions, nextEntry]
+    if (nextRecentStaticSemanticActions.length > MAX_AMBIENT_STATIC_ACTION_WINDOW)
+      nextRecentStaticSemanticActions = nextRecentStaticSemanticActions.slice(-MAX_AMBIENT_STATIC_ACTION_WINDOW)
+  }
 
   const isDarkWaitNoChange = Boolean(input.dispatched && !input.uiChanged && input.waitDuringDark)
   const consecutiveDarkWaitSteps = isDarkWaitNoChange
@@ -362,15 +725,40 @@ export function evaluateAndRecordCanonicalProgress(
     classification = 'reversible_ui_inspection'
     canonicalProgress = false
   }
+  else if (ambientAnimationStagnation) {
+    classification = 'no_surface_change'
+    canonicalProgress = false
+  }
   else {
     classification = 'canonical_progress'
     canonicalProgress = true
   }
 
-  const afterEnsured = ensureLocalStateRecord(localStates, nextLocalStateSeq, input.observationAfter, input.isPixelObs)
+  const afterEnsured = ensureLocalStateRecord(
+    localStates,
+    nextLocalStateSeq,
+    input.observationAfter,
+    input.isPixelObs,
+    { allowAmbientSemanticMatch: ambientAnimationStagnation },
+  )
   nextLocalStateSeq = afterEnsured.nextSeq
-  const beforeRec = localStates.find(s => s.stateId === beforeStateId)
+  let beforeRec = localStates.find(s => s.stateId === beforeStateId)
   const afterRec = localStates[afterEnsured.index]!
+
+  if (ambientAnimationStagnation) {
+    // Aggregate ambient-animation failures onto the earliest semantic-matched hub state so
+    // `getExhaustedActionsForObservation` and v3.2 dead-loop advisories see cumulative counts
+    // even as background animation continuously mutates `surfaceHash` and `perceptualHash`.
+    const ambientIdx = findMatchingLocalStateIndex(localStates, input.observationAfter, input.isPixelObs, {
+      allowAmbientSemanticMatch: true,
+    })
+    const canonicalAmbientRec = ambientIdx >= 0 ? localStates[ambientIdx]! : afterRec
+    canonicalAmbientRec.hasAmbientStagnationFailures = true
+    canonicalAmbientRec.surfaceHash = afterSurfaceHash
+    if (afterPerceptualHash)
+      canonicalAmbientRec.perceptualHash = afterPerceptualHash
+    beforeRec = canonicalAmbientRec
+  }
 
   const actionSummary = input.actionSummary?.trim()
   const actionTargetKey = input.actionTargetKey?.trim()
@@ -378,9 +766,28 @@ export function evaluateAndRecordCanonicalProgress(
 
   if (beforeRec && actionSummary && !isWaitAction && !input.waitDuringDark) {
     const bumpStateFailure = (rec: CanonicalLocalStateRecord, summary: string, targetKey?: string) => {
-      rec.nonProgressActionCounts[summary] = (rec.nonProgressActionCounts[summary] ?? 0) + 1
-      if (targetKey)
-        rec.nonProgressTargetCounts[targetKey] = (rec.nonProgressTargetCounts[targetKey] ?? 0) + 1
+      let summaryKey = summary
+      let targetCountKey = targetKey
+      if (ambientAnimationStagnation && actionRepeatSig?.point) {
+        const pt = actionRepeatSig.point
+        const existingNearbySummary = Object.keys(rec.nonProgressActionCounts).find((k) => {
+          const parsed = parseCoordinatePair(k)
+          return parsed ? Math.hypot(parsed.x - pt.x, parsed.y - pt.y) <= AMBIENT_POINT_PROXIMITY_PX : false
+        })
+        if (existingNearbySummary)
+          summaryKey = existingNearbySummary
+        if (targetKey) {
+          const existingNearbyTarget = Object.keys(rec.nonProgressTargetCounts).find((k) => {
+            const parsed = parseCoordinatePair(k)
+            return parsed ? Math.hypot(parsed.x - pt.x, parsed.y - pt.y) <= AMBIENT_POINT_PROXIMITY_PX : false
+          })
+          if (existingNearbyTarget)
+            targetCountKey = existingNearbyTarget
+        }
+      }
+      rec.nonProgressActionCounts[summaryKey] = (rec.nonProgressActionCounts[summaryKey] ?? 0) + 1
+      if (targetCountKey)
+        rec.nonProgressTargetCounts[targetCountKey] = (rec.nonProgressTargetCounts[targetCountKey] ?? 0) + 1
     }
 
     if (canonicalProgress) {
@@ -440,6 +847,13 @@ export function evaluateAndRecordCanonicalProgress(
   const consecutiveReversibleInspectionSteps = classification === 'reversible_ui_inspection'
     ? prevState.consecutiveReversibleInspectionSteps + 1
     : 0
+  const consecutivePointerNoProgressSteps = canonicalProgress
+    ? 0
+    : isPointerAction
+      ? (prevState.consecutivePointerNoProgressSteps ?? 0) + 1
+      : (input.actionOp === 'wait' || !input.actionOp)
+          ? (prevState.consecutivePointerNoProgressSteps ?? 0)
+          : 0
 
   const nextState: CanonicalProgressState = {
     windowSize: cap,
@@ -459,6 +873,8 @@ export function evaluateAndRecordCanonicalProgress(
     consecutiveNonProgressSteps,
     consecutiveReversibleInspectionSteps,
     consecutiveDarkWaitSteps,
+    consecutivePointerNoProgressSteps,
+    recentStaticSemanticActions: nextRecentStaticSemanticActions,
   }
 
   return {
@@ -470,6 +886,7 @@ export function evaluateAndRecordCanonicalProgress(
     scoreImproved,
     newPlaceDiscovered,
     newUniqueNarrativeCount,
+    ...(ambientAnimationStagnation ? { ambientAnimationStagnation } : {}),
   }
 }
 
@@ -491,7 +908,13 @@ export function getExhaustedActionsForObservation(
   isPixelObs: boolean,
   minFailures = 2,
 ): StateLocalExhaustedActions {
-  const idx = findMatchingLocalStateIndex(state.localStates, observation, isPixelObs)
+  let idx = findMatchingLocalStateIndex(state.localStates, observation, isPixelObs)
+  if (idx < 0) {
+    idx = findMatchingLocalStateIndex(state.localStates, observation, isPixelObs, {
+      allowAmbientSemanticMatch: true,
+      requireAmbientFailures: true,
+    })
+  }
   if (idx < 0) {
     return {
       exhaustedSummaries: [],
@@ -538,6 +961,9 @@ export function getExhaustedActionsForObservation(
 export function formatCanonicalProgressAdvisory(
   state: CanonicalProgressState,
   observation?: AtomicSurfaceObservation,
+  options?: {
+    capabilities?: AtomicSurfaceCapabilities
+  },
 ): string | undefined {
   if (state.consecutiveNonProgressSteps < 3)
     return undefined
@@ -552,15 +978,38 @@ export function formatCanonicalProgressAdvisory(
     ? ` At this exact screen state, [${localExhausted.exhaustedSummaries.slice(0, 4).map(e => `${e.summary} (${e.count}x)`).join(', ')}] already failed/cycled without progress${localExhausted.untriedKeyCandidates.length > 0 ? ` — interact with any adjacent object in front of you or shift cursor/position using [${localExhausted.untriedKeyCandidates.slice(0, 6).join(', ')}]` : ' — pick a different option/control'}.`
     : ''
 
+  const supportsKeyboard = Boolean(options?.capabilities?.inputModes?.includes('keyboard'))
+  const hasExplicitKeys = Boolean(
+    (observation?.availableKeys && observation.availableKeys.length > 0)
+    || (options?.capabilities?.declaredKeys && options.capabilities.declaredKeys.length > 0),
+  )
+  const hasFailedPointerLoop = Boolean(
+    (state.consecutivePointerNoProgressSteps ?? 0) >= 2
+    || localExhausted?.exhaustedSummaries.some(e => e.summary.toLowerCase().startsWith('click'))
+    || observation?.evidenceRefs?.includes('canvas:suggest_keyboard_probe'),
+  )
+  const untriedCanvasKeyboardKeys = (
+    !isPixelObs
+    && supportsKeyboard
+    && !hasExplicitKeys
+    && isPureCanvasSurfaceObservation(observation)
+    && hasFailedPointerLoop
+  )
+    ? DEFAULT_CANVAS_KEYBOARD_EXPLORATION_KEYS.filter(k => !localExhausted?.exhaustedTargetKeys.has(`key:${k}`))
+    : []
+  const canvasKeyboardHint = untriedCanvasKeyboardKeys.length > 0
+    ? ` This pure-canvas surface also accepts keyboard input; if pointer clicks on canvas/OCR targets produce no effect, probe keyboard navigation/confirm via press_key [${untriedCanvasKeyboardKeys.slice(0, 5).join(', ')}].`
+    : ''
+
   const modalState = observation ? detectGenericModalPanelState(observation) : undefined
   if (modalState?.panelKind === 'forced_submission_modal') {
     const submitNames = modalState.primarySubmitControls.slice(0, 3).map(s => `"${s}"`).join(', ') || 'submit'
-    return `[Progress Advisory]: Recent ${state.consecutiveNonProgressSteps} steps produced no net game progression inside a mandatory selection/submission modal with NO close/exit control. Do NOT attempt to close or exit this panel; select the matching slot/option and click the primary submit control (${submitNames}).${exhaustedHint}`
+    return `[Progress Advisory]: Recent ${state.consecutiveNonProgressSteps} steps produced no net game progression inside a mandatory selection/submission modal with NO close/exit control. Do NOT attempt to close or exit this panel; select the matching slot/option and click the primary submit control (${submitNames}).${exhaustedHint}${canvasKeyboardHint}`
   }
 
   if (state.consecutiveReversibleInspectionSteps >= 1) {
-    return `[Progress Advisory]: Recent ${state.consecutiveNonProgressSteps} steps produced no net game progression (toggling reversible UI/detail panels or revisiting recent states); commit a concrete progression action rather than inspecting/toggling panels.${exhaustedHint}`
+    return `[Progress Advisory]: Recent ${state.consecutiveNonProgressSteps} steps produced no net game progression (toggling reversible UI/detail panels or revisiting recent states); commit a concrete progression action rather than inspecting/toggling panels.${exhaustedHint}${canvasKeyboardHint}`
   }
 
-  return `[Progress Advisory]: Recent ${state.consecutiveNonProgressSteps} steps produced no net game progression (unchanged screen or animation still settling); try an alternative progression action, alignment, or wait if an animation is active.${exhaustedHint}`
+  return `[Progress Advisory]: Recent ${state.consecutiveNonProgressSteps} steps produced no net game progression (unchanged screen or animation still settling); try an alternative progression action, alignment, or wait if an animation is active.${exhaustedHint}${canvasKeyboardHint}`
 }

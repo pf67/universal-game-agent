@@ -48,6 +48,7 @@ import {
   resolveActiveModelIdentity,
   resolveEffectiveCliTuningAndGoalMode,
   resolveKernelGitCommitSync,
+  verifyDesktopIsolationReceipts,
 } from '@proj-airi/game-agent-node'
 
 type ThinkingProtocol = 'auto' | 'qwen-local' | 'gemini-openai' | 'openai-reasoning' | 'none'
@@ -757,9 +758,15 @@ async function main() {
   const isolationReceipts = matchResults
     .map(m => m.isolationReceipt)
     .filter((r): r is IsolationGuardVerificationReceipt => Boolean(r))
-  const allSourcesReadOnlyVerified = isolationReceipts.every(r => r.sourceReadOnlyVerified)
-  const allIniRestoredExact = isolationReceipts.every(r => r.iniRestoredExact !== false)
-  const allDirRestoredExact = isolationReceipts.every(r => r.dirRestoredExact !== false)
+  const isAttachModeOverride = Boolean(opts.windowId || opts.processId || !rawSuite.launch)
+  const isolationVerification = verifyDesktopIsolationReceipts({
+    isolation: isAttachModeOverride ? undefined : rawSuite.launch?.isolation,
+    receipts: matchResults.map(m => m.isolationReceipt),
+    expectedReceiptCount: isAttachModeOverride ? 0 : opts.matches,
+  })
+  const allSourcesReadOnlyVerified = isolationVerification.allSourcesReadOnlyVerified
+  const allIniRestoredExact = isolationVerification.allIniRestoredExact
+  const allDirRestoredExact = isolationVerification.allDirRestoredExact
 
   const summary = {
     schemaVersion: 1,
@@ -825,6 +832,7 @@ async function main() {
     sourceReadOnlyVerified: allSourcesReadOnlyVerified,
     iniRestoredExact: allIniRestoredExact,
     dirRestoredExact: allDirRestoredExact,
+    isolationVerification,
     isolationReceipts,
     diagnosticTriggers: matchResults.flatMap(r => r.result.diagnosticTriggers),
     outDir: opts.outDir,
@@ -871,15 +879,22 @@ async function main() {
     throw new Error(`Guardrail D2 violation: foregroundStealCount=${foregroundStealCount} (must be 0).`)
   }
   if (!allSourcesReadOnlyVerified) {
-    const violations = isolationReceipts.flatMap(r => r.sourceViolations).join('; ')
-    throw new Error(`Guardrail D5 violation: protected source files mutated (${violations}).`)
+    const violations = [
+      ...isolationVerification.failureReasons,
+      ...isolationVerification.sourceViolations,
+    ].join('; ')
+    throw new Error(`Guardrail D5 violation: protected source verification failed (${violations || 'unknown'}).`)
   }
   if (!allIniRestoredExact) {
-    throw new Error('Guardrail D5 violation: external INI SHA-256 post-run verification did not match pre-run snapshot.')
+    const reasons = isolationVerification.failureReasons.join('; ')
+    throw new Error(`Guardrail D5 violation: external INI SHA-256 post-run verification failed (${reasons || 'hash_mismatch'}).`)
   }
   if (!allDirRestoredExact) {
-    const dirViolations = isolationReceipts.flatMap(r => r.dirViolations ?? []).join('; ')
-    throw new Error(`Guardrail D5 violation: protected external save directory SHA-256 post-run verification failed (${dirViolations}).`)
+    const dirViolations = [
+      ...isolationVerification.failureReasons,
+      ...isolationVerification.dirViolations,
+    ].join('; ')
+    throw new Error(`Guardrail D5 violation: protected external save directory SHA-256 post-run verification failed (${dirViolations || 'unknown'}).`)
   }
 }
 

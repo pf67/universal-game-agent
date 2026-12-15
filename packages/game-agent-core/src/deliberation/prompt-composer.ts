@@ -24,6 +24,10 @@ import {
   isPromptModeV31OrNewer,
   isPromptModeV32OrNewer,
 } from '../contracts/tuning'
+import {
+  DEFAULT_CANVAS_KEYBOARD_EXPLORATION_KEYS,
+  isPureCanvasSurfaceObservation,
+} from '../diagnostics/canonical-progress'
 import { describeSemanticContextScope } from '../diagnostics/progress-diagnostics'
 import { classifyElementZone } from '../perception/scene-key'
 import { buildAtomicApproachSignatures } from './response-parser'
@@ -619,6 +623,7 @@ export function selectHeuristicAtomicAction(params: {
   recentTargets: readonly (string | undefined)[]
   consequenceLexicon?: ConsequenceLexicon
   tuning?: RuntimeTuning
+  preferCanvasKeyboardFallback?: boolean
 }): { action: AtomicUiAction, rationale: string } {
   const { observation, diagnosis, recentTargets } = params
   const lexicon = params.consequenceLexicon ?? DEFAULT_COMMON_UI_LEXICON
@@ -630,6 +635,28 @@ export function selectHeuristicAtomicAction(params: {
     ...params.failedSignatures,
   ])
 
+  const lastTarget = recentTargets[recentTargets.length - 1]
+
+  if (
+    isPromptModeV32OrNewer(tuning.promptMode)
+    && params.preferCanvasKeyboardFallback
+    && isPureCanvasSurfaceObservation(observation)
+    && !(observation.availableKeys && observation.availableKeys.length > 0)
+  ) {
+    const candidateKeys = DEFAULT_CANVAS_KEYBOARD_EXPLORATION_KEYS.filter(
+      k => !forbiddenSigs.has(`target:key:${k}`) && !forbiddenSigs.has(`press_key:key:${k}`),
+    )
+    const pool = candidateKeys.length > 0 ? candidateKeys : [...DEFAULT_CANVAS_KEYBOARD_EXPLORATION_KEYS]
+    const recentlyUsed = new Set(recentTargets.slice(-Math.max(1, pool.length - 1)))
+    const nextKey = pool.find(k => !recentlyUsed.has(`key:${k}`))
+      ?? pool.find(k => `key:${k}` !== lastTarget)
+      ?? pool[0]!
+    return {
+      action: { op: 'press_key', key: nextKey },
+      rationale: `Heuristic atomic fallback probed keyboard key ${nextKey} on pure-canvas surface after repeated ineffective pointer clicks.`,
+    }
+  }
+
   const isCompliant = (el: AtomicUiElement) => {
     const sigs = buildAtomicApproachSignatures({ op: 'click', targetKey: el.name || el.ref })
     return !sigs.some(sig => forbiddenSigs.has(sig))
@@ -639,7 +666,6 @@ export function selectHeuristicAtomicAction(params: {
     ? enabledNeutralButtons
     : enabledReversibleNavButtons
 
-  const lastTarget = recentTargets[recentTargets.length - 1]
   const scored = candidateButtons
     .filter(el => isSafeFallbackDomElement(el, tuning.perception.navHeaderSafeTopPx) && isCompliant(el))
     .map((el) => {
@@ -686,11 +712,13 @@ export function selectHeuristicAtomicAction(params: {
   }
 
   if (observation.hasCanvas || observation.visibleTextBlocks.some(b => /\b(?:score|tile|moves?|grid|arrow|wasd)\b/i.test(b.text))) {
-    const keys = ['ArrowLeft', 'ArrowDown', 'ArrowRight', 'ArrowUp']
+    const keys: readonly string[] = isPromptModeV32OrNewer(tuning.promptMode)
+      ? DEFAULT_CANVAS_KEYBOARD_EXPLORATION_KEYS
+      : ['ArrowLeft', 'ArrowDown', 'ArrowRight', 'ArrowUp']
     const candidateKeys = keys.filter(
       k => !forbiddenSigs.has(`target:key:${k}`) && !forbiddenSigs.has(`press_key:key:${k}`),
     )
-    const key = candidateKeys[0] ?? 'ArrowLeft'
+    const key = candidateKeys[0] ?? keys[0]!
     return {
       action: { op: 'press_key', key },
       rationale: `Heuristic atomic fallback pressed keyboard key ${key}.`,

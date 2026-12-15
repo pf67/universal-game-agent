@@ -100,6 +100,7 @@ export interface DesktopLaunchIsolationConfig {
   stagedFiles?: DesktopStagedCopyRule[]
   externalIniGuard?: DesktopExternalIniGuardConfig
   externalDirBackupGuard?: DesktopExternalDirBackupGuardConfig
+  externalDirBackupGuards?: DesktopExternalDirBackupGuardConfig[]
 }
 
 export interface DesktopManagedLaunchConfig {
@@ -2413,6 +2414,184 @@ async function terminateOwnedProcessAndWait(pid: number, timeoutMs = 4000): Prom
  * and returns a `cleanup()` closure that kills ONLY the runner-spawned PID and verifies
  * atomic configuration/source-directory isolation (`D5`).
  */
+export interface DesktopIsolationReceiptVerificationInput {
+  isolation?: DesktopLaunchIsolationConfig
+  receipts: readonly (IsolationGuardVerificationReceipt | undefined)[]
+  expectedReceiptCount: number
+}
+
+export type IsolationGuardCheckStatus = 'verified' | 'failed' | 'not_applicable'
+
+export interface DesktopIsolationReceiptVerificationSummary {
+  expectedReceiptCount: number
+  receivedReceiptCount: number
+  requiresSourceReadOnlyGuard: boolean
+  requiresIniGuard: boolean
+  requiresDirGuard: boolean
+  sourceReadOnlyStatus: IsolationGuardCheckStatus
+  iniRestoredStatus: IsolationGuardCheckStatus
+  dirRestoredStatus: IsolationGuardCheckStatus
+  allSourcesReadOnlyVerified: boolean
+  allIniRestoredExact: boolean
+  allDirRestoredExact: boolean
+  allGuardsPassed: boolean
+  failureReasons: string[]
+  sourceViolations: string[]
+  dirViolations: string[]
+}
+
+/**
+ * Fail-closed verifier for desktop launch isolation receipts (`D5`).
+ * Prevents vacuous `Array.prototype.every()` false-greens when a profile declares
+ * `sourceReadOnlyPaths`, `externalIniGuard`, or `externalDirBackupGuard(s)` yet
+ * fewer than `expectedReceiptCount` (at least 1) verification receipts are collected.
+ */
+export function verifyDesktopIsolationReceipts(
+  input: DesktopIsolationReceiptVerificationInput,
+): DesktopIsolationReceiptVerificationSummary {
+  const validReceipts = input.receipts.filter(
+    (r): r is IsolationGuardVerificationReceipt => Boolean(r),
+  )
+  const isolation = input.isolation
+  const requiresSourceReadOnlyGuard = Boolean(
+    isolation?.sourceReadOnlyPaths && isolation.sourceReadOnlyPaths.length > 0,
+  )
+  const requiresIniGuard = Boolean(isolation?.externalIniGuard)
+  const requiresIniExactBoolean = Boolean(isolation?.externalIniGuard?.patchInPlace)
+  const requiresDirGuard = Boolean(
+    isolation?.externalDirBackupGuard
+    || (isolation?.externalDirBackupGuards && isolation.externalDirBackupGuards.length > 0),
+  )
+  const anyGuardRequired = requiresSourceReadOnlyGuard || requiresIniGuard || requiresDirGuard
+
+  const normalizedExpected = Number.isFinite(input.expectedReceiptCount)
+    ? Math.max(0, Math.floor(input.expectedReceiptCount))
+    : 0
+  const effectiveExpected = anyGuardRequired ? Math.max(1, normalizedExpected) : normalizedExpected
+  const missingReceipts = anyGuardRequired && validReceipts.length < effectiveExpected
+
+  const failureReasons: string[] = []
+  if (missingReceipts) {
+    failureReasons.push(
+      `missing_isolation_receipts(expected>=${effectiveExpected},received=${validReceipts.length})`,
+    )
+  }
+
+  const sourceViolations = validReceipts.flatMap(r => r.sourceViolations ?? [])
+  const dirViolations = validReceipts.flatMap(r => r.dirViolations ?? [])
+
+  let sourceReadOnlyStatus: IsolationGuardCheckStatus
+  let allSourcesReadOnlyVerified: boolean
+  if (requiresSourceReadOnlyGuard) {
+    if (missingReceipts) {
+      sourceReadOnlyStatus = 'failed'
+      allSourcesReadOnlyVerified = false
+      failureReasons.push('missing_isolation_receipts:source_read_only')
+    }
+    else {
+      const ok = validReceipts.every(r => r.sourceReadOnlyVerified === true && (r.sourceViolations?.length ?? 0) === 0)
+      sourceReadOnlyStatus = ok ? 'verified' : 'failed'
+      allSourcesReadOnlyVerified = ok
+      if (!ok)
+        failureReasons.push('source_read_only_violation')
+    }
+  }
+  else {
+    const unexpectedFailure = validReceipts.some(r => r.sourceReadOnlyVerified === false || (r.sourceViolations?.length ?? 0) > 0)
+    if (unexpectedFailure) {
+      sourceReadOnlyStatus = 'failed'
+      allSourcesReadOnlyVerified = false
+      failureReasons.push('source_read_only_violation')
+    }
+    else {
+      sourceReadOnlyStatus = 'not_applicable'
+      allSourcesReadOnlyVerified = true
+    }
+  }
+
+  let iniRestoredStatus: IsolationGuardCheckStatus
+  let allIniRestoredExact: boolean
+  if (requiresIniGuard) {
+    if (missingReceipts) {
+      iniRestoredStatus = 'failed'
+      allIniRestoredExact = false
+      failureReasons.push('missing_isolation_receipts:external_ini')
+    }
+    else {
+      const ok = validReceipts.every(r =>
+        requiresIniExactBoolean ? r.iniRestoredExact === true : r.iniRestoredExact !== false,
+      )
+      iniRestoredStatus = ok ? 'verified' : 'failed'
+      allIniRestoredExact = ok
+      if (!ok) {
+        const missingField = requiresIniExactBoolean && validReceipts.some(r => r.iniRestoredExact === undefined)
+        failureReasons.push(missingField ? 'missing_ini_restoration_field' : 'ini_restoration_mismatch')
+      }
+    }
+  }
+  else {
+    const unexpectedFailure = validReceipts.some(r => r.iniRestoredExact === false)
+    if (unexpectedFailure) {
+      iniRestoredStatus = 'failed'
+      allIniRestoredExact = false
+      failureReasons.push('ini_restoration_mismatch')
+    }
+    else {
+      iniRestoredStatus = 'not_applicable'
+      allIniRestoredExact = true
+    }
+  }
+
+  let dirRestoredStatus: IsolationGuardCheckStatus
+  let allDirRestoredExact: boolean
+  if (requiresDirGuard) {
+    if (missingReceipts) {
+      dirRestoredStatus = 'failed'
+      allDirRestoredExact = false
+      failureReasons.push('missing_isolation_receipts:external_dir_backup')
+    }
+    else {
+      const ok = validReceipts.every(r => r.dirRestoredExact === true && (r.dirViolations?.length ?? 0) === 0)
+      dirRestoredStatus = ok ? 'verified' : 'failed'
+      allDirRestoredExact = ok
+      if (!ok) {
+        const missingField = validReceipts.some(r => r.dirRestoredExact === undefined)
+        failureReasons.push(missingField ? 'missing_dir_restoration_field' : 'dir_restoration_mismatch')
+      }
+    }
+  }
+  else {
+    const unexpectedFailure = validReceipts.some(r => r.dirRestoredExact === false || (r.dirViolations?.length ?? 0) > 0)
+    if (unexpectedFailure) {
+      dirRestoredStatus = 'failed'
+      allDirRestoredExact = false
+      failureReasons.push('dir_restoration_mismatch')
+    }
+    else {
+      dirRestoredStatus = 'not_applicable'
+      allDirRestoredExact = true
+    }
+  }
+
+  return {
+    expectedReceiptCount: effectiveExpected,
+    receivedReceiptCount: validReceipts.length,
+    requiresSourceReadOnlyGuard,
+    requiresIniGuard,
+    requiresDirGuard,
+    sourceReadOnlyStatus,
+    iniRestoredStatus,
+    dirRestoredStatus,
+    allSourcesReadOnlyVerified,
+    allIniRestoredExact,
+    allDirRestoredExact,
+    allGuardsPassed: allSourcesReadOnlyVerified && allIniRestoredExact && allDirRestoredExact,
+    failureReasons,
+    sourceViolations,
+    dirViolations,
+  }
+}
+
 export async function acquireDesktopValidationTarget(params: {
   suite: DesktopGameSuiteConfig
   inputChannel: Win32BackgroundInputChannel

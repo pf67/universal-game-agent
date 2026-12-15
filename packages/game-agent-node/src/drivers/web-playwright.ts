@@ -571,7 +571,7 @@ export function resolveWebPointerPoint(
   })
 }
 
-function isPureCanvasDomObservation(obs: Pick<AtomicSurfaceObservation, 'hasCanvas' | 'elements'>): boolean {
+export function isPureCanvasDomObservation(obs: Pick<AtomicSurfaceObservation, 'hasCanvas' | 'elements'>): boolean {
   return Boolean(
     obs.hasCanvas
     && obs.elements.every(el => el.tag.toLowerCase() === 'canvas' || el.source === 'ocr' || el.source === 'detector'),
@@ -600,6 +600,7 @@ export async function createPlaywrightAtomicSurfaceDriver(params: {
   let obsSeq = 0
   let shotSeq = 0
   let previousObservation: AtomicSurfaceObservation | undefined
+  let consecutivePureCanvasNoEffectClicks = 0
 
   const captureScreenshot = async (
     label: string,
@@ -2494,6 +2495,22 @@ export async function createPlaywrightAtomicSurfaceDriver(params: {
     }
 
     afterObs.diffFromPrevious = computeAtomicUiDiff(preObs, afterObs)
+    const pureCanvasPointerNoEffect = pureCanvasSurface
+      && (action.op === 'click' || action.op === 'hover')
+      && afterObs.surfaceHash === preObs.surfaceHash
+      && !afterObs.diffFromPrevious.changed
+    if (pureCanvasPointerNoEffect) {
+      consecutivePureCanvasNoEffectClicks += 1
+    }
+    else {
+      consecutivePureCanvasNoEffectClicks = 0
+    }
+    const pureCanvasKeyboardProbeRefs = pureCanvasPointerNoEffect && consecutivePureCanvasNoEffectClicks >= 2
+      ? ['canvas:pointer_no_effect', 'canvas:suggest_keyboard_probe']
+      : []
+    if (pureCanvasKeyboardProbeRefs.length > 0) {
+      afterObs.evidenceRefs = [...afterObs.evidenceRefs, ...pureCanvasKeyboardProbeRefs]
+    }
     previousObservation = afterObs
     return {
       dispatched: true,
@@ -2503,6 +2520,7 @@ export async function createPlaywrightAtomicSurfaceDriver(params: {
       evidenceRefs: [
         `act:${afterObs.surfaceHash}`,
         ...(lastRefRebound ? [`dom:ref_rebound:${lastRefRebound.from}->${lastRefRebound.to}:d=${lastRefRebound.distance}`] : []),
+        ...pureCanvasKeyboardProbeRefs,
       ],
     }
   }
@@ -2702,6 +2720,7 @@ export async function createPlaywrightAtomicSurfaceDriver(params: {
     }
     // `R2-11`: Clear `previousObservation` before observing restored state so no cross-worldline fake diff is synthesized!
     previousObservation = undefined
+    consecutivePureCanvasNoEffectClicks = 0
     const observation = await observe({ includeScreenshot: false })
     return { observation }
   }

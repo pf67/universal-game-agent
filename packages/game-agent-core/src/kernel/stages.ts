@@ -193,9 +193,11 @@ import {
   shouldTriggerEvidenceCrossCheck,
 } from '../deliberation/tactical-deliberation'
 import {
+  DEFAULT_CANVAS_KEYBOARD_EXPLORATION_KEYS,
   evaluateAndRecordCanonicalProgress,
   formatCanonicalProgressAdvisory,
   getExhaustedActionsForObservation,
+  isPureCanvasSurfaceObservation,
 } from '../diagnostics/canonical-progress'
 import { detectGenericModalPanelState } from '../diagnostics/modal-state'
 import {
@@ -4461,7 +4463,9 @@ export async function decideStage(
         scratchpad,
         diagnosis: (!isV32Decide && ctx.config.enableDiagnostics) ? ctx.activeDiagnosis : undefined,
         progressAdvisory: (isV32Decide && ctx.config.enableDiagnostics)
-          ? formatCanonicalProgressAdvisory(ctx.canonicalProgress, observation)
+          ? formatCanonicalProgressAdvisory(ctx.canonicalProgress, observation, {
+              capabilities: ctx.driver.capabilities,
+            })
           : undefined,
         deliberationMode: isV32Decide ? loopDeliberationMode : undefined,
         tacticalTempoAdvisory: isV32Decide ? (loopTacticalTempo?.advisoryBlock || undefined) : undefined,
@@ -5252,12 +5256,25 @@ export async function decideStage(
       ) {
         const localExhausted = getExhaustedActionsForObservation(ctx.canonicalProgress, observation, isPixelObs, 3)
         if (localExhausted.exhaustedTargetKeys.has(payloadCandidate.targetKey)) {
-          const remainingAlternatives = isPixelObs
+          const pureCanvasKeyboardCapable = !isPixelObs
+            && isPureCanvasSurfaceObservation(observation)
+            && Boolean(ctx.driver.capabilities?.inputModes?.includes('keyboard'))
+            && !(declaredKeys && declaredKeys.length > 0)
+          const untriedCanvasKeyboardAlternatives = pureCanvasKeyboardCapable
+            ? DEFAULT_CANVAS_KEYBOARD_EXPLORATION_KEYS
+                .filter(k => !localExhausted.exhaustedTargetKeys.has(`key:${k}`))
+                .map(k => `press_key ${k}`)
+            : []
+          const domButtonAlternatives = isPixelObs
             ? localExhausted.untriedKeyCandidates
             : enabledActionButtons
                 .filter(el => isSafeFallbackDomElement(el, ctx.tuning.perception.navHeaderSafeTopPx))
                 .map(el => el.name || el.ref)
                 .filter(label => !localExhausted.exhaustedTargetKeys.has(label))
+          const remainingAlternatives = [
+            ...domButtonAlternatives,
+            ...untriedCanvasKeyboardAlternatives,
+          ]
           if (remainingAlternatives.length > 0) {
             if (!didStateLocalLoopReprompt && loop < ctx.config.maxToolCallsPerTurn) {
               // `V1-09`: Record the rejected exhausted-action model call in `stepLlmAttempts` BEFORE `continue`
@@ -5299,12 +5316,20 @@ export async function decideStage(
                 latencyMs: modelResult.latencyMs,
               })
             }
+            const preferCanvasKeyboardFallback = pureCanvasKeyboardCapable
+              && payloadCandidate.kind === 'act'
+              && payloadCandidate.action.op === 'click'
+              && (
+                domButtonAlternatives.length === 0
+                || (ctx.canonicalProgress.consecutivePointerNoProgressSteps ?? 0) >= 3
+              )
             const nudged = selectHeuristicAtomicAction({
               observation,
               failedSignatures: localExhausted.targetSignatures,
               recentTargets: ctx.memoryLedger.recentActions.map(a => a.targetKey),
               consequenceLexicon: ctx.consequenceLexicon,
               tuning: ctx.tuning,
+              preferCanvasKeyboardFallback,
             })
             const nudgedDesc = describeAtomicActionTarget(nudged.action, observation.elements)
             chosenPayload = {
