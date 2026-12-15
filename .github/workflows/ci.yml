@@ -1,0 +1,87 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ts-core-node:
+    name: TypeScript Core & Node (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Automatically installs pnpm@10.28.1 from package.json `packageManager` field
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      # Resolves latest Node 22.x (>= 22.12.0 required by @rolldown/binding-win32-x64-msvc)
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+
+      - name: Print toolchain versions
+        run: |
+          node --version
+          pnpm --version
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build packages
+        run: pnpm run build
+
+      - name: Typecheck packages
+        run: pnpm run typecheck
+
+      - name: Test game-agent-core
+        run: pnpm run test:core
+
+      # All unit/adapter tests use in-memory mock WebPage or node:vm fixtures (no Playwright browser binary required)
+      - name: Test game-agent-node
+        run: pnpm run test:node
+
+  python-flywheel:
+    name: Python Data Flywheel (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: 'pip'
+          cache-dependency-path: services/game-data-flywheel/requirements.txt
+
+      - name: Print Python version
+        run: python --version
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r services/game-data-flywheel/requirements.txt
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch
+          python -m pip install safetensors accelerate
+
+      - name: Run data flywheel unit tests
+        working-directory: services/game-data-flywheel
+        run: python -m unittest discover -s tests -p "test_*.py"

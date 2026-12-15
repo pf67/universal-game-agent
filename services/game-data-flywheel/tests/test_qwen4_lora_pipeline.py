@@ -1,3 +1,4 @@
+import gc
 import inspect
 import json
 import math
@@ -586,6 +587,10 @@ class Qwen4LoraPipelineTests(unittest.TestCase):
                     adapter_dir=bad_fp8,
                     merged_out_dir=root / "merged_fail2",
                 )
+
+            # Release safetensors mmap handles before Windows TemporaryDirectory cleanup
+            del merged_s2, merged_rs_s2
+            gc.collect()
 
     def test_export_qwen4_to_basalt_dry_run_and_commands(self) -> None:
         convert_cmd = build_basalt_convert_command(

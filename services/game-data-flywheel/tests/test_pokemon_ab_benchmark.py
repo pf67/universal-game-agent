@@ -99,6 +99,8 @@ class PokemonBenchmarkTests(unittest.TestCase):
     def test_lumine2_prompt_and_client_config_valid(self) -> None:
         prompt_path = Path(r"G:\AI\Lumine2\repo\client\prompts\games\pokemon_firered_cn.txt")
         config_path = Path(r"G:\AI\Lumine2\repo\client\config.json")
+        if not prompt_path.is_file() or not config_path.is_file():
+            self.skipTest("External Lumine2 client prompt/config fixtures not present in standalone environment")
         self.assertTrue(prompt_path.is_file())
         self.assertTrue(config_path.is_file())
 
@@ -367,7 +369,19 @@ class PokemonBenchmarkTests(unittest.TestCase):
             cfg.ensure_dirs()
             bench_root = root / "bench"
 
-            p1 = Lumine2Policy(http_client=httpx.Client(transport=httpx.MockTransport(lumine_handler)))
+            lumine_prompts_dir = root / "lumine_prompts"
+            lumine_modes_dir = lumine_prompts_dir / "modes"
+            lumine_modes_dir.mkdir(parents=True, exist_ok=True)
+            lumine_prompt_path = lumine_prompts_dir / "pokemon_firered_cn.txt"
+            lumine_prompt_path.write_text("Task: <instruction>", encoding="utf-8")
+            (lumine_modes_dir / "reasoning.txt").write_text("History: <history_rounds>", encoding="utf-8")
+            (lumine_modes_dir / "instant.txt").write_text("Instant mode", encoding="utf-8")
+
+            p1 = Lumine2Policy(
+                prompt_path=lumine_prompt_path,
+                modes_dir=lumine_modes_dir,
+                http_client=httpx.Client(transport=httpx.MockTransport(lumine_handler)),
+            )
             p1.health_check()
             res1 = run_pokemon_benchmark(
                 policy=p1,
