@@ -553,15 +553,20 @@ class TestV47BundleAssemblerAndContractFixes(unittest.TestCase):
                 epistemic_seed_jsonl=seed["seed_jsonl"],
                 extra_harvest_jsonls=[ext_jsonl],
                 # Leave room for the absolute-path row after scarce routing samples.
-                cfg=V47BundleConfig(sft_exposure_target=100, dpo_exposure_target=10, materialize_images=True),
+                cfg=V47BundleConfig(sft_exposure_target=seed["total_emitted"] + 2, dpo_exposure_target=10,
+                                    materialize_images=True),
                 pack_tar_path=tar_staging,
             )
             self.assertTrue(mf["gate_passed"], mf["gate_failures"])
             self.assertEqual(mf["counts"]["non_portable_image_paths"], 0)
             self.assertEqual(mf["counts"]["missing_materialized_images"], 0)
             # Confirm emitted JSONL contains only clean relative paths and `.sha256` file was written!
-            emitted = [json.loads(ln) for ln in (out_dir / "atomic_v4_7_train.jsonl").read_text(encoding="utf-8").splitlines() if ln.strip()]
-            self.assertTrue(any(str(r["images"][0]).startswith("images/v47_harvest/") for r in emitted))
+            # The external event can also fall in validation after the seed pool grows.
+            emitted = [json.loads(ln) for split in ("train", "val_full")
+                       for ln in (out_dir / f"atomic_v4_7_{split}.jsonl").read_text(encoding="utf-8").splitlines() if ln.strip()]
+            external = [r for r in emitted if r["sash_meta"].get("game_id") == "generic_ext"]
+            self.assertEqual(len(external), 1)
+            self.assertTrue(external[0]["images"][0].startswith("images/v47_harvest/"))
             self.assertTrue(tar_staging.is_file())
             sha_p = root / "atomic_v4_7_bundle.tar.staging.sha256"
             self.assertTrue(sha_p.is_file())

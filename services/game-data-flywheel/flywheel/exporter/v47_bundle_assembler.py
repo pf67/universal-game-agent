@@ -99,6 +99,7 @@ class V47BundleConfig:
     max_new_courtroom_sft: int = 140
     new_event_val_ratio: float = 0.15
     stratify_seed_events: bool = False
+    filter_blank_images: bool = False
     max_est_tokens: int = 8192
     filter_over_max_est_tokens: bool = True
     oversampling_ceilings: dict[str, int] = field(
@@ -618,6 +619,15 @@ def _prepare_and_validate_row(
     return row, resolved_imgs, info
 
 
+def blank_color(rgb: Image.Image) -> str | None:
+    extrema = rgb.getextrema()
+    if min(lo for lo, hi in extrema) >= 250:
+        return "white"
+    if max(hi for lo, hi in extrema) <= 5:
+        return "black"
+    return None
+
+
 def assemble_v47_bundle(
     *,
     out_dir: Path | str,
@@ -683,6 +693,19 @@ def assemble_v47_bundle(
     size_cache: dict[Path, tuple[int, int]] = {}
     drop_stats: Counter[str] = Counter()
     denied_by_source: Counter[str] = Counter()
+    blank_by_sha: dict[str, str | None] = {}
+
+    def _drop_blank(imgs: Sequence[tuple[str, Path, str]], tag: str) -> bool:
+        if not c.filter_blank_images:
+            return False
+        for _, path, digest in imgs:
+            if digest not in blank_by_sha:
+                with Image.open(path) as image:
+                    blank_by_sha[digest] = blank_color(image.convert("RGB"))
+            if color := blank_by_sha[digest]:
+                drop_stats[f"{tag}:blank_{color}"] += 1
+                return True
+        return False
 
     def _deny_training_candidate(row: dict[str, Any], path: Path, tag: str) -> bool:
         if not _is_held_out(row, path, held_out):
@@ -718,7 +741,7 @@ def assemble_v47_bundle(
                 filter_over_tokens=filter_tokens,
                 drop_stats=drop_stats,
             )
-            if item is not None:
+            if item is not None and not (training and _drop_blank(item[1], tag)):
                 out_list.append(item)
         return out_list
 
@@ -784,6 +807,9 @@ def assemble_v47_bundle(
         if gk:
             val_group_keys.add(gk)
         val_episode_keys.update(_extract_canonical_episode_keys(row))
+        # Wave rows also depend on non-input evidence (including the rejected
+        # outcome). Guard both frame encodings, pixel identity and scene keys.
+        val_img_shas.update(_extract_meta(row).get("wave_evidence", []))
         for _rel, _src, dig in imgs:
             val_img_shas.add(dig)
 
@@ -817,7 +843,7 @@ def assemble_v47_bundle(
                 filter_over_tokens=bool(c.filter_over_max_est_tokens),
                 drop_stats=drop_stats,
             )
-            if item is None:
+            if item is None or _drop_blank(item[1], tag):
                 continue
             if is_dpo:
                 new_dpo_items.append(item)
@@ -876,6 +902,7 @@ def assemble_v47_bundle(
         gk = _extract_group_key(r)
         eks = _extract_canonical_episode_keys(r)
         shas = {d for _, _, d in imgs}
+        shas.update(_extract_meta(r).get("wave_evidence", []))
         if (gk and gk in val_group_keys) or (eks & val_episode_keys) or (shas & val_img_shas):
             blocked_new_events.update(eks)
             if gk:
@@ -888,6 +915,8 @@ def assemble_v47_bundle(
         eks = _extract_canonical_episode_keys(row)
         if eks & val_episode_keys:
             return "val_episode_leak"
+        if val_img_shas.intersection(_extract_meta(row).get("wave_evidence", [])):
+            return "val_wave_evidence_leak"
         for _rel, _src, dig in imgs:
             if dig in val_img_shas:
                 return "val_img_sha_leak"
@@ -1156,7 +1185,7 @@ def assemble_v47_bundle(
                 def_w = min(ceil_k, max(1, int(c.default_weights.get(os_bucket, 1))))
                 if is_dpo_mode:
                     # Keep DPO unique diversity high (~1,350+ unique pairs) while still boosting scarce real tools 2x
-                    def_w = min(def_w, 2)
+                    def_w = 1 if _extract_meta(r).get("source") == "wave_preference" else min(def_w, 2)
                 ok, reason = _can_emit(r, inf, fams, ceil_k)
                 if not ok:
                     cap_drops[str(reason)] += 1

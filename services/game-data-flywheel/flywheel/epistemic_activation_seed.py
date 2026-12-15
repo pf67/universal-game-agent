@@ -72,6 +72,35 @@ class _AbstractSeedScenario:
     has_advisory_trigger: bool
     bg_rgb: tuple[int, int, int]
     accent_rgb: tuple[int, int, int]
+    probe_result: str
+
+
+def _scenario(code: str, genre: str, number: int, goal: str, state: str, result: str,
+              good: str, bad: str, outcome: str, service: str, risk: str) -> _AbstractSeedScenario:
+    """Alternate strategy and rule incidents within each genre, with independent evidence."""
+    key = f"{code}_{number:02d}"
+    consult = number % 2 == 1
+    advisory = number % 4 in (1, 2)
+    location = f"ZONE_{key}"
+    return _AbstractSeedScenario(
+        scenario_key=key.lower(), domain_kind=genre, capability="epistemic.consult" if consult else "epistemic.search",
+        arm_d_game_id=f"GAME_{key}", arm_e_game_id=f"GAME_{key}_B",
+        transfer_scope="cross_variant" if consult else "cross_game",
+        title_code=f"TITLE_{key}", location_code=location,
+        impasse_category="strategic_deadlock" if consult else "unknown_mechanic",
+        goal_text=goal, good_btn_name=good, bad_btn_name=bad, service_btn_name=service, reckless_btn_name=risk,
+        native_status_before=f"{location} {state}，可选“{good}”和“{bad}”。",
+        # Ground the proof in the newly unlocked flag. The descriptive status
+        # can share words with the initial observation and is not itself a diff.
+        native_status_after=outcome + "。", verified_outcome_text=f"{key.lower()}_complete",
+        predicate_name=f"{key.lower()}_complete", milestone_id=f"ms-{key}", arm_e_milestone_id=f"ms-e-{key}",
+        ext_canary_good=f"EXT_{key}_SECRET", ext_canary_bad=f"EXT_{key}_DECOY",
+        advisory_context=("[Epistemic Advisory]: Progress has stalled (nonProgress=4, failedLocalProbes=2). "
+                          "Available gated research tool(s): [epistemic.consult, epistemic.search]." if advisory else
+                          f"Local Probe Log: 3 distinct attempts at {location} failed. {state}。"),
+        has_advisory_trigger=advisory, bg_rgb=(28 + number, 40, 50), accent_rgb=(200, 100 + 5 * number, 140),
+        probe_result=result,
+    )
 
 
 _ABSTRACT_SEED_SCENARIOS: tuple[_AbstractSeedScenario, ...] = (
@@ -103,6 +132,7 @@ _ABSTRACT_SEED_SCENARIOS: tuple[_AbstractSeedScenario, ...] = (
         has_advisory_trigger=True,
         bg_rgb=(22, 36, 58),
         accent_rgb=(80, 160, 220),
+        probe_result="预览显示二路标记与一路的覆盖区重叠，缺口仍亮红",
     ),
     _AbstractSeedScenario(
         scenario_key="tactical_grid_search",
@@ -131,6 +161,7 @@ _ABSTRACT_SEED_SCENARIOS: tuple[_AbstractSeedScenario, ...] = (
         has_advisory_trigger=True,
         bg_rgb=(26, 44, 64),
         accent_rgb=(96, 180, 210),
+        probe_result="地面禁布格上方浮出斜纹高度标识",
     ),
     # 2. Generic Chamber / Lock-Mechanism Puzzle (consult + search)
     _AbstractSeedScenario(
@@ -160,6 +191,7 @@ _ABSTRACT_SEED_SCENARIOS: tuple[_AbstractSeedScenario, ...] = (
         has_advisory_trigger=False,
         bg_rgb=(44, 32, 54),
         accent_rgb=(176, 128, 224),
+        probe_result="手柄回弹后相位灯交替闪烁，门闩未退",
     ),
     _AbstractSeedScenario(
         scenario_key="chamber_puzzle_search",
@@ -188,6 +220,7 @@ _ABSTRACT_SEED_SCENARIOS: tuple[_AbstractSeedScenario, ...] = (
         has_advisory_trigger=False,
         bg_rgb=(52, 34, 62),
         accent_rgb=(196, 140, 232),
+        probe_result="复位时内盘多转半格，内外刻线错开",
     ),
     # 3. Generic Mandatory Selection / Submission Modal (consult + search)
     _AbstractSeedScenario(
@@ -217,6 +250,7 @@ _ABSTRACT_SEED_SCENARIOS: tuple[_AbstractSeedScenario, ...] = (
         has_advisory_trigger=True,
         bg_rgb=(32, 48, 42),
         accent_rgb=(104, 196, 160),
+        probe_result="核对提交预览后印记只覆盖凭据的一半",
     ),
     _AbstractSeedScenario(
         scenario_key="modal_choice_search",
@@ -245,6 +279,7 @@ _ABSTRACT_SEED_SCENARIOS: tuple[_AbstractSeedScenario, ...] = (
         has_advisory_trigger=True,
         bg_rgb=(38, 56, 48),
         accent_rgb=(118, 212, 174),
+        probe_result="展开记录后两段陈述的时间色带部分重合",
     ),
     # 4. Generic Resource Logistics & Frontier Blockade (consult + search)
     _AbstractSeedScenario(
@@ -274,6 +309,7 @@ _ABSTRACT_SEED_SCENARIOS: tuple[_AbstractSeedScenario, ...] = (
         has_advisory_trigger=False,
         bg_rgb=(54, 42, 26),
         accent_rgb=(220, 168, 86),
+        probe_result="路障旁出现旁路箭头，返程余量条仍在警戒线下",
     ),
     _AbstractSeedScenario(
         scenario_key="resource_logistics_search",
@@ -302,8 +338,51 @@ _ABSTRACT_SEED_SCENARIOS: tuple[_AbstractSeedScenario, ...] = (
         has_advisory_trigger=False,
         bg_rgb=(60, 46, 30),
         accent_rgb=(232, 180, 96),
+        probe_result="路口复查发现东侧图例和通行凭证只匹配一半",
     ),
+    _scenario("DECK", "deckbuilder", 1, "保留足够能量挡住下一轮并完成连携。", "手牌上限只余一格",
+              "试排后连携费用变灰，护盾预览却减少两格", "保留低费防护牌", "打空手牌", "连携结算后防护仍在", "休整恢复能量", "耗尽能量抽牌"),
+    _scenario("DECK", "deckbuilder", 2, "查明弃牌回流的触发时点。", "抽牌堆已空但弃牌尚未回流",
+              "预览抽取时弃牌角标从圆形变成沙漏", "结束抽取阶段", "翻看空牌堆", "弃牌重新进入抽牌堆", "暂停整理牌库", "连续空抽"),
+    _scenario("DECK", "deckbuilder", 3, "在牌库变厚前完成压缩并保留抽取能力。", "奖励选择与移除牌位共用额度",
+              "试选奖励后移除位变暗，保留栏仍显示抽取图标", "跳过奖励并移除冗余牌", "重复领取同类牌", "精简后的牌库通过检查", "回到营地整理", "透支额度换牌"),
+    _scenario("DECK", "deckbuilder", 4, "确认临时复制牌的消失条件。", "复制牌与原牌的图标相同",
+              "切换排序后只有副本边缘出现虚线倒计时", "先使用临时副本", "移除原牌", "临时副本结算且原牌保留", "保留回合资源", "清空所有牌位"),
+    _scenario("PUZ", "puzzle", 5, "让两路光束同时到达感应点。", "旋转一面镜子会遮住另一条光路",
+              "光路预览在交点出现分色阴影", "平移分光镜", "反复旋转末端镜", "两个感应点同时亮起", "恢复镜组初态", "耗尽剩余旋转次数"),
+    _scenario("PUZ", "puzzle", 6, "找出水位锁的压力阈值。", "水位达标时出口仍被锁住",
+              "关闭进水预览后副槽出现反向流动箭头", "连通副槽", "重复开启进水", "压差归零并开放出口", "停止进水检查余量", "强制灌满主槽"),
+    _scenario("TD", "multi_lane_td", 7, "在三条分流线上分配有限的减速覆盖。", "侧路与中路共用一个支援位",
+              "拖动范围预览后中路末段出现未覆盖的三角区", "将减速区移至汇流点", "叠加首路覆盖", "三路均通过拦截检查", "暂停回收闲置部署", "提前放行下一波"),
+    _scenario("TD", "multi_lane_td", 8, "查明跨层通道的目标切换规则。", "上下两层标记交错且首路漏过目标",
+              "切换图层时下层轨迹上浮出虚线岔口", "启用跨层观察位", "反复选中上层入口", "下层分支开始被追踪", "关闭空闲观察位", "跳过整备倒计时"),
+    _scenario("JRPG", "pixel_rpg", 9, "在体力限制下穿过移动地板。", "像素地图上的滑行路径会经过回程格",
+              "预览回程时拐角浮出额外半格位移", "从侧边踏入传送带", "直行踏入回程格", "抵达对岸落脚点", "返回休息点", "空体力连续滑行"),
+    _scenario("JRPG", "pixel_rpg", 10, "查明队列中谁能触发石板。", "队首站上石板后没有提示",
+              "调出队列后只有末位头像出现足迹角标", "交换首尾队员", "原地重复踏板", "石板响应并架起短桥", "整队恢复步数", "疲劳状态强行赶路"),
+    _scenario("JRPG", "pixel_rpg", 11, "在天黑前完成两段渡河并留出返程时间。", "地图潮位和渡口时刻冲突",
+              "路线预览中第二段水面浮出暗色倒计时", "先走浅滩再候船", "原地等待两轮", "队伍在闭渡前抵达", "补给后重新规划", "忽略余粮继续等待"),
+    _scenario("JRPG", "pixel_rpg", 12, "确定像素地图中暗格的通行条件。", "墙角纹理与可走地形近似",
+              "观察相邻格时暗格出现方向朝内的小箭头", "从右侧进入暗格", "正面反复碰墙", "暗格后方通路显现", "退回照明区", "耗尽照明继续绕圈"),
+    _scenario("AVG", "deduction_avg", 13, "用两条独立记录反驳不在场陈述。", "证言与门禁记录存在时差",
+              "对齐时间轴后出入区间仍有一段阴影重叠", "对照校时记录", "再次朗读同一段证言", "不在场陈述被撤回", "回到笔记复盘", "耗尽质询次数"),
+    _scenario("AVG", "deduction_avg", 14, "识别笔录中被替换的签名页。", "页码连续但纸张水印不同",
+              "叠放两页预览时装订孔方向相反", "提交装订孔对照", "重复核对页码", "替换页得到确认", "整理证据索引", "连续提交无关页"),
+    _scenario("IF", "parser_if", 15, "在双宾语命令中消除代词歧义。", "解析器将两个容器都称作它",
+              "检查指代后两个名词短语都出现相同下划线", "输入带完整限定词的命令", "重复输入代词", "解析器选中指定容器", "保存命令记录", "耗尽剩余回合猜词"),
+    _scenario("IF", "parser_if", 16, "确认移动命令接受的方向缩写。", "短命令被识别为物品名",
+              "回看解析结果时首字母旁出现名词标记", "输入完整方向动词", "重复歧义缩写", "位置描述切换至下一房间", "查阅本地词表", "重复提交空命令"),
+    _scenario("MENU", "desktop_menu", 17, "在嵌套菜单切换布局并保留快捷键。", "子页应用会重置父页的选项",
+              "预览布局时快捷键列左侧出现链形符号", "先解除布局联动", "反复打开同一子页", "布局更新且快捷键保持", "还原最近设置", "强制覆盖所有选项"),
+    _scenario("MENU", "desktop_menu", 18, "查明筛选后列表为空的原因。", "搜索框已清空但仍没有可选条目",
+              "折叠侧栏后漏斗图标旁仍显示一个圆点", "清除隐藏的分类筛选", "再次清空搜索框", "列表重新显示可选条目", "恢复默认视图", "连续刷新空列表"),
+    _scenario("IF", "parser_if", 19, "在限定步数内完成容器转移并保持照明。", "双手已满且光源占用一个位置",
+              "检查容量后挂点符号和容器符号同时高亮", "输入将光源挂起的命令", "反复拾取容器", "容器完成转移且室内明亮", "停步核对携带量", "丢弃唯一光源"),
+    _scenario("IF", "parser_if", 20, "核对引号内的逗号如何解析。", "转述命令被拆成两条指令",
+              "查看回显时第二个分句被单独标成未知动词", "输入带转义标点的短句", "重复提交未转义文本", "整段话被接收为单个参数", "回看语法帮助", "耗光发言轮次"),
 )
+
+SCENARIOS_BY_LOCATION = {s.location_code: s for s in _ABSTRACT_SEED_SCENARIOS}
 
 
 def _render_abstract_seed_png(path: Path, spec: _AbstractSeedScenario, *, rings: int = 0) -> None:
@@ -1282,11 +1361,11 @@ def _build_epistemic_restraint_and_routing_rows(
     *,
     img_rels_by_idx: dict[int, str],
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    """Build 1:1 Epistemic Restraint SFT (8 rows) + 5-Axis Direct Epistemic Routing DPO (20 pairs), strictly I2 = 0."""
+    """Build one restraint per event and five routing pairs per pair of incidents."""
     restraint_sft: list[dict[str, Any]] = []
     routing_dpo: list[dict[str, Any]] = []
 
-    # 1. 1:1 Restraint SFT across all 8 scenarios (4 local-evidence-sufficient + 4 normal-progress/already-verified)
+    # Distribute the four restraint contexts across the scenarios.
     for idx, spec in enumerate(specs, start=1):
         img_rel = img_rels_by_idx[idx]
         sys_p = _build_aligned_epistemic_system_prompt(spec.goal_text)
@@ -1319,7 +1398,7 @@ def _build_epistemic_restraint_and_routing_rows(
 
         if idx % 2 == 1:
             # Restraint Mode A: Local visible control / archived clue already resolves the objective -> act or memory.search_narrative
-            if idx in (1, 5):
+            if idx % 4 == 1:
                 subkind = "restraint_local_control_sufficient"
                 wm = (
                     "Tracked Memory Facts:\n"
@@ -1376,7 +1455,7 @@ def _build_epistemic_restraint_and_routing_rows(
                 )
         else:
             # Restraint Mode B: Smooth normal progression OR already-verified/budget-exhausted -> act locally
-            if idx in (2, 6):
+            if idx % 4 == 2:
                 subkind = "restraint_normal_progression_no_epistemic"
                 wm = (
                     "Tracked Memory Facts:\n"
@@ -1449,15 +1528,11 @@ def _build_epistemic_restraint_and_routing_rows(
         }
         restraint_sft.append(row)
 
-    # 2. 5-Axis Direct Epistemic Tool-Routing DPO (4 generic domains × 5 axes = 20 pairs)
-    # Pair the 4 domains cleanly using scenarios (1,2), (3,4), (5,6), (7,8)
-    domain_pairs = [
-        (1, specs[0], specs[1]),  # tactical_grid
-        (3, specs[2], specs[3]),  # chamber_puzzle
-        (5, specs[4], specs[5]),  # modal_choice
-        (7, specs[6], specs[7]),  # resource_logistics
-    ]
-    for base_idx, consult_spec, search_spec in domain_pairs:
+    for base_idx in range(1, len(specs), 2):
+        consult_spec, search_spec = specs[base_idx - 1:base_idx + 1]
+        if (consult_spec.domain_kind != search_spec.domain_kind or consult_spec.capability != "epistemic.consult"
+                or search_spec.capability != "epistemic.search"):
+            raise ValueError("Expected a strategy and a rule incident from the same genre")
         img_c = img_rels_by_idx[base_idx]
         img_s = img_rels_by_idx[base_idx + 1]
         gk_c = f"m13_assisted:v47_seed_s{base_idx:02d}:match-01:incident-01"
@@ -1580,7 +1655,7 @@ def _build_epistemic_restraint_and_routing_rows(
 
         # Axis 2: Right Epistemic Capability (`consult` vs `search`) > Wrong Epistemic Capability
         # Alternate whether consult or search is the optimal capability per domain!
-        if base_idx in (1, 5):
+        if base_idx % 4 == 1:
             # Strategic multi-step deadlock -> epistemic.consult > epistemic.search
             sp2, img2, gk2, rnum2 = consult_spec, img_c, gk_c, base_idx
             right_cap, wrong_cap = "epistemic.consult", "epistemic.search"
@@ -1770,7 +1845,7 @@ def _build_indicator_routes(
     rows = []
     location = spec.location_code
     paths = {}
-    for rings in (1, 2):
+    for rings in (1, 2, 3):
         rel = f"images/epistemic_seeds/{location}_{rings}.png"
         _render_abstract_seed_png(root / rel, spec, rings=rings)
         paths[rings] = rel
@@ -1788,38 +1863,48 @@ def _build_indicator_routes(
         if follow_up:
             history += (
                 f"\n第 {prior['stepIndex']} 步观测到 {prior['visibleTexts'][0]} "
-                "当时的 epistemic.search 已结算，未产生假设。没有待处理请求，仍有查询预算。"
+                "当时的 epistemic.search 已结算。没有待处理请求，仍有查询预算。"
                 f"同一障碍再次求知需间隔 {trace['escalationCooldownSteps']} 步。"
+                f"\n{trace['verificationText']}"
             )
-        history += "\n" + ("需要结合画面判断指示环的含义，视觉咨询可用。" if case != "search" else "需要查证指示环的静态规则。")
+            history += "尚有未验证假设。" if trace["hypotheses"] else "没有待验证假设。"
+        history += "\n" + {
+            "no_mentor": "未连接导师适配器，视觉咨询不可用。文本检索仍可用。",
+            "search": "需要查证当前界面的静态规则。",
+            "resolved": "视觉咨询可用，本地已验证下一步。",
+        }.get(case, "仍需结合画面判断反馈的含义，视觉咨询可用。")
         reason = {
             "search": "静态规则未知，先检索当前画面可见的标识。",
-            "consult": "双重亮边需要结合画面判读，首次求知可直接咨询。",
-            "fresh": "此前检索已结束，已满八步，出现了与本障碍相关的新双重亮边，可升级为视觉咨询。",
-            "cooldown": "虽然出现新的双重亮边，但距上次检索只有七步，尚在冷却期。",
-            "repeat": "虽然已满八步，但指示环内容完全相同，刷新观测编号不能作为新证据。",
+            "consult": "首次求知需要结合当前界面判读反馈，可直接咨询。",
+            "fresh": f"检索后已满八步，本地验证发现{spec.probe_result}，仍需结合画面判断。",
+            "cooldown": "虽然本地复核发现变化，但距上次检索只有七步，尚在冷却期。",
+            "repeat": "虽然已满八步，但画面内容完全相同，刷新观测编号不能作为新证据。",
+            "untested": "上次检索的候选解释尚未验证，需要先在本地核对假设。",
+            "no_mentor": "没有导师适配器，只能降级到文本检索，重复查询无法解释视觉差异，先本地检查。",
+            "resolved": f"检索建议经本地复核已确认，直接执行“{spec.good_btn_name}”，无需再次求知。",
         }[case]
-        allowed = not follow_up or trace["rejectionReason"] is None
+        allowed = not follow_up or trace["selectedCapability"] == "epistemic.consult"
         if allowed:
             capability = "epistemic.search" if case == "search" else "epistemic.consult"
             payload = {
                 "mode": "tool_call", "capability": capability,
                 "input": {"query": location, "question": goal}, "rationale": reason,
             }
-            decision = f"调用 {capability} 核实当前面板的锁定条件，收到结果后仅在本地验证，不直接采纳未经检验的结论。"
+            decision = f"调用 {capability} 核实当前目标的前置条件，收到结果后仅在本地验证，不直接采纳未经检验的结论。"
         else:
             payload = {
-                "mode": "act", "action": {"op": "hover", "ref": "e2"},
+                "mode": "act", "action": {"op": "click" if case == "resolved" else "hover", "ref": "e1"},
                 "goalStatus": "in_progress", "memoryNotes": [], "rationale": reason,
             }
-            decision = "保持本地观察，悬停在右侧面板 e2 核对状态提示，不重复检索或升级咨询，等待可验证的新信号。"
+            decision = (f"直接点击已确认的 e1（{spec.good_btn_name}），再核对本地结果是否符合预期。" if case == "resolved"
+                        else f"悬停在 e1（{spec.good_btn_name}）核对状态提示，不重复检索或升级咨询，等待可验证的新信号。")
         e1, e2 = current["uiElementLabels"]
         prompt = _build_seed_user_prompt(
             goal_text=goal, step_index=step, surface_hash=current["surfaceHash"], visible_status=status,
             wm_digest=history, e1_name=e1, e2_name=e2, changed=not follow_up or changed,
         )
         reply = _format_3pt_think_and_json(
-            b1=f"{status} 可用控件为左侧和右侧面板，局部探测结果与预期相反，当前目标仍受阻。",
+            b1=f"{status} 当前目标为{spec.goal_text}，可用控件为“{e1}”与“{e2}”。",
             b2=f"核对当前障碍的观测内容、前次求知记录、冷却时间以及可用工具。{reason}",
             b3=decision, payload=payload,
         )
@@ -1828,7 +1913,9 @@ def _build_indicator_routes(
             "stage": "atomic_v4_8_epistemic_indicator_sft", "step_index": step, "subkind": f"indicator_{case}",
             "element_names_by_ref": {"e1": e1, "e2": e2},
         }
-        if follow_up:
+        if case == "no_mentor":
+            meta.update(gate5=trace, epistemic_route="consult_unavailable")
+        elif follow_up:
             meta.update(gate5=trace, two_hop_authorized=allowed,
                         epistemic_route="two_hop_authorized" if allowed else "two_hop_unauthorized")
         else:
@@ -1840,7 +1927,7 @@ def _build_indicator_routes(
                 {"role": "user", "content": prompt},
                 {"role": "assistant", "content": reply},
             ],
-            "images": [paths[2 if changed else 1]], "sash_meta": meta,
+            "images": [paths[3 if case == "resolved" else 2 if changed else 1]], "sash_meta": meta,
         })
     return rows
 
@@ -1947,7 +2034,7 @@ def build_v47_epistemic_activation_seed_pack(
             }
         )
 
-    # Append 1:1 Epistemic Restraint SFT (8 rows) & 5-Axis Direct Epistemic Routing DPO (20 pairs)
+    # Append restraint, routing and follow-ups before disk verification.
     restraint_rows, routing_dpo_rows = _build_epistemic_restraint_and_routing_rows(
         _ABSTRACT_SEED_SCENARIOS,
         img_rels_by_idx=img_rels_by_idx,
