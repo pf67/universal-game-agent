@@ -567,7 +567,7 @@ class TestHarvestM13V47Campaigns(unittest.TestCase):
             self.assertEqual(len(manifest["datasets"]), 2)
             self.assertEqual(manifest["datasets"][0]["source_class"], "live_v46_harvested")
             self.assertEqual(manifest["datasets"][1]["source_class"], "synthetic_epistemic_activation_seed")
-            self.assertEqual(manifest["datasets"][1]["total_rows"], 116)
+            self.assertEqual(manifest["datasets"][1]["total_rows"], 490)
             self.assertNotEqual(manifest["datasets"][0]["path"], manifest["datasets"][1]["path"])
 
             # Verify paired delta metrics for GAME_OMEGA & partial flag for GAME_PARTIAL
@@ -600,7 +600,7 @@ class TestHarvestM13V47Campaigns(unittest.TestCase):
 
             # Checklist separates live unanswered gaps vs synthetic verified seeds
             self.assertGreaterEqual(checklist["live_items_count"], 2)
-            self.assertEqual(checklist["synthetic_seed_items_count"], 8)
+            self.assertEqual(checklist["synthetic_seed_items_count"], 28)
             trigger_kinds = {it.get("triggerKind") for it in checklist["items"]}
             self.assertIn("epistemic_advisory_unanswered_activation_gap", trigger_kinds)
             self.assertIn("synthetic_epistemic_activation_seed_verified", trigger_kinds)
@@ -611,8 +611,8 @@ class TestHarvestM13V47Campaigns(unittest.TestCase):
             audit = build_v47_epistemic_activation_seed_pack(out_dir)
             self.assertTrue(audit["all_gates_passed"], audit)
             self.assertEqual(audit["source_class"], "synthetic_epistemic_activation_seed")
-            self.assertEqual(audit["scenario_count"], 8)
-            self.assertEqual(audit["total_emitted"], 116)
+            self.assertEqual(audit["scenario_count"], 28)
+            self.assertEqual(audit["total_emitted"], 490)
             self.assertEqual(audit["invalid_two_hop_targets"], 0)
             self.assertEqual(audit["detached_canary_leaks"], 0)
             self.assertEqual(audit["whitelist_conflict_count"], 0)
@@ -621,32 +621,32 @@ class TestHarvestM13V47Campaigns(unittest.TestCase):
             self.assertEqual(audit["m2_6_fail"], 0)
             self.assertEqual(audit["tier_fail"], 0)
             self.assertEqual(audit["missing_images"], 0)
-            self.assertEqual(audit["stream_a_advisory_triggers"], {"with_advisory": 4, "without_advisory": 4})
+            self.assertEqual(audit["stream_a_advisory_triggers"], {"with_advisory": 14, "without_advisory": 14})
             self.assertEqual(
                 audit["counts_by_stream"],
                 {
-                    "epistemic_assisted_sft.v1": 8,
-                    "epistemic_assisted_dpo.v1": 8,
-                    "epistemic_detached_sft.v1": 8,
-                    "epistemic_detached_dpo.v1": 8,
-                    "epistemic_unassisted_reproduction_sft.v1": 8,
-                    "logistics_homeostatic_dpo.v1": 8,
-                    "epistemic_restraint_sft.v1": 8,
-                    "epistemic_indicator_sft.v1": 40,
-                    "epistemic_tool_routing_dpo.v1": 20,
+                    "epistemic_assisted_sft.v1": 28,
+                    "epistemic_assisted_dpo.v1": 28,
+                    "epistemic_detached_sft.v1": 28,
+                    "epistemic_detached_dpo.v1": 28,
+                    "epistemic_unassisted_reproduction_sft.v1": 28,
+                    "logistics_homeostatic_dpo.v1": 28,
+                    "epistemic_restraint_sft.v1": 28,
+                    "epistemic_indicator_sft.v1": 224,
+                    "epistemic_tool_routing_dpo.v1": 70,
                 },
             )
-            self.assertEqual(audit["counts_by_capability"], {"epistemic.consult": 24, "epistemic.search": 24})
+            self.assertEqual(audit["counts_by_capability"], {"epistemic.consult": 84, "epistemic.search": 84})
             self.assertEqual(len(audit["counts_by_routing_axis"]), 5)
             for ax_cnt in audit["counts_by_routing_axis"].values():
-                self.assertEqual(ax_cnt, 4)
+                self.assertEqual(ax_cnt, 14)
 
             rows = [
                 json.loads(ln)
                 for ln in Path(audit["seed_jsonl"]).read_text(encoding="utf-8").splitlines()
                 if ln.strip()
             ]
-            self.assertEqual(len(rows), 116)
+            self.assertEqual(len(rows), 490)
             stream_a_caps: list[str] = []
             m13_core_schemas = {
                 "epistemic_assisted_sft.v1",
@@ -671,8 +671,8 @@ class TestHarvestM13V47Campaigns(unittest.TestCase):
                     asst = r["messages"][-1]["content"]
                     obj = json.loads(asst.split("</think>\n", 1)[1])
                     stream_a_caps.append(obj["capability"])
-            self.assertEqual(stream_a_caps.count("epistemic.consult"), 4)
-            self.assertEqual(stream_a_caps.count("epistemic.search"), 4)
+            self.assertEqual(stream_a_caps.count("epistemic.consult"), 14)
+            self.assertEqual(stream_a_caps.count("epistemic.search"), 14)
 
     def test_security_sanitizer_and_i2_domain_purity(self) -> None:
         raw = "[Epistemic Advisory]: hidden tip\nDEEPSEEK_API_KEY=sk-1234567890abcdef12345678\nLOC_01 ok"

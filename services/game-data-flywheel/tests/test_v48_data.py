@@ -9,13 +9,14 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+from collections import Counter, defaultdict
 from contextlib import redirect_stdout
 from pathlib import Path
 
 from test_v47_bundle_assembler import _make_v32_sample, _write_unique_png
 
 from flywheel.epistemic_activation_seed import build_v47_epistemic_activation_seed_pack
-from flywheel.epistemic_routes import audit_route_coverage, valid_two_hop_target
+from flywheel.epistemic_routes import GATE5_CASES, audit_route_coverage, valid_two_hop_target
 from flywheel.exporter.v47_bundle_assembler import V47BundleConfig, _cli_main, assemble_v47_bundle
 
 SERVICE = Path(__file__).resolve().parents[1]
@@ -61,7 +62,7 @@ class TestV48Data(unittest.TestCase):
         self.assertEqual(V47BundleConfig().new_event_val_ratio, 0.15)
         self.assertEqual(V47BundleConfig.load_default().new_event_val_ratio, 0.15)
         self.assertEqual(V47BundleConfig.from_dict({}).new_event_val_ratio, 0.15)
-        for ratio, n in ((0.15, 1), (0.25, 2)):
+        for ratio, n in ((0.15, 4), (0.25, 7)):
             with self.subTest(ratio=ratio):
                 cfg = None if ratio == 0.15 else V47BundleConfig.from_dict({"new_event_val_ratio": ratio})
                 report = assemble_v47_bundle(
@@ -75,7 +76,7 @@ class TestV48Data(unittest.TestCase):
                     self.assertEqual(evidence["denominators"], {
                         "activation_recall": 3 * n, "exact_capability_accuracy": 3 * n,
                         "restraint_specificity": n, "post_tool_act_rate": n,
-                        "two_hop_authorized_recall": n, "unauthorized_escalation_rate": 2 * n,
+                        "two_hop_authorized_recall": n, "unauthorized_escalation_rate": 4 * n,
                     })
                 def events(split: str) -> set[str]:
                     return {
@@ -88,7 +89,7 @@ class TestV48Data(unittest.TestCase):
                 self.assertEqual(held, events("val_full"))
                 self.assertEqual(held, events("dpo_val"))
                 self.assertFalse(held & (events("train") | events("dpo")))
-                self.assertEqual(len(events("train")), 8 - n)
+                self.assertEqual(len(events("train")), 28 - n)
 
     def test_cli_zero_overrides_config_and_training_cannot_fill_validation_gaps(self) -> None:
         caps = self.root / "caps.json"
@@ -208,7 +209,7 @@ class TestV48Data(unittest.TestCase):
 
     def test_untrusted_labels_and_tampered_gate5_evidence_are_rejected(self) -> None:
         positive, early, repeat = self.hops[:3]
-        self.assertEqual(len(self.hops), 24)
+        self.assertEqual(len(self.hops), 168)
         self.assertTrue(all(valid_two_hop_target(r) for r in self.hops))
         for update in (
             {"two_hop_authorized": "true"}, {"two_hop_authorized": False}, {"two_hop_authorized": None},
@@ -240,11 +241,100 @@ class TestV48Data(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "invalid_two_hop_target:train_sft"):
             assemble_v47_bundle(out_dir=self.out, v46_base_dir=self.base)
 
+    def test_independent_genres_and_complete_counterfactuals(self):
+        events = defaultdict(Counter)
+        goals, evidence, domains = set(), set(), set()
+        for r in self.hops:
+            meta = r["sash_meta"]
+            trace = meta["gate5"]
+            events[meta["run_id"]][trace["case"]] += 1
+            domains.add(meta["domain_kind"])
+            goals.add(trace["unresolvedQuestion"].split(" ", 1)[1])
+            if trace["case"] == "fresh":
+                evidence.add(trace["current"]["visibleTexts"][0].split(" ", 1)[1])
+            self.assertLess(trace["prior"]["stepIndex"], trace["verification"]["stepIndex"])
+            self.assertLess(trace["verification"]["stepIndex"], trace["current"]["stepIndex"])
+            self.assertEqual(trace["isGoalBlocked"], trace["case"] != "resolved")
+            self.assertEqual(trace["current"]["surfaceHash"] == trace["prior"]["surfaceHash"], trace["case"] == "repeat")
+            tampered = copy.deepcopy(r)
+            tampered["sash_meta"]["gate5"]["verification"]["stepIndex"] = 9
+            self.assertFalse(valid_two_hop_target(tampered))
+        self.assertEqual((len(events), len(goals), len(evidence)), (28, 28, 28))
+        self.assertTrue({"deckbuilder", "puzzle", "multi_lane_td", "pixel_rpg", "deduction_avg",
+                         "parser_if", "desktop_menu"} <= domains)
+        self.assertTrue(all(c == Counter(GATE5_CASES.keys()) for c in events.values()))
+        self.assertEqual(len({r["sample_id"] for r in self.seed}), len(self.seed))
+        self.assertEqual(len({json.dumps(r["messages"]) for r in self.hops}), len(self.hops))
+        self.assertFalse(any(slug in json.dumps(self.seed).lower() for slug in RESERVED))
+
     @unittest.skipUnless(shutil.which("node") and (REPO / "node_modules/tsx").is_dir()
                          and (REPO / "packages/game-agent-core/node_modules/valibot").is_dir(),
                          "requires local Node, tsx and game-agent-core dependencies")
     def test_replay_all_follow_ups_through_real_gate5(self) -> None:
+        # The stock harness settles with no hypotheses, fixes isGoalBlocked=true,
+        # and assumes any authorized second request must be a consult.
+        native = [r["sash_meta"] for r in self.hops if r["sash_meta"]["gate5"]["case"] in
+                  ("fresh", "cooldown", "repeat")]
+        self.assertEqual(len(native), 84)
         subprocess.run(
             ["node", "--import", "tsx", "tests/replay_gate5.ts"], cwd=SERVICE,
-            input=json.dumps([row["sash_meta"] for row in self.hops]), text=True, check=True,
+            input=json.dumps(native), text=True, check=True,
         )
+        # Exercise all six paths with the production supervisor. Record the
+        # verification *after* settlement, binding hypotheses to its real ledger.
+        replay = r"""
+const assert = require('node:assert/strict')
+const {resolveEpistemicPolicy} = require('./packages/game-agent-core/src/epistemic/epistemic-contracts.ts')
+const {createEpistemicSupervisorWithAuditor, detectAndAuthorizeEpistemicEscalation} =
+  require('./packages/game-agent-core/src/epistemic/epistemic-supervisor.ts')
+const counts = {}
+for (const t of JSON.parse(require('node:fs').readFileSync(0, 'utf8'))) {
+  const {supervisor: s} = createEpistemicSupervisorWithAuditor()
+  const {sandbox} = s
+  const policy = resolveEpistemicPolicy({mode:'on_impasse', capabilities:['epistemic.search','epistemic.consult'],
+    allowVisualEvidence:true, escalationCooldownSteps:t.escalationCooldownSteps, maxRequestsPerCampaign:2,
+    maxConcurrentRequests:1})
+  for (const probe of t.attemptedLocalProbes) sandbox.recordTrustedLocalProbeAttempt(probe)
+  const input = (o, visual) => ({
+    requestId:'r-' + o.stepIndex,
+    escalation:{policy, blockedGoalId:t.blockedGoalId, stepIndex:o.stepIndex, isGoalBlocked:!visual || t.isGoalBlocked,
+      category:t.category, unresolvedQuestion:t.unresolvedQuestion, evidenceRefs:[o.evidenceId],
+      observedEvidenceById:{[o.evidenceId]:o}, distinctLocalProbes:2, contradictedPredictions:2,
+      localAffordableActionsExhausted:t.localAffordableActionsExhausted, requiresVisualConsultation:visual,
+      hasMentorAdapter:t.hasMentorAdapter},
+    candidateTerms:[{text:t.location,origin:'observed_ui',evidenceRefs:[o.evidenceId],confidence:1}]})
+  const first = s.authorizeAndIssuePermit(input(t.prior, false))
+  assert.equal(first.escalationDecision.selectedCapability, 'epistemic.search')
+  const c = s.permitGate.consumeOutboundPermit({...first.queryResult,expectedCapability:t.priorCapability,
+    currentStep:t.prior.stepIndex})
+  assert.ok(c.ok)
+  const {settlement} = s.quarantine.ingestExternalEvidenceWithSettlement({request:c.canonicalRequest,
+    executionToken:c.executionToken,currentStep:t.prior.stepIndex,candidateDrafts:[],rawDocuments:[]})
+  assert.ok(settlement.slotReleased && settlement.permitTerminated)
+  sandbox.recordTrustedLocalProbeAttempt(t.verification)
+  const priorEscalations = sandbox.getPriorEscalations()
+  const attempts = sandbox.listTrustedLocalProbeAttempts()
+  assert.ok(attempts.some(p => p.attemptId === t.verification.attemptId))
+  const second = input(t.current, t.requiresVisualConsultation)
+  const existingHypotheses = t.hypotheses.map(h => ({...h,incidentId:priorEscalations[0].incidentId,
+    timelineId:t.current.timelineId, timelineEpoch:t.current.timelineEpoch}))
+  const d = detectAndAuthorizeEpistemicEscalation({...second.escalation, timelineEpoch:sandbox.getTimelineEpoch(),
+    priorEscalations, attemptedLocalProbes:attempts, existingHypotheses})
+  assert.equal(d.semanticFingerprint,first.escalationDecision.semanticFingerprint)
+  assert.equal(d.rejectionReason ?? null,t.rejectionReason)
+  assert.equal(d.authorized,t.selectedCapability !== null)
+  assert.equal(d.selectedCapability ?? null,t.selectedCapability)
+  if (t.case === 'no_mentor') assert.equal(d.degradedFrom,'E3_epistemic_consult')
+  if (!existingHypotheses.length) {
+    const issued = s.authorizeAndIssuePermit(second)
+    assert.equal(issued.queryResult?.permit?.capability ?? null,t.selectedCapability)
+    assert.equal(issued.escalationDecision.rejectionReason ?? null,t.rejectionReason)
+  }
+  counts[t.case] = (counts[t.case] || 0) + 1
+}
+console.log(JSON.stringify(counts))
+"""
+        result = subprocess.run(["node", "--import", "tsx", "-e", replay], cwd=REPO,
+                                input=json.dumps([r["sash_meta"]["gate5"] for r in self.hops]),
+                                text=True, stdout=subprocess.PIPE, check=True)
+        self.assertEqual(json.loads(result.stdout), dict.fromkeys(GATE5_CASES, 28))
