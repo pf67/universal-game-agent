@@ -1,0 +1,51 @@
+{
+  "suite_id": "pokemon-firered-ab-v1",
+  "title": "Pokemon GBA A/B Comparative Benchmark (Lumine2 vs Qwen4-SASH)",
+  "wsl_distro": "Ubuntu-24.04",
+  "vbam_binary": "/home/user/pokemon-agent-runtime/vbam-headless-scenewatch/vbam-headless",
+  "rom_path": "G:\\AI\\pokemon-agent-demo-runtime\\.codex-artifacts\\real-validation-20261115-clean-slate-v7\\batch-0013\\run\\runtime\\game-copy\\game.gba",
+  "lumine2_prompt_path": "G:\\AI\\Lumine2\\repo\\client\\prompts\\games\\pokemon_firered_cn.txt",
+  "lumine2_modes_dir": "G:\\AI\\Lumine2\\repo\\client\\prompts\\modes",
+  "scenarios": [
+    {
+      "scenario_id": "T1_overworld_center_entry",
+      "title": "T1 · 宝可梦中心门外导航进门",
+      "category": "overworld_navigation",
+      "state_path": "G:\\AI\\pokemon-agent-demo-runtime\\.codex-artifacts\\route4-center-mainline-baseline-20261122\\independent-readback\\checkpoint.sgm",
+      "goal": "当前位于宝可梦中心门外，向上移动并从正门进入宝可梦中心。",
+      "max_game_frames": 720,
+      "max_steps_lumine2": 60,
+      "max_steps_qwen4": 36
+    },
+    {
+      "scenario_id": "T2_indoor_heal_navigation",
+      "title": "T2 · 宝可梦中心室内回复流程",
+      "category": "indoor_npc_heal",
+      "state_path": "G:\\AI\\pokemon-agent-demo-runtime\\.codex-artifacts\\weight-space-paired-collection-002\\center-enter\\before.sgm",
+      "goal": "当前位于宝可梦中心室内门口，向上走到柜台前与乔伊小姐对话并完成宝可梦恢复。",
+      "max_game_frames": 1080,
+      "max_steps_lumine2": 90,
+      "max_steps_qwen4": 48
+    },
+    {
+      "scenario_id": "T3_wild_battle_combat",
+      "title": "T3 · 野生宝可梦战斗决策与收尾",
+      "category": "wild_battle",
+      "state_path": "G:\\AI\\pokemon-agent-demo-runtime\\.codex-artifacts\\weight-space-paired-collection-002\\battle-observation\\after.sgm",
+      "goal": "当前遭遇野生独角虫战斗，按A推进开场对话并选择战斗招式击败或结束本场野生战斗。",
+      "max_game_frames": 1080,
+      "max_steps_lumine2": 90,
+      "max_steps_qwen4": 48
+    },
+    {
+      "scenario_id": "T4_overworld_item_forest",
+      "title": "T4 · 森林路线道具拾取与北上探索",
+      "category": "spatial_item_pickup",
+      "state_path": "G:\\AI\\pokemon-agent-demo-runtime\\.codex-artifacts\\weight-space-paired-collection-002\\forest-walk\\step-001\\pass-1\\before.sgm",
+      "goal": "当前位于森林道路，先移动到右下方花丛旁的精灵球道具前按A拾取道具，然后继续向北方探索。",
+      "max_game_frames": 900,
+      "max_steps_lumine2": 75,
+      "max_steps_qwen4": 42
+    }
+  ]
+}

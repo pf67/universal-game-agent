@@ -1,0 +1,35 @@
+{
+  "packId": "pokemon-firered",
+  "gameId": "pixel-pokemon-atomic-v1",
+  "version": "1.0.0",
+  "description": "Declarative GBA mechanics & UI navigation rules for Pokemon FireRed. Strictly isolated from cold-start runs unless RunPolicy.knowledge === 'pack'.",
+  "rules": [
+    {
+      "ruleId": "firered-dialog-and-menu",
+      "keywords": ["对话", "恢复", "菜单", "招式", "战斗"],
+      "priority": 9,
+      "summary": "对话与菜单控制：按 a 确认当前光标(▶)项或推进对话，误入子菜单按 b 逐级退出，大地图按 start 打开主菜单。"
+    },
+    {
+      "ruleId": "firered-exterior-door-entry",
+      "keywords": ["建筑入口", "正门", "外部", "进入"],
+      "scenarioIds": ["T1_overworld_center_entry"],
+      "priority": 11,
+      "summary": "建筑室外进门：入口是建筑正中央偏右的蓝色门洞（左侧写有 P.C 的方框为墙面招牌而非门，切勿对其按 a 反复开关招牌提示）；若向上被建筑左墙或招牌阻挡，先向右移动对准蓝色门洞再按 up 迈入室内。"
+    },
+    {
+      "ruleId": "firered-center-heal",
+      "keywords": ["柜台", "接待员", "室内"],
+      "scenarioIds": ["T2_indoor_heal_navigation"],
+      "priority": 11,
+      "summary": "宝可梦中心室内治疗：室内直走向上至柜台正中央白色地垫面向乔伊小姐按 a 对话确认治疗，待恢复音效结束继续按 a/b 直至对话框完全关闭。"
+    },
+    {
+      "ruleId": "firered-item-and-cave-navigation",
+      "keywords": ["道具", "拾取", "洞窟", "障碍", "北"],
+      "scenarioIds": ["T4_overworld_item_forest", "T5_mtmoon_post_warp_recovery"],
+      "priority": 11,
+      "summary": "道具拾取与迷宫探索：靠近地面精灵球道具一格并面向它按 a 拾取，随后按 a 关闭获得提示后再继续向目标方向移动；若某方向 pixelDiffPrev < 0.005 代表撞墙，结合拓扑记忆绕开阻挡格。"
+    }
+  ]
+}

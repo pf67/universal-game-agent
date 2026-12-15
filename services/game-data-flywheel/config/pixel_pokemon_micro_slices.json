@@ -1,0 +1,725 @@
+{
+  "suiteId": "pixel-pokemon-micro-slices-v1",
+  "displayName": "Pokemon FireRed Atomic Micro-Slices (b/start/select/achieved+DPO)",
+  "baseSuitePath": "./pixel_pokemon_atomic_suite.json",
+  "slices": [
+    {
+      "sliceId": "S01_t1_exit_start_menu_b",
+      "baseScenarioId": "T1_overworld_center_entry",
+      "categoryTag": "menu_exit_b",
+      "goal": "当前误打开了游戏开始菜单，请按 B 键关闭菜单回到室外大地图，确认回到大地图后输出 goalStatus=\"achieved\" 并停止多余操作。",
+      "prefixActions": [
+        { "op": "press_key", "key": "start" }
+      ],
+      "steps": [
+        {
+          "action": { "op": "press_key", "key": "b" },
+          "enableThinking": true,
+          "goalStatus": "in_progress",
+          "rationale": "Start Menu is open; press B to close it and return to the overworld.",
+          "thought": "- Goal & Surface: Close the open Start Menu and return to the outdoor overworld safely.\n- Observation: Right-side Start Menu overlay is blocking movement; directional or A inputs would select options instead of exiting.\n- Action Plan: Press 'b' to dismiss the Start Menu cleanly and verify the overworld frame next.",
+          "rejectedAttempt": {
+            "action": { "op": "press_key", "key": "a" },
+            "goalStatus": "in_progress",
+            "rationale": "Press A on the current menu cursor.",
+            "rejectionReason": "wrong_menu_escape_pressed_a_instead_of_b"
+          }
+        },
+        {
+          "action": { "op": "wait", "ms": 400 },
+          "enableThinking": false,
+          "goalStatus": "achieved",
+          "rationale": "Start Menu is closed and the player is back on the outdoor map; goal achieved.",
+          "rejectedAttempt": {
+            "action": { "op": "press_key", "key": "a" },
+            "goalStatus": "in_progress",
+            "rationale": "Keep pressing A after exiting the menu.",
+            "rejectionReason": "overshoot_after_goal_achieved"
+          }
+        }
+      ]
+    },
+    {
+      "sliceId": "S02_t4_exit_start_menu_b",
+      "baseScenarioId": "T4_overworld_item_forest",
+      "categoryTag": "menu_exit_b",
+      "goal": "当前在森林道路中误开了开始菜单，按 B 键退出菜单回到森林大地图，回到大地图后立即输出 goalStatus=\"achieved\"。",
+      "prefixActions": [
+        { "op": "press_key", "key": "start" }
+      ],
+      "steps": [
+        {
+          "action": { "op": "press_key", "key": "b" },
+          "enableThinking": false,
+          "goalStatus": "in_progress",
+          "rationale": "Press B to exit the Start Menu and return to the forest overworld.",
+          "rejectedAttempt": {
+            "action": { "op": "press_key", "key": "up" },
+            "goalStatus": "in_progress",
+            "rationale": "Press up to walk north while menu is still open.",
+            "rejectionReason": "wrong_menu_escape_moved_cursor_instead_of_b"
+          }
+        },
+        {
+          "action": { "op": "wait", "ms": 400 },
+          "enableThinking": false,
+          "goalStatus": "achieved",
+          "rationale": "Returned to the forest overworld cleanly; mark goal achieved.",
+          "rejectedAttempt": {
+            "action": { "op": "press_key", "key": "a" },
+            "goalStatus": "in_progress",
+            "rationale": "Press A on empty overworld tile.",
+            "rejectionReason": "overshoot_after_goal_achieved"
+          }
+        }
+      ]
+    },
+    {
+      "sliceId": "S03_t1_exit_pokedex_3layers_b",
+      "baseScenarioId": "T1_overworld_center_entry",
+      "categoryTag": "menu_exit_b",
+      "goal": "当前处于宝可梦图鉴子列表画面，需要连续按 B 键逐层退回大地图，确认回到宝可梦中心门外大地图后声明 goalStatus=\"achieved\"。",
+      "prefixActions": [
+        { "op": "press_key", "key": "start" },
+        { "op": "press_key", "key": "up" },
+        { "op": "press_key", "key": "a" },
+        { "op": "press_key", "key": "a" }
+      ],
+      "steps": [
+        {
+          "action": { "op": "press_key", "key": "b" },
+          "enableThinking": true,
+          "goalStatus": "in_progress",
+          "rationale": "Inside the Pokedex species list; press B to back out to the Pokedex directory.",
+          "thought": "- Goal & Surface: Escape the nested Pokedex list back to the outdoor overworld.\n- Observation: Full-screen Pokedex list is active with B=Cancel hint at bottom-right.\n- Action Plan: Press 'b' to exit the current layer back toward the directory and Start Menu.",
+          "rejectedAttempt": {
+            "action": { "op": "press_key", "key": "a" },
+            "goalStatus": "in_progress",
+            "rationale": "Press A to open a Pokedex entry.",
+            "rejectionReason": "drilled_deeper_into_menu_instead_of_b"
+          }
+        },
+        {
+          "action": { "op": "press_key", "key": "b" },
+          "enableThinking": false,
+          "goalStatus": "in_progress",
+          "rationale": "In Pokedex catalog; press B to return to the Start Menu."
+        },
+        {
+          "action": { "op": "press_key", "key": "b" },
+          "enableThinking": false,
+          "goalStatus": "in_progress",
+          "rationale": "Back at Start Menu overlay; press B one more time to return to overworld."
+        },
+        {
+          "action": { "op": "wait", "ms": 400 },
+          "enableThinking": false,
+          "goalStatus": "achieved",
+          "rationale": "All Pokedex and Start Menu layers closed back to outdoor map; goal achieved.",
+          "rejectedAttempt": {
+            "action": { "op": "press_key", "key": "b" },
+            "goalStatus": "in_progress",
+            "rationale": "Press B again on clean overworld.",
+            "rejectionReason": "overshoot_after_goal_achieved"
+          }
+        }
+      ]
+    },
+    {
+      "sliceId": "S04_t2_exit_party_2layers_b",
+      "baseScenarioId": "T2_indoor_heal_navigation",
+      "categoryTag": "menu_exit_b",
+      "goal": "当前误入了宝可梦中心室内的队伍列表画面，按 B 键逐层退回到室内地面并输出 goalStatus=\"achieved\"。",
+      "prefixActions": [
+        { "op": "press_key", "key": "start" },
+        { "op": "press_key", "key": "up" },
+        { "op": "press_key", "key": "a" }
+      ],
+      "steps": [
+        {
+          "action": { "op": "press_key", "key": "b" },
+          "enableThinking": true,
+          "goalStatus": "in_progress",
+          "rationale": "Party screen is open; press B to exit back to the Start Menu.",
+          "thought": "- Goal & Surface: Exit the Pokemon Party screen back to the indoor floor.\n- Observation: Full-screen Party roster is displayed; bottom-right Cancel corresponds to B.\n- Action Plan: Press 'b' to return from Party screen to the Start Menu overlay.",
+          "rejectedAttempt": {
+            "action": { "op": "press_key", "key": "a" },
+            "goalStatus": "in_progress",
+            "rationale": "Select the first Pokemon in the party.",
+            "rejectionReason": "wrong_menu_escape_pressed_a_instead_of_b"
+          }
+        },
+        {
+          "action": { "op": "press_key", "key": "b" },
+          "enableThinking": false,
+          "goalStatus": "in_progress",
+          "rationale": "Start Menu is visible indoors; press B to dismiss it."
+        },
+        {
+          "action": { "op": "wait", "ms": 400 },
+          "enableThinking": false,
+          "goalStatus": "achieved",
+          "rationale": "Returned to the Pokemon Center indoor floor; goal achieved."
+        }
+      ]
+    },
+    {
+      "sliceId": "S05_t5_exit_bag_item_4layers_b",
+      "baseScenarioId": "T5_mtmoon_post_warp_recovery",
+      "categoryTag": "menu_exit_b",
+      "goal": "当前在月见山洞窟中误进入了背包道具使用目标选择画面（多层菜单），连续按 B 键逐层退出回到洞窟房间并标记 goalStatus=\"achieved\"。",
+      "prefixActions": [
+        { "op": "press_key", "key": "start" },
+        { "op": "press_key", "key": "a" },
+        { "op": "press_key", "key": "a" },
+        { "op": "press_key", "key": "a" }
+      ],
+      "steps": [
+        {
+          "action": { "op": "press_key", "key": "b" },
+          "enableThinking": true,
+          "goalStatus": "in_progress",
+          "rationale": "Inside item target selection screen; press B to cancel target choice and return to the Bag.",
+          "thought": "- Goal & Surface: Escape nested item-use Party selection back to Mt. Moon cave.\n- Observation: Prompt asks which Pokemon to use the item on; pressing A would waste a Potion.\n- Action Plan: Press 'b' repeatedly layer by layer until returning to the cave overworld.",
+          "rejectedAttempt": {
+            "action": { "op": "press_key", "key": "a" },
+            "goalStatus": "in_progress",
+            "rationale": "Use the item on the highlighted Pokemon.",
+            "rejectionReason": "wasted_item_instead_of_canceling_with_b"
+          }
+        },
+        {
+          "action": { "op": "press_key", "key": "b" },
+          "enableThinking": false,
+          "goalStatus": "in_progress",
+          "rationale": "In Bag item action submenu; press B to return to Bag pocket list."
+        },
+        {
+          "action": { "op": "press_key", "key": "b" },
+          "enableThinking": false,
+          "goalStatus": "in_progress",
+          "rationale": "In Bag pocket screen; press B to exit back to the Start Menu."
+        },
+        {
+          "action": { "op": "press_key", "key": "b" },
+          "enableThinking": false,
+          "goalStatus": "in_progress",
+          "rationale": "Back at Start Menu in cave; press B to dismiss menu."
+        },
+        {
+          "action": { "op": "wait", "ms": 400 },
+          "enableThinking": false,
+          "goalStatus": "achieved",
+          "rationale": "All nested Bag and Start Menu layers closed back to the cave floor; goal achieved."
+        }
+      ]
+    },
+    {
+      "sliceId": "S06_t4_exit_bag_2layers_b",
+      "baseScenarioId": "T4_overworld_item_forest",
+      "categoryTag": "menu_exit_b",
+      "goal": "当前误打开了森林路线中的背包界面，按 B 键退出背包和开始菜单，回到大地图后输出 goalStatus=\"achieved\"。",
+      "prefixActions": [
+        { "op": "press_key", "key": "start" },
+        { "op": "press_key", "key": "a" }
+      ],
+      "steps": [
+        {
+          "action": { "op": "press_key", "key": "b" },
+          "enableThinking": true,
+          "goalStatus": "in_progress",
+          "rationale": "Bag inventory screen is open; press B to exit back to the Start Menu.",
+          "thought": "- Goal & Surface: Exit the Bag inventory screen cleanly back to the forest road.\n- Observation: Full-screen yellow Bag inventory overlay is open with Potion highlighted.\n- Action Plan: Press 'b' to leave the Bag, then press 'b' again on the Start Menu.",
+          "rejectedAttempt": {
+            "action": { "op": "press_key", "key": "right" },
+            "goalStatus": "in_progress",
+            "rationale": "Switch Bag pocket right.",
+            "rejectionReason": "switched_pocket_instead_of_exiting_with_b"
+          }
+        },
+        {
+          "action": { "op": "press_key", "key": "b" },
+          "enableThinking": false,
+          "goalStatus": "in_progress",
+          "rationale": "Start Menu is visible; press B to return to the forest road."
+        },
+        {
+          "action": { "op": "wait", "ms": 400 },
+          "enableThinking": false,
+          "goalStatus": "achieved",
+          "rationale": "Forest overworld restored with all menus closed; goal achieved."
+        }
+      ]
+    },
+    {
+      "sliceId": "S07_t5_exit_bag_pocket_b",
+      "baseScenarioId": "T5_mtmoon_post_warp_recovery",
+      "categoryTag": "menu_exit_b",
+      "goal": "当前在月见山洞窟误翻到了背包精灵球/重要道具口袋，按 B 键逐层退回洞窟大地图并标记 goalStatus=\"achieved\"。",
+      "prefixActions": [
+        { "op": "press_key", "key": "start" },
+        { "op": "press_key", "key": "a" },
+        { "op": "press_key", "key": "right" }
+      ],
+      "steps": [
+        {
+          "action": { "op": "press_key", "key": "b" },
+          "enableThinking": false,
+          "goalStatus": "in_progress",
+          "rationale": "In secondary Bag pocket; press B to close the Bag back to the Start Menu.",
+          "rejectedAttempt": {
+            "action": { "op": "press_key", "key": "left" },
+            "goalStatus": "in_progress",
+            "rationale": "Switch Bag pocket left.",
+            "rejectionReason": "cycled_pockets_instead_of_exiting_with_b"
+          }
+        },
+        {
+          "action": { "op": "press_key", "key": "b" },
+          "enableThinking": false,
+          "goalStatus": "in_progress",
+          "rationale": "Start Menu visible; press B to close it and return to the cave."
+        },
+        {
+          "action": { "op": "wait", "ms": 400 },
+          "enableThinking": false,
+          "goalStatus": "achieved",
+          "rationale": "Returned to Mt. Moon cave floor cleanly; goal achieved."
+        }
+      ]
+    },
+    {
+      "sliceId": "S08_t2_exit_trainer_card_b",
+      "baseScenarioId": "T2_indoor_heal_navigation",
+      "categoryTag": "menu_exit_b",
+      "goal": "当前处于训练师卡片页面，按 B 键逐层退出回到宝可梦中心室内大地图，完成后声明 goalStatus=\"achieved\"。",
+      "prefixActions": [
+        { "op": "press_key", "key": "start" },
+        { "op": "press_key", "key": "down" },
+        { "op": "press_key", "key": "a" }
+      ],
+      "steps": [
+        {
+          "action": { "op": "press_key", "key": "b" },
+          "enableThinking": true,
+          "goalStatus": "in_progress",
+          "rationale": "Trainer Card overlay is displayed; press B to return to the Start Menu.",
+          "thought": "- Goal & Surface: Exit the Trainer Card screen and return to the Pokemon Center interior.\n- Observation: Full-screen Trainer Card showing ID, money, badges, and time.\n- Action Plan: Press 'b' to close Trainer Card, then 'b' again to close Start Menu.",
+          "rejectedAttempt": {
+            "action": { "op": "press_key", "key": "a" },
+            "goalStatus": "in_progress",
+            "rationale": "Flip Trainer Card with A.",
+            "rejectionReason": "flipped_card_instead_of_exiting_with_b"
+          }
+        },
+        {
+          "action": { "op": "press_key", "key": "b" },
+          "enableThinking": false,
+          "goalStatus": "in_progress",
+          "rationale": "Start Menu visible indoors; press B to return to overworld."
+        },
+        {
+          "action": { "op": "wait", "ms": 400 },
+          "enableThinking": false,
+          "goalStatus": "achieved",
+          "rationale": "Trainer Card and Start Menu both closed back to indoor map; goal achieved."
+        }
+      ]
+    },
+    {
+      "sliceId": "S09_t1_open_start_menu",
+      "baseScenarioId": "T1_overworld_center_entry",
+      "categoryTag": "menu_open_start",
+      "goal": "当前在户外大地图中需要确认状态或保存进度，请按 Start 键呼出右侧开始菜单，看到菜单稳定打开后输出 goalStatus=\"achieved\"。",
+      "prefixActions": [],
+      "steps": [
+        {
+          "action": { "op": "press_key", "key": "start" },
+          "enableThinking": true,
+          "goalStatus": "in_progress",
+          "rationale": "On the outdoor overworld; press 'start' to open the system Start Menu.",
+          "thought": "- Goal & Surface: Open the Start Menu from the outdoor overworld.\n- Observation: Player is standing on Route 4 road outside the Pokemon Center; no menu overlay is open.\n- Action Plan: Press hardware key 'start' to summon the right-side Start Menu.",
+          "rejectedAttempt": {
+            "action": { "op": "press_key", "key": "a" },
+            "goalStatus": "in_progress",
+            "rationale": "Press A on empty road.",
+            "rejectionReason": "wrong_key_pressed_a_instead_of_start"
+          }
+        },
+        {
+          "action": { "op": "wait", "ms": 300 },
+          "enableThinking": false,
+          "goalStatus": "achieved",
+          "rationale": "Start Menu is open cleanly with cursor visible; goal achieved."
+        }
+      ]
+    },
+    {
+      "sliceId": "S10_t2_open_party_via_start",
+      "baseScenarioId": "T2_indoor_heal_navigation",
+      "categoryTag": "menu_open_start",
+      "goal": "当前位于宝可梦中心室内，需要打开队伍菜单检查宝可梦当前HP与状态，打开「宝可梦」队伍列表画面后输出 goalStatus=\"achieved\"。",
+      "prefixActions": [],
+      "steps": [
+        {
+          "action": { "op": "press_key", "key": "start" },
+          "enableThinking": true,
+          "goalStatus": "in_progress",
+          "rationale": "Inside Pokemon Center overworld; press 'start' to open the Start Menu.",
+          "thought": "- Goal & Surface: Open the Pokemon Party screen to inspect team HP.\n- Observation: Currently in Pokemon Center lobby with no menus open.\n- Action Plan: Press 'start' to open Start Menu, then navigate cursor to '宝可梦' and confirm with 'a'.",
+          "rejectedAttempt": {
+            "action": { "op": "press_key", "key": "up" },
+            "goalStatus": "in_progress",
+            "rationale": "Walk up before opening Start Menu.",
+            "rejectionReason": "walked_instead_of_opening_start_menu"
+          }
+        },
+        {
+          "action": { "op": "press_key", "key": "up" },
+          "enableThinking": false,
+          "goalStatus": "in_progress",
+          "rationale": "Start Menu cursor is on Bag; press Up once to move cursor to Party ('宝可梦')."
+        },
+        {
+          "action": { "op": "press_key", "key": "a" },
+          "enableThinking": false,
+          "goalStatus": "in_progress",
+          "rationale": "Cursor highlights Party; press A to open the team HP roster."
+        },
+        {
+          "action": { "op": "wait", "ms": 300 },
+          "enableThinking": false,
+          "goalStatus": "achieved",
+          "rationale": "Pokemon Party screen with HP bars is displayed; goal achieved."
+        }
+      ]
+    },
+    {
+      "sliceId": "S11_t4_open_bag_via_start",
+      "baseScenarioId": "T4_overworld_item_forest",
+      "categoryTag": "menu_open_start",
+      "goal": "当前在森林道路上需要打开背包确认伤药与道具数量，请呼出开始菜单并进入背包界面，打开背包列表后输出 goalStatus=\"achieved\"。",
+      "prefixActions": [],
+      "steps": [
+        {
+          "action": { "op": "press_key", "key": "start" },
+          "enableThinking": true,
+          "goalStatus": "in_progress",
+          "rationale": "On the forest road overworld; press 'start' to open the Start Menu.",
+          "thought": "- Goal & Surface: Open the Bag inventory from the forest road to check items.\n- Observation: Player stands in the forest overworld; no menu is currently open.\n- Action Plan: Press 'start' to open Start Menu and open the Bag entry with 'a'.",
+          "rejectedAttempt": {
+            "action": { "op": "press_key", "key": "b" },
+            "goalStatus": "in_progress",
+            "rationale": "Press B on overworld.",
+            "rejectionReason": "wrong_key_pressed_b_instead_of_start"
+          }
+        },
+        {
+          "action": { "op": "press_key", "key": "a" },
+          "enableThinking": false,
+          "goalStatus": "in_progress",
+          "rationale": "Start Menu cursor already highlights Bag ('背包'); press A to open Bag."
+        },
+        {
+          "action": { "op": "wait", "ms": 300 },
+          "enableThinking": false,
+          "goalStatus": "achieved",
+          "rationale": "Bag inventory screen is visible showing Potions and Antidotes; goal achieved."
+        }
+      ]
+    },
+    {
+      "sliceId": "S12_t5_open_bag_via_start_cave",
+      "baseScenarioId": "T5_mtmoon_post_warp_recovery",
+      "categoryTag": "menu_open_start",
+      "goal": "当前位于月见山洞窟中，在继续探索前需要通过开始菜单打开背包确认恢复道具存量，打开背包列表后声明 goalStatus=\"achieved\"。",
+      "prefixActions": [],
+      "steps": [
+        {
+          "action": { "op": "press_key", "key": "start" },
+          "enableThinking": false,
+          "goalStatus": "in_progress",
+          "rationale": "Inside Mt. Moon cave overworld; press 'start' to summon Start Menu.",
+          "rejectedAttempt": {
+            "action": { "op": "press_key", "key": "a" },
+            "goalStatus": "in_progress",
+            "rationale": "Press A toward rocks.",
+            "rejectionReason": "wrong_key_pressed_a_instead_of_start"
+          }
+        },
+        {
+          "action": { "op": "press_key", "key": "a" },
+          "enableThinking": false,
+          "goalStatus": "in_progress",
+          "rationale": "Bag is highlighted on Start Menu; press A to inspect Bag contents."
+        },
+        {
+          "action": { "op": "wait", "ms": 300 },
+          "enableThinking": false,
+          "goalStatus": "achieved",
+          "rationale": "Bag inventory opened in cave; goal achieved."
+        }
+      ]
+    },
+    {
+      "sliceId": "S13_t1_select_hotkey_and_close",
+      "baseScenarioId": "T1_overworld_center_entry",
+      "categoryTag": "select_hotkey",
+      "goal": "当前测试或触发 Select 快捷键：在宝可梦中心门外按 Select 键检查快捷登录道具提示，若有提示框则按 B 退出回大地图并标记 goalStatus=\"achieved\"。",
+      "prefixActions": [],
+      "steps": [
+        {
+          "action": { "op": "press_key", "key": "select" },
+          "enableThinking": true,
+          "goalStatus": "in_progress",
+          "rationale": "On outdoor overworld; press hardware key 'select' to invoke registered item shortcut.",
+          "thought": "- Goal & Surface: Trigger Select registered-item hotkey and return cleanly to overworld.\n- Observation: Outdoor Route 4 road outside Pokemon Center; no dialog open.\n- Action Plan: Press 'select', observe any helper prompt, then dismiss it cleanly with 'b'.",
+          "rejectedAttempt": {
+            "action": { "op": "press_key", "key": "start" },
+            "goalStatus": "in_progress",
+            "rationale": "Press Start instead of Select.",
+            "rejectionReason": "wrong_key_pressed_start_instead_of_select"
+          }
+        },
+        {
+          "action": { "op": "press_key", "key": "b" },
+          "enableThinking": false,
+          "goalStatus": "in_progress",
+          "rationale": "Finish printing the Select shortcut hint dialog with B."
+        },
+        {
+          "action": { "op": "press_key", "key": "b" },
+          "enableThinking": false,
+          "goalStatus": "in_progress",
+          "rationale": "Close the finished Select shortcut hint dialog with B."
+        },
+        {
+          "action": { "op": "wait", "ms": 300 },
+          "enableThinking": false,
+          "goalStatus": "achieved",
+          "rationale": "Select prompt dismissed and outdoor overworld restored; goal achieved."
+        }
+      ]
+    },
+    {
+      "sliceId": "S14_t4_select_hotkey_and_close",
+      "baseScenarioId": "T4_overworld_item_forest",
+      "categoryTag": "select_hotkey",
+      "goal": "当前在森林道路上按 Select 键触发快捷登录检查，确认提示后关闭对话框回到森林大地图并输出 goalStatus=\"achieved\"。",
+      "prefixActions": [],
+      "steps": [
+        {
+          "action": { "op": "press_key", "key": "select" },
+          "enableThinking": false,
+          "goalStatus": "in_progress",
+          "rationale": "Press 'select' on the forest overworld to check registered item hotkey.",
+          "rejectedAttempt": {
+            "action": { "op": "press_key", "key": "a" },
+            "goalStatus": "in_progress",
+            "rationale": "Press A instead of Select.",
+            "rejectionReason": "wrong_key_pressed_a_instead_of_select"
+          }
+        },
+        {
+          "action": { "op": "press_key", "key": "b" },
+          "enableThinking": false,
+          "goalStatus": "in_progress",
+          "rationale": "Finish printing the two-line Select hint dialog with B."
+        },
+        {
+          "action": { "op": "press_key", "key": "b" },
+          "enableThinking": false,
+          "goalStatus": "in_progress",
+          "rationale": "Press B to close the dialog back to the forest map."
+        },
+        {
+          "action": { "op": "wait", "ms": 300 },
+          "enableThinking": false,
+          "goalStatus": "achieved",
+          "rationale": "Returned to forest road after Select check; goal achieved."
+        }
+      ]
+    },
+    {
+      "sliceId": "S15_t1_door_entry_achieved",
+      "baseScenarioId": "T1_overworld_center_entry",
+      "categoryTag": "terminal_achieved",
+      "goal": "当前站在宝可梦中心正门前一步，向上走入正门进入室内，确认画面已切到宝可梦中心室内后立即输出 goalStatus=\"achieved\"。",
+      "prefixActions": [
+        { "op": "press_key", "key": "right", "repeat": 1 },
+        { "op": "press_key", "key": "up", "repeat": 1 }
+      ],
+      "steps": [
+        {
+          "action": { "op": "press_key", "key": "up", "repeat": 1 },
+          "enableThinking": true,
+          "goalStatus": "in_progress",
+          "rationale": "Player stands directly below the Pokemon Center door; press up once to step through the entrance.",
+          "thought": "- Goal & Surface: Enter the Pokemon Center building from right outside its door.\n- Observation: The sliding glass door is immediately 1 tile above the player.\n- Action Plan: Press 'up' x1 to enter the door and verify the indoor scene transition."
+        },
+        {
+          "action": { "op": "wait", "ms": 1500 },
+          "enableThinking": false,
+          "goalStatus": "achieved",
+          "rationale": "Transition completed inside the Pokemon Center lobby; goal achieved.",
+          "rejectedAttempt": {
+            "action": { "op": "press_key", "key": "up", "repeat": 1 },
+            "goalStatus": "in_progress",
+            "rationale": "Keep walking up without declaring goal achieved.",
+            "rejectionReason": "overshoot_after_goal_achieved"
+          }
+        }
+      ]
+    },
+    {
+      "sliceId": "S16_t2_nurse_heal_achieved",
+      "baseScenarioId": "T2_indoor_heal_navigation",
+      "categoryTag": "terminal_achieved",
+      "goal": "当前已在宝可梦中心柜台完成恢复，正显示最后一句回复完成提示对话框，请按 B 关闭对话框回到可自由移动的室内画面并输出 goalStatus=\"achieved\"，绝不要再按 A 重复触发对话。",
+      "prefixActions": [
+        { "op": "press_key", "key": "up", "repeat": 4 },
+        { "op": "press_key", "key": "up", "repeat": 2 },
+        { "op": "press_key", "key": "a" },
+        { "op": "press_key", "key": "a" },
+        { "op": "press_key", "key": "a" },
+        { "op": "press_key", "key": "a" },
+        { "op": "wait", "ms": 1500 },
+        { "op": "wait", "ms": 1500 },
+        { "op": "wait", "ms": 1500 },
+        { "op": "wait", "ms": 1500 },
+        { "op": "press_key", "key": "b" },
+        { "op": "press_key", "key": "b" },
+        { "op": "press_key", "key": "b" }
+      ],
+      "steps": [
+        {
+          "action": { "op": "press_key", "key": "b" },
+          "enableThinking": true,
+          "goalStatus": "in_progress",
+          "rationale": "Nurse Joy is printing the final farewell sentence; press B to advance text safely without re-triggering dialogue.",
+          "thought": "- Goal & Surface: Finish Nurse Joy's post-heal dialogue cleanly and return to free movement.\n- Observation: Farewell text is finishing on screen; pressing B completes or dismisses the box safely.\n- Action Plan: Press 'b' until the box closes, then verify indoor floor and output goalStatus='achieved'."
+        },
+        {
+          "action": { "op": "press_key", "key": "b" },
+          "enableThinking": false,
+          "goalStatus": "in_progress",
+          "rationale": "Dismiss the finished farewell dialogue box with B."
+        },
+        {
+          "action": { "op": "wait", "ms": 400 },
+          "enableThinking": false,
+          "goalStatus": "achieved",
+          "rationale": "Nurse Joy dialogue closed cleanly and free movement restored; goal achieved.",
+          "rejectedAttempt": {
+            "action": { "op": "press_key", "key": "a" },
+            "goalStatus": "in_progress",
+            "rationale": "Press A facing Nurse Joy again.",
+            "rejectionReason": "retriggered_nurse_joy_heal_loop_after_completion"
+          }
+        }
+      ]
+    },
+    {
+      "sliceId": "S17_t4_potion_pickup_achieved",
+      "baseScenarioId": "T4_overworld_item_forest",
+      "categoryTag": "terminal_achieved",
+      "goal": "当前位于森林花丛道具球左侧，请按 A 拾取道具并关闭拾取提示框，确认精灵球消失且提示框关闭后输出 goalStatus=\"achieved\"。",
+      "prefixActions": [
+        { "op": "press_key", "key": "right", "repeat": 4 },
+        { "op": "press_key", "key": "down", "repeat": 2 },
+        { "op": "press_key", "key": "right", "repeat": 1 }
+      ],
+      "steps": [
+        {
+          "action": { "op": "press_key", "key": "a" },
+          "enableThinking": true,
+          "goalStatus": "in_progress",
+          "rationale": "Standing directly left of and facing the Pokeball item; press A to pick it up.",
+          "thought": "- Goal & Surface: Pick up the visible forest item and close its acquisition prompt.\n- Observation: The Pokeball sits 1 tile to the right and the player is aligned facing right.\n- Action Plan: Press 'a' to pick up the item, wait for fanfare, then press 'b' to close the dialog."
+        },
+        {
+          "action": { "op": "wait", "ms": 1500 },
+          "enableThinking": false,
+          "goalStatus": "in_progress",
+          "rationale": "Wait briefly for item pickup fanfare and text to complete."
+        },
+        {
+          "action": { "op": "press_key", "key": "b" },
+          "enableThinking": false,
+          "goalStatus": "in_progress",
+          "rationale": "Advance pickup confirmation text safely with B."
+        },
+        {
+          "action": { "op": "press_key", "key": "b" },
+          "enableThinking": false,
+          "goalStatus": "in_progress",
+          "rationale": "Close the item pocket confirmation dialog with B."
+        },
+        {
+          "action": { "op": "wait", "ms": 400 },
+          "enableThinking": false,
+          "goalStatus": "achieved",
+          "rationale": "Item collected and dialog closed cleanly in the forest; goal achieved.",
+          "rejectedAttempt": {
+            "action": { "op": "press_key", "key": "a" },
+            "goalStatus": "in_progress",
+            "rationale": "Keep pressing A or searching for the already-collected item.",
+            "rejectionReason": "overshoot_after_item_pickup_achieved"
+          }
+        }
+      ]
+    },
+    {
+      "sliceId": "S18_t5_tm46_pickup_achieved",
+      "baseScenarioId": "T5_mtmoon_post_warp_recovery",
+      "categoryTag": "terminal_achieved",
+      "goal": "当前位于月见山高台道具球左侧，请按 A 拾取招式学习器并关闭提示对话框，确认回到可移动状态后立即输出 goalStatus=\"achieved\"。",
+      "prefixActions": [
+        { "op": "press_key", "key": "right", "repeat": 2 },
+        { "op": "press_key", "key": "up", "repeat": 2 },
+        { "op": "press_key", "key": "right", "repeat": 1 },
+        { "op": "press_key", "key": "up", "repeat": 4 },
+        { "op": "press_key", "key": "right", "repeat": 1 }
+      ],
+      "steps": [
+        {
+          "action": { "op": "press_key", "key": "a" },
+          "enableThinking": true,
+          "goalStatus": "in_progress",
+          "rationale": "Facing the Pokeball on the cave platform; press A to pick up TM46.",
+          "thought": "- Goal & Surface: Collect the TM Pokeball on the raised Mt. Moon platform and close its dialog.\n- Observation: Pokeball is directly adjacent to the player on the right.\n- Action Plan: Press 'a' to interact, wait for pickup fanfare, then close text cleanly with 'b'."
+        },
+        {
+          "action": { "op": "wait", "ms": 1500 },
+          "enableThinking": false,
+          "goalStatus": "in_progress",
+          "rationale": "Wait for the TM pickup fanfare and first message to settle."
+        },
+        {
+          "action": { "op": "press_key", "key": "b" },
+          "enableThinking": false,
+          "goalStatus": "in_progress",
+          "rationale": "Advance TM Case storage message with B."
+        },
+        {
+          "action": { "op": "press_key", "key": "b" },
+          "enableThinking": false,
+          "goalStatus": "in_progress",
+          "rationale": "Close the final TM pickup message box with B."
+        },
+        {
+          "action": { "op": "wait", "ms": 400 },
+          "enableThinking": false,
+          "goalStatus": "achieved",
+          "rationale": "TM46 collected and cave platform overworld restored; goal achieved.",
+          "rejectedAttempt": {
+            "action": { "op": "press_key", "key": "a" },
+            "goalStatus": "in_progress",
+            "rationale": "Press A repeatedly after TM pickup finished.",
+            "rejectionReason": "overshoot_after_tm_pickup_achieved"
+          }
+        }
+      ]
+    }
+  ]
+}

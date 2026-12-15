@@ -1,0 +1,73 @@
+[
+  {
+    "actual": "tier2_escalated",
+    "causesDivergence": true,
+    "expected": "tier1_direct",
+    "field": "executedTier",
+    "fixtureId": "hegemony-teacher-p1.v1.jsonl",
+    "reason": "P0-1: strategic_regression no longer closes on passive wait(1500ms) at step 51, keeping step 52 in checking/tier2_escalated until a substantive non-pass action succeeds.",
+    "stepIndex": 52
+  },
+  {
+    "causesDivergence": true,
+    "field": "systemPrompt",
+    "fixtureId": "hegemony-teacher-p1.v1.jsonl",
+    "reason": "P0-1: active checking diagnosis on step 52 renders the decisionAudit requirement line in systemPrompt.",
+    "stepIndex": 52
+  },
+  {
+    "causesDivergence": true,
+    "field": "userPrompt",
+    "fixtureId": "hegemony-teacher-p1.v1.jsonl",
+    "reason": "P0-1: active checking diagnosis on step 52 renders OPEN DIAGNOSTIC ASSESSMENT in userPrompt.",
+    "stepIndex": 52
+  },
+  {
+    "actual": 4,
+    "causesDivergence": true,
+    "expected": 1,
+    "field": "llmAttemptCount",
+    "fixtureId": "hegemony-teacher-p1.v1.jsonl",
+    "reason": "P0-1: recorded v1 output at step 52 lacked decisionAudit (because v1 closed diagnosis prematurely on step 51 wait), triggering audit retry + heuristic fallback in offline replay.",
+    "stepIndex": 52
+  },
+  {
+    "causesDivergence": true,
+    "expected": "click 取消盯着点",
+    "field": "actionSummary",
+    "fixtureId": "hegemony-teacher-p1.v1.jsonl",
+    "reason": "P0-1: audit-enforced heuristic fallback on step 52 selects a safe board target after recorded v1 output omitted decisionAudit.",
+    "stepIndex": 52
+  },
+  {
+    "causesDivergence": true,
+    "field": "chosenPayload",
+    "fixtureId": "hegemony-teacher-p1.v1.jsonl",
+    "reason": "P0-1: audit-enforced heuristic fallback payload on step 52 corresponding to actionSummary above.",
+    "stepIndex": 52
+  },
+  {
+    "actual": "press_key up",
+    "causesDivergence": true,
+    "expected": "press_key left",
+    "field": "actionSummary",
+    "fixtureId": "pixel-t4-item-forest.v1.jsonl",
+    "reason": "R0.5: selectHeuristicAtomicAction now checks both press_key:key:<k> and target:key:<k> against failedApproachSignatures and rotates deterministically to up.",
+    "stepIndex": 19
+  },
+  {
+    "causesDivergence": true,
+    "field": "chosenPayload",
+    "fixtureId": "pixel-t4-item-forest.v1.jsonl",
+    "reason": "R0.5: selectHeuristicAtomicAction deterministic non-forbidden directional payload at step 19.",
+    "stepIndex": 19
+  },
+  {
+    "causesDivergence": false,
+    "endStepIndex": 25,
+    "field": "userPrompt",
+    "fixtureId": "hegemony-match01.v2.jsonl",
+    "reason": "M2-2: memoryNotes containing ephemeral DOM refs (e18, e12, e32, e29, e34) are rewritten to readable control names in Working Memory while preserving 100% identical tier and action execution across steps 3-25.",
+    "stepIndex": 3
+  }
+]

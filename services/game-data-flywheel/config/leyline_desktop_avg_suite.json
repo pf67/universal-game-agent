@@ -1,0 +1,91 @@
+{
+  "suiteId": "leyline-desktop-avg-m5-v1",
+  "profileId": "leyline-desktop-avg-v1",
+  "gameId": "leyline_desktop_avg",
+  "displayName": "时钟机关的 Leyline：阳炎中彷徨的魔女 (Standalone Win32 Kirikiri2 AVG)",
+  "driver": "desktop-win32",
+  "entryUrl": "win32://standalone/leyline",
+  "surfaceMode": "mixed",
+  "inputModes": ["pointer", "keyboard"],
+  "goalMode": "autonomous",
+  "goal": "从标题界面进入游戏并自主推进剧情，阅读人物对话、收集场景与角色线索，在遇到界面按钮或剧情交互时自主操作探索。",
+  "intent": "从标题界面进入游戏并自主推进剧情，阅读人物对话、收集场景与角色线索，在遇到界面按钮或剧情交互时自主操作探索。",
+  "maxSteps": 54,
+  "defaultSettleMs": 320,
+  "maxSettleWaitMs": 1200,
+  "settleSliceMs": 150,
+  "settleDiffThreshold": 0.012,
+  "perceptionTuning": {
+    "pixelStaticDiff": 0.0004
+  },
+  "defaultRunPolicy": {
+    "knowledge": "none",
+    "checkpoint": "forbidden",
+    "crossEpisodeMemory": "off"
+  },
+  "safetyPolicy": {
+    "forbiddenTextPatterns": [
+      "结束游戏",
+      "退出游戏",
+      "关闭游戏",
+      "返回标题",
+      "Quit",
+      "Exit",
+      "TITLE",
+      "END",
+      "全屏",
+      "Full Screen",
+      "System",
+      "Config",
+      "CONFIG",
+      "Save",
+      "Load"
+    ]
+  },
+  "launch": {
+    "executablePath": "<GAMES_DIR>\\galgame\\时钟机关的Leyline阳炎中彷徨的魔女\\Ley-line4.exe",
+    "workingDirectory": "<GAMES_DIR>\\galgame\\时钟机关的Leyline阳炎中彷徨的魔女",
+    "argsTemplate": "-datapath=\"{{workDir}}\" -mute",
+    "muteAudio": true,
+    "windowReadyTimeoutMs": 20000,
+    "initialSettleMs": 3800,
+    "isolation": {
+      "workDir": "tmp/desktop-game-validation/leyline-isolated-save",
+      "cleanWorkDirOnStart": true,
+      "sourceReadOnlyPaths": [
+        "<GAMES_DIR>\\galgame\\时钟机关的Leyline阳炎中彷徨的魔女\\savedata"
+      ],
+      "stagedFiles": [
+        {
+          "sourcePath": "<GAMES_DIR>\\galgame\\时钟机关的Leyline阳炎中彷徨的魔女\\savedata\\datasc.ksd",
+          "destRelativePath": "datasc.ksd",
+          "textReplacements": [
+            {
+              "pattern": "(\"fullScreen\"\\s*=>\\s*)\\d+",
+              "replacement": "$10"
+            },
+            {
+              "pattern": "(\"globalVolume\"\\s*=>\\s*)\\d+",
+              "replacement": "$10"
+            }
+          ]
+        },
+        {
+          "sourcePath": "<GAMES_DIR>\\galgame\\时钟机关的Leyline阳炎中彷徨的魔女\\savedata\\datasu.ksd",
+          "destRelativePath": "datasu.ksd",
+          "textReplacements": [
+            {
+              "pattern": "(\"(?:voicevolume|sevolume|bgmvolume)\"\\s*=>\\s*)\\d+",
+              "replacement": "$10"
+            }
+          ]
+        },
+        {
+          "sourcePath": "<GAMES_DIR>\\galgame\\时钟机关的Leyline阳炎中彷徨的魔女\\savedata\\krenvprf.kep",
+          "destRelativePath": "krenvprf.kep",
+          "optional": true
+        }
+      ]
+    }
+  }
+}

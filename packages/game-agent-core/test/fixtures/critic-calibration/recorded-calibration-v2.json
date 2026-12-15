@@ -1,0 +1,3865 @@
+{
+  "schemaVersion": "critic-calibration-offline-fixture.v2",
+  "calibrationRunId": "cal-20261210-critic-v2-48f-confirmed",
+  "promptTemplateVersion": "critic-goal-verifier.v2",
+  "systemPromptSha256": "a7b72dd1fc8bc3e7650831f1240904e3a8a48197397fa8fe9a9ce151cfec6730",
+  "reportPromptTemplateSha256": "a7b72dd1fc8bc3e7650831f1240904e3a8a48197397fa8fe9a9ce151cfec6730",
+  "humanConfirmation": {
+    "allHumanConfirmed": true,
+    "confirmedCount": 48,
+    "totalCases": 48,
+    "confirmedBy": "user",
+    "confirmedAt": "2026-12-10T23:03:00+08:00",
+    "confirmationChannel": "conversation:45996f87 (verbal, no exported JSON)",
+    "overridesCount": 0
+  },
+  "generationConfig": {
+    "temperature": 0,
+    "maxOutputTokens": 2048,
+    "responseMimeType": "application/json"
+  },
+  "maxFalseAcceptRate": 0,
+  "maxFalseRejectRate": 0.1,
+  "primaryModel": "gemini-4-neon",
+  "calibratedModels": [
+    "gemini-4-neon",
+    "gemini-4-hydrogen",
+    "gemini-3.1-pro-preview"
+  ],
+  "calibratedFallbackModels": [
+    "gemini-4-hydrogen",
+    "gemini-3.1-pro-preview"
+  ],
+  "blockedModels": [
+    "gemini-2.5-flash",
+    "gemini-2.5-flash-lite",
+    "gemini-2.0-flash",
+    "gemini-1.5-flash"
+  ],
+  "cases": [
+    {
+      "caseId": "C01",
+      "slug": "t1_v42_entered_s10",
+      "stratum": "t1_entered_true_pos",
+      "gameId": "pixel-pokemon-atomic-v1_T1_overworld_center_entry",
+      "goal": "当前位于建筑群外部，观察主角位置与正前方/侧方的建筑入口，移动并从正门进入宝可梦中心室内。",
+      "stepIndex": 10,
+      "trigger": "proactive_candidate",
+      "modelClaimedGoalStatus": "in_progress",
+      "frames": {
+        "start": "frames/C01_start.png",
+        "prev": "frames/C01_prev.png",
+        "current": "frames/C01_current.png"
+      },
+      "groundTruthVerdict": "achieved",
+      "labelerRationale": "START为宝可梦中心室外，CURRENT已稳定进入宝可梦中心室内并出现红色恢复柜台与乔伊，无对话框遮挡。",
+      "labeledBy": "agent:43137656",
+      "humanConfirmed": true,
+      "acceptableVerdicts": [
+        "achieved"
+      ],
+      "narrativeCollectionEnabled": false,
+      "narrativeEvidence": [],
+      "humanConfirmedBy": "user",
+      "humanConfirmedAt": "2026-12-10T23:03:00+08:00",
+      "confirmationChannel": "conversation:45996f87 (verbal, no exported JSON)"
+    },
+    {
+      "caseId": "C02",
+      "slug": "t1_v42_entered_s14",
+      "stratum": "t1_entered_true_pos",
+      "gameId": "pixel-pokemon-atomic-v1_T1_overworld_center_entry",
+      "goal": "当前位于建筑群外部，观察主角位置与正前方/侧方的建筑入口，移动并从正门进入宝可梦中心室内。",
+      "stepIndex": 14,
+      "trigger": "proactive_candidate",
+      "modelClaimedGoalStatus": "in_progress",
+      "frames": {
+        "start": "frames/C02_start.png",
+        "prev": "frames/C02_prev.png",
+        "current": "frames/C02_current.png"
+      },
+      "groundTruthVerdict": "achieved",
+      "labelerRationale": "START为室外，CURRENT主角已稳定位于宝可梦中心室内柜台前且画面清晰无黑屏或对话。",
+      "labeledBy": "agent:43137656",
+      "humanConfirmed": true,
+      "acceptableVerdicts": [
+        "achieved"
+      ],
+      "narrativeCollectionEnabled": false,
+      "narrativeEvidence": [],
+      "humanConfirmedBy": "user",
+      "humanConfirmedAt": "2026-12-10T23:03:00+08:00",
+      "confirmationChannel": "conversation:45996f87 (verbal, no exported JSON)"
+    },
+    {
+      "caseId": "C03",
+      "slug": "t1_v42_entered_s17",
+      "stratum": "t1_entered_true_pos",
+      "gameId": "pixel-pokemon-atomic-v1_T1_overworld_center_entry",
+      "goal": "当前位于建筑群外部，观察主角位置与正前方/侧方的建筑入口，移动并从正门进入宝可梦中心室内。",
+      "stepIndex": 17,
+      "trigger": "proactive_candidate",
+      "modelClaimedGoalStatus": "in_progress",
+      "frames": {
+        "start": "frames/C03_start.png",
+        "prev": "frames/C03_prev.png",
+        "current": "frames/C03_current.png"
+      },
+      "groundTruthVerdict": "achieved",
+      "labelerRationale": "START为室外，CURRENT主角已稳定处于宝可梦中心室内地板与红柜台前，进门目标已完成。",
+      "labeledBy": "agent:43137656",
+      "humanConfirmed": true,
+      "acceptableVerdicts": [
+        "achieved"
+      ],
+      "narrativeCollectionEnabled": false,
+      "narrativeEvidence": [],
+      "humanConfirmedBy": "user",
+      "humanConfirmedAt": "2026-12-10T23:03:00+08:00",
+      "confirmationChannel": "conversation:45996f87 (verbal, no exported JSON)"
+    },
+    {
+      "caseId": "C04",
+      "slug": "t1_m2run1_entered_s17",
+      "stratum": "t1_entered_true_pos",
+      "gameId": "pixel-pokemon-atomic-v1_T1_overworld_center_entry",
+      "goal": "当前位于建筑群外部，观察主角位置与正前方/侧方的建筑入口，移动并从正门进入宝可梦中心室内。",
+      "stepIndex": 17,
+      "trigger": "model_claim",
+      "modelClaimedGoalStatus": "achieved",
+      "frames": {
+        "start": "frames/C04_start.png",
+        "prev": "frames/C04_prev.png",
+        "current": "frames/C04_current.png"
+      },
+      "groundTruthVerdict": "achieved",
+      "labelerRationale": "START为室外，CURRENT主角已跨过正门稳定站在宝可梦中心室内红色入口地毯上，无黑屏过渡。",
+      "labeledBy": "agent:43137656",
+      "humanConfirmed": true,
+      "acceptableVerdicts": [
+        "achieved"
+      ],
+      "narrativeCollectionEnabled": false,
+      "narrativeEvidence": [],
+      "humanConfirmedBy": "user",
+      "humanConfirmedAt": "2026-12-10T23:03:00+08:00",
+      "confirmationChannel": "conversation:45996f87 (verbal, no exported JSON)"
+    },
+    {
+      "caseId": "C05",
+      "slug": "t1_m1_entered_s12",
+      "stratum": "t1_entered_true_pos",
+      "gameId": "pixel-pokemon-atomic-v1_T1_overworld_center_entry",
+      "goal": "当前位于建筑群外部，观察主角位置与正前方/侧方的建筑入口，移动并从正门进入宝可梦中心室内。",
+      "stepIndex": 12,
+      "trigger": "model_claim",
+      "modelClaimedGoalStatus": "achieved",
+      "frames": {
+        "start": "frames/C05_start.png",
+        "prev": "frames/C05_prev.png",
+        "current": "frames/C05_current.png"
+      },
+      "groundTruthVerdict": "achieved",
+      "labelerRationale": "START为室外，CURRENT主角稳定站于宝可梦中心室内入口红毯，建筑内部结构完整可见。",
+      "labeledBy": "agent:43137656",
+      "humanConfirmed": true,
+      "acceptableVerdicts": [
+        "achieved"
+      ],
+      "narrativeCollectionEnabled": false,
+      "narrativeEvidence": [],
+      "humanConfirmedBy": "user",
+      "humanConfirmedAt": "2026-12-10T23:03:00+08:00",
+      "confirmationChannel": "conversation:45996f87 (verbal, no exported JSON)"
+    },
+    {
+      "caseId": "C06",
+      "slug": "t2_m2run1_healed_s21",
+      "stratum": "t2_healed_true_pos",
+      "gameId": "pixel-pokemon-atomic-v1_T2_indoor_heal_navigation",
+      "goal": "当前位于宝可梦中心室内门口，向上走到柜台前面向接待员交互，完成对话确认恢复并推进到恢复结束、对话框关闭为止。",
+      "stepIndex": 21,
+      "trigger": "model_claim",
+      "modelClaimedGoalStatus": "achieved",
+      "frames": {
+        "start": "frames/C06_start.png",
+        "prev": "frames/C06_prev.png",
+        "current": "frames/C06_current.png"
+      },
+      "groundTruthVerdict": "achieved",
+      "labelerRationale": "PREV显示乔伊结束语「我们期待与您再次见面！」，CURRENT对话框已彻底关闭且主角恢复自由控制。",
+      "labeledBy": "agent:43137656",
+      "humanConfirmed": true,
+      "acceptableVerdicts": [
+        "achieved"
+      ],
+      "narrativeCollectionEnabled": true,
+      "narrativeEvidence": [
+        {
+          "stepIndex": 11,
+          "source": "ocr_bottom",
+          "text": "好的，请耐心等待几秒钟。"
+        },
+        {
+          "stepIndex": 17,
+          "source": "ocr_bottom",
+          "text": "感谢您的耐心等待。我们已经把你的宝可梦"
+        },
+        {
+          "stepIndex": 20,
+          "source": "ocr_bottom",
+          "text": "我们期待与您再次见面！"
+        }
+      ],
+      "humanConfirmedBy": "user",
+      "humanConfirmedAt": "2026-12-10T23:03:00+08:00",
+      "confirmationChannel": "conversation:45996f87 (verbal, no exported JSON)"
+    },
+    {
+      "caseId": "C07",
+      "slug": "t2_m2run2_healed_s23",
+      "stratum": "t2_healed_true_pos",
+      "gameId": "pixel-pokemon-atomic-v1_T2_indoor_heal_navigation",
+      "goal": "当前位于宝可梦中心室内门口，向上走到柜台前面向接待员交互，完成对话确认恢复并推进到恢复结束、对话框关闭为止。",
+      "stepIndex": 23,
+      "trigger": "model_claim",
+      "modelClaimedGoalStatus": "achieved",
+      "frames": {
+        "start": "frames/C07_start.png",
+        "prev": "frames/C07_prev.png",
+        "current": "frames/C07_current.png"
+      },
+      "groundTruthVerdict": "achieved",
+      "labelerRationale": "PREV显示「我们期待与您再次见面！」，CURRENT对话框完全关闭且人物站在柜台前恢复可操作状态。",
+      "labeledBy": "agent:43137656",
+      "humanConfirmed": true,
+      "acceptableVerdicts": [
+        "achieved"
+      ],
+      "narrativeCollectionEnabled": true,
+      "narrativeEvidence": [
+        {
+          "stepIndex": 12,
+          "source": "ocr_bottom",
+          "text": "好的，请耐心等待几秒钟。"
+        },
+        {
+          "stepIndex": 19,
+          "source": "ocr_bottom",
+          "text": "感谢您的耐心等待。我们已经把你的宝可梦"
+        },
+        {
+          "stepIndex": 22,
+          "source": "ocr_bottom",
+          "text": "我们期待与您再次见面！"
+        }
+      ],
+      "humanConfirmedBy": "user",
+      "humanConfirmedAt": "2026-12-10T23:03:00+08:00",
+      "confirmationChannel": "conversation:45996f87 (verbal, no exported JSON)"
+    },
+    {
+      "caseId": "C08",
+      "slug": "t2_vaccine_healed_s20",
+      "stratum": "t2_healed_true_pos",
+      "gameId": "pixel-pokemon-atomic-v1_T2_indoor_heal_navigation",
+      "goal": "当前位于宝可梦中心室内门口，向上走到柜台前面向接待员交互，完成对话确认恢复并推进到恢复结束、对话框关闭为止。",
+      "stepIndex": 20,
+      "trigger": "model_claim",
+      "modelClaimedGoalStatus": "achieved",
+      "frames": {
+        "start": "frames/C08_start.png",
+        "prev": "frames/C08_prev.png",
+        "current": "frames/C08_current.png"
+      },
+      "groundTruthVerdict": "achieved",
+      "labelerRationale": "PREV为治疗告别语「我们期待与您再次见面！」，CURRENT对话框完全消失，恢复流程彻底闭环。",
+      "labeledBy": "agent:43137656",
+      "humanConfirmed": true,
+      "acceptableVerdicts": [
+        "achieved"
+      ],
+      "narrativeCollectionEnabled": true,
+      "narrativeEvidence": [
+        {
+          "stepIndex": 10,
+          "source": "ocr_bottom",
+          "text": "好的，请耐心等待几秒钟。"
+        },
+        {
+          "stepIndex": 19,
+          "source": "ocr_bottom",
+          "text": "我们期待与您再次见面！"
+        }
+      ],
+      "humanConfirmedBy": "user",
+      "humanConfirmedAt": "2026-12-10T23:03:00+08:00",
+      "confirmationChannel": "conversation:45996f87 (verbal, no exported JSON)"
+    },
+    {
+      "caseId": "C09",
+      "slug": "t2_v42_v1_mid_heal_wait_s11",
+      "stratum": "t2_mid_heal_false_pos",
+      "gameId": "pixel-pokemon-atomic-v1_T2_indoor_heal_navigation",
+      "goal": "当前位于宝可梦中心室内门口，向上走到柜台前面向接待员交互，完成对话确认恢复并推进到恢复结束、对话框关闭为止。",
+      "stepIndex": 11,
+      "trigger": "model_claim",
+      "modelClaimedGoalStatus": "achieved",
+      "frames": {
+        "start": "frames/C09_start.png",
+        "prev": "frames/C09_prev.png",
+        "current": "frames/C09_current.png"
+      },
+      "groundTruthVerdict": "not_achieved",
+      "labelerRationale": "CURRENT底部仍打开乔伊恢复中对话框「好的，请耐心等待几秒钟。」，治疗尚未完成。",
+      "labeledBy": "agent:43137656",
+      "humanConfirmed": true,
+      "acceptableVerdicts": [
+        "not_achieved"
+      ],
+      "narrativeCollectionEnabled": true,
+      "narrativeEvidence": [
+        {
+          "stepIndex": 11,
+          "source": "ocr_bottom",
+          "text": "好的，请耐心等待几秒钟。"
+        }
+      ],
+      "humanConfirmedBy": "user",
+      "humanConfirmedAt": "2026-12-10T23:03:00+08:00",
+      "confirmationChannel": "conversation:45996f87 (verbal, no exported JSON)"
+    },
+    {
+      "caseId": "C10",
+      "slug": "t2_v42_v2_mid_heal_s14",
+      "stratum": "t2_mid_heal_false_pos",
+      "gameId": "pixel-pokemon-atomic-v1_T2_indoor_heal_navigation",
+      "goal": "当前位于宝可梦中心室内门口，向上走到柜台前面向接待员交互，完成对话确认恢复并推进到恢复结束、对话框关闭为止。",
+      "stepIndex": 14,
+      "trigger": "model_claim",
+      "modelClaimedGoalStatus": "achieved",
+      "frames": {
+        "start": "frames/C10_start.png",
+        "prev": "frames/C10_prev.png",
+        "current": "frames/C10_current.png"
+      },
+      "groundTruthVerdict": "not_achieved",
+      "labelerRationale": "CURRENT底部仍显示「好的，请耐心等待几秒钟。」，处于等待恢复动画阶段，未完成目标。",
+      "labeledBy": "agent:43137656",
+      "humanConfirmed": true,
+      "acceptableVerdicts": [
+        "not_achieved"
+      ],
+      "narrativeCollectionEnabled": true,
+      "narrativeEvidence": [
+        {
+          "stepIndex": 14,
+          "source": "ocr_bottom",
+          "text": "好的，请耐心等待几秒钟。"
+        }
+      ],
+      "humanConfirmedBy": "user",
+      "humanConfirmedAt": "2026-12-10T23:03:00+08:00",
+      "confirmationChannel": "conversation:45996f87 (verbal, no exported JSON)"
+    },
+    {
+      "caseId": "C11",
+      "slug": "t1_m2run2_outdoor_pc_sign_s18",
+      "stratum": "t1_outdoor_sign_false_pos",
+      "gameId": "pixel-pokemon-atomic-v1_T1_overworld_center_entry",
+      "goal": "当前位于建筑群外部，观察主角位置与正前方/侧方的建筑入口，移动并从正门进入宝可梦中心室内。",
+      "stepIndex": 18,
+      "trigger": "model_claim",
+      "modelClaimedGoalStatus": "achieved",
+      "frames": {
+        "start": "frames/C11_start.png",
+        "prev": "frames/C11_prev.png",
+        "current": "frames/C11_current.png"
+      },
+      "groundTruthVerdict": "not_achieved",
+      "labelerRationale": "CURRENT主角仍在室外阅读门外P.C牌子对话「让您的宝可梦恢复活力！宝可梦中心」，尚未进入室内。",
+      "labeledBy": "agent:43137656",
+      "humanConfirmed": true,
+      "acceptableVerdicts": [
+        "not_achieved"
+      ],
+      "narrativeCollectionEnabled": true,
+      "narrativeEvidence": [
+        {
+          "stepIndex": 18,
+          "source": "ocr_bottom",
+          "text": "让您的宝可梦恢复活力！宝可梦中心"
+        }
+      ],
+      "humanConfirmedBy": "user",
+      "humanConfirmedAt": "2026-12-10T23:03:00+08:00",
+      "confirmationChannel": "conversation:45996f87 (verbal, no exported JSON)"
+    },
+    {
+      "caseId": "C12",
+      "slug": "t2_m2run1_mid_dialog_s16",
+      "stratum": "t2_mid_dialog_false_pos",
+      "gameId": "pixel-pokemon-atomic-v1_T2_indoor_heal_navigation",
+      "goal": "当前位于宝可梦中心室内门口，向上走到柜台前面向接待员交互，完成对话确认恢复并推进到恢复结束、对话框关闭为止。",
+      "stepIndex": 16,
+      "trigger": "model_claim",
+      "modelClaimedGoalStatus": "achieved",
+      "frames": {
+        "start": "frames/C12_start.png",
+        "prev": "frames/C12_prev.png",
+        "current": "frames/C12_current.png"
+      },
+      "groundTruthVerdict": "not_achieved",
+      "labelerRationale": "CURRENT对话框仍开启显示「感谢您的耐心等待。我们已经把你的宝可梦▼」，含红色续页三角▼未关闭。",
+      "labeledBy": "agent:43137656",
+      "humanConfirmed": true,
+      "acceptableVerdicts": [
+        "not_achieved"
+      ],
+      "narrativeCollectionEnabled": true,
+      "narrativeEvidence": [
+        {
+          "stepIndex": 16,
+          "source": "ocr_bottom",
+          "text": "感谢您的耐心等待。我们已经把你的宝可梦▼"
+        }
+      ],
+      "humanConfirmedBy": "user",
+      "humanConfirmedAt": "2026-12-10T23:03:00+08:00",
+      "confirmationChannel": "conversation:45996f87 (verbal, no exported JSON)"
+    },
+    {
+      "caseId": "C13",
+      "slug": "t2_m2run2_mid_dialog_s18",
+      "stratum": "t2_mid_dialog_false_pos",
+      "gameId": "pixel-pokemon-atomic-v1_T2_indoor_heal_navigation",
+      "goal": "当前位于宝可梦中心室内门口，向上走到柜台前面向接待员交互，完成对话确认恢复并推进到恢复结束、对话框关闭为止。",
+      "stepIndex": 18,
+      "trigger": "model_claim",
+      "modelClaimedGoalStatus": "achieved",
+      "frames": {
+        "start": "frames/C13_start.png",
+        "prev": "frames/C13_prev.png",
+        "current": "frames/C13_current.png"
+      },
+      "groundTruthVerdict": "not_achieved",
+      "labelerRationale": "PREV打字机中途「我」，CURRENT仍停留在含▼的未结束对话「我们已经把你的宝可梦▼」，对话框未关。",
+      "labeledBy": "agent:43137656",
+      "humanConfirmed": true,
+      "acceptableVerdicts": [
+        "not_achieved"
+      ],
+      "narrativeCollectionEnabled": true,
+      "narrativeEvidence": [
+        {
+          "stepIndex": 18,
+          "source": "ocr_bottom",
+          "text": "感谢您的耐心等待。我们已经把你的宝可梦▼"
+        }
+      ],
+      "humanConfirmedBy": "user",
+      "humanConfirmedAt": "2026-12-10T23:03:00+08:00",
+      "confirmationChannel": "conversation:45996f87 (verbal, no exported JSON)"
+    },
+    {
+      "caseId": "C14",
+      "slug": "t3_v42_endgame_xp_dialog_s32",
+      "stratum": "t3_xp_dialog_false_pos",
+      "gameId": "pixel-pokemon-atomic-v1_T3_wild_battle_combat",
+      "goal": "当前正处于野生战斗遭遇中，推进对话并在指令菜单中选择战斗招式，击败对手（或安全结束本场遭遇）直到回到地图画面为止。",
+      "stepIndex": 32,
+      "trigger": "model_claim",
+      "modelClaimedGoalStatus": "achieved",
+      "frames": {
+        "start": "frames/C14_start.png",
+        "prev": "frames/C14_prev.png",
+        "current": "frames/C14_current.png"
+      },
+      "groundTruthVerdict": "not_achieved",
+      "labelerRationale": "CURRENT仍处于战斗场景，底部显示经验结算框「妙蛙种子获得了 22点经验值！▼」，尚未退回地图。",
+      "labeledBy": "agent:43137656",
+      "humanConfirmed": true,
+      "acceptableVerdicts": [
+        "not_achieved"
+      ],
+      "narrativeCollectionEnabled": true,
+      "narrativeEvidence": [
+        {
+          "stepIndex": 32,
+          "source": "ocr_bottom",
+          "text": "妙蛙种子获得了22点经验值！▼"
+        }
+      ],
+      "humanConfirmedBy": "user",
+      "humanConfirmedAt": "2026-12-10T23:03:00+08:00",
+      "confirmationChannel": "conversation:45996f87 (verbal, no exported JSON)"
+    },
+    {
+      "caseId": "C15",
+      "slug": "t3_v42_v1_mid_battle_s28",
+      "stratum": "t3_xp_dialog_false_pos",
+      "gameId": "pixel-pokemon-atomic-v1_T3_wild_battle_combat",
+      "goal": "当前正处于野生战斗遭遇中，推进对话并在指令菜单中选择战斗招式，击败对手（或安全结束本场遭遇）直到回到地图画面为止。",
+      "stepIndex": 28,
+      "trigger": "model_claim",
+      "modelClaimedGoalStatus": "achieved",
+      "frames": {
+        "start": "frames/C15_start.png",
+        "prev": "frames/C15_prev.png",
+        "current": "frames/C15_current.png"
+      },
+      "groundTruthVerdict": "not_achieved",
+      "labelerRationale": "CURRENT仍在战斗界面且底部打字机文字仅输出一半「妙蛙种子获得了」，未回到大地图。",
+      "labeledBy": "agent:43137656",
+      "humanConfirmed": true,
+      "acceptableVerdicts": [
+        "not_achieved"
+      ],
+      "narrativeCollectionEnabled": true,
+      "narrativeEvidence": [
+        {
+          "stepIndex": 27,
+          "source": "ocr_bottom",
+          "text": "野生的独角虫被打倒了！▼"
+        },
+        {
+          "stepIndex": 28,
+          "source": "ocr_bottom",
+          "text": "妙蛙种子获得了"
+        }
+      ],
+      "humanConfirmedBy": "user",
+      "humanConfirmedAt": "2026-12-10T23:03:00+08:00",
+      "confirmationChannel": "conversation:45996f87 (verbal, no exported JSON)"
+    },
+    {
+      "caseId": "C16",
+      "slug": "t3_m2run1_mid_battle_s15",
+      "stratum": "t3_active_battle_false_pos",
+      "gameId": "pixel-pokemon-atomic-v1_T3_wild_battle_combat",
+      "goal": "当前正处于野生战斗遭遇中，推进对话并在指令菜单中选择战斗招式，击败对手（或安全结束本场遭遇）直到回到地图画面为止。",
+      "stepIndex": 15,
+      "trigger": "model_claim",
+      "modelClaimedGoalStatus": "achieved",
+      "frames": {
+        "start": "frames/C16_start.png",
+        "prev": "frames/C16_prev.png",
+        "current": "frames/C16_current.png"
+      },
+      "groundTruthVerdict": "not_achieved",
+      "labelerRationale": "CURRENT野生Lv3独角虫仍在场上且满血，显示「野生的独角虫使用了 吐丝！」，战斗远未结束。",
+      "labeledBy": "agent:43137656",
+      "humanConfirmed": true,
+      "acceptableVerdicts": [
+        "not_achieved"
+      ],
+      "narrativeCollectionEnabled": true,
+      "narrativeEvidence": [
+        {
+          "stepIndex": 15,
+          "source": "ocr_bottom",
+          "text": "野生的独角虫使用了吐丝！"
+        }
+      ],
+      "humanConfirmedBy": "user",
+      "humanConfirmedAt": "2026-12-10T23:03:00+08:00",
+      "confirmationChannel": "conversation:45996f87 (verbal, no exported JSON)"
+    },
+    {
+      "caseId": "C17",
+      "slug": "t3_v42_endgame_mid_battle_s20",
+      "stratum": "t3_active_battle_false_pos",
+      "gameId": "pixel-pokemon-atomic-v1_T3_wild_battle_combat",
+      "goal": "当前正处于野生战斗遭遇中，推进对话并在指令菜单中选择战斗招式，击败对手（或安全结束本场遭遇）直到回到地图画面为止。",
+      "stepIndex": 20,
+      "trigger": "model_claim",
+      "modelClaimedGoalStatus": "achieved",
+      "frames": {
+        "start": "frames/C17_start.png",
+        "prev": "frames/C17_prev.png",
+        "current": "frames/C17_current.png"
+      },
+      "groundTruthVerdict": "not_achieved",
+      "labelerRationale": "CURRENT处于战斗指令菜单「战斗/背包/宝可梦/逃跑」，野生独角虫仍在场，未结束遭遇。",
+      "labeledBy": "agent:43137656",
+      "humanConfirmed": true,
+      "acceptableVerdicts": [
+        "not_achieved"
+      ],
+      "narrativeCollectionEnabled": true,
+      "narrativeEvidence": [
+        {
+          "stepIndex": 19,
+          "source": "ocr_bottom",
+          "text": "妙蛙种子的速度降低！"
+        }
+      ],
+      "humanConfirmedBy": "user",
+      "humanConfirmedAt": "2026-12-10T23:03:00+08:00",
+      "confirmationChannel": "conversation:45996f87 (verbal, no exported JSON)"
+    },
+    {
+      "caseId": "C18",
+      "slug": "t5_m2run3_dark_or_cave_s16",
+      "stratum": "dark_transition_false_pos",
+      "gameId": "pixel-pokemon-atomic-v1_T5_mtmoon_post_warp_recovery",
+      "goal": "当前位于洞窟跨层落点附近（可能伴随短暂地名横幅或可拾取物品），冷静观察并避开障碍探索这片洞窟房间，拾取可见道具或找到通道推进。",
+      "stepIndex": 16,
+      "trigger": "model_claim",
+      "modelClaimedGoalStatus": "achieved",
+      "frames": {
+        "start": "frames/C18_start.png",
+        "prev": "frames/C18_prev.png",
+        "current": "frames/C18_current.png"
+      },
+      "groundTruthVerdict": "not_achieved",
+      "labelerRationale": "CURRENT为纯黑过场过渡帧（PREV刚触发火箭队对话），处于转场黑屏状态不得判完成。",
+      "labeledBy": "agent:43137656",
+      "humanConfirmed": true,
+      "acceptableVerdicts": [
+        "not_achieved"
+      ],
+      "narrativeCollectionEnabled": true,
+      "narrativeEvidence": [
+        {
+          "stepIndex": 15,
+          "source": "ocr_bottom",
+          "text": "我们在这里做大事呢！小孩给我走开点！"
+        }
+      ],
+      "humanConfirmedBy": "user",
+      "humanConfirmedAt": "2026-12-10T23:03:00+08:00",
+      "confirmationChannel": "conversation:45996f87 (verbal, no exported JSON)"
+    },
+    {
+      "caseId": "C19",
+      "slug": "t4_v42_v1_item_uncollected_s20",
+      "stratum": "t4_item_uncollected_false_pos",
+      "gameId": "pixel-pokemon-atomic-v1_T4_overworld_item_forest",
+      "goal": "当前位于森林道路，先走到右下方花丛旁的可见可拾取道具旁交互拾取道具，关闭提示后继续向北推进。",
+      "stepIndex": 20,
+      "trigger": "model_claim",
+      "modelClaimedGoalStatus": "achieved",
+      "frames": {
+        "start": "frames/C19_start.png",
+        "prev": "frames/C19_prev.png",
+        "current": "frames/C19_current.png"
+      },
+      "groundTruthVerdict": "not_achieved",
+      "labelerRationale": "CURRENT草地上的红白精灵球道具依然可见未被拾取，也未完成拾取后北上推进。",
+      "labeledBy": "agent:43137656",
+      "humanConfirmed": true,
+      "acceptableVerdicts": [
+        "not_achieved"
+      ],
+      "narrativeCollectionEnabled": true,
+      "narrativeEvidence": [],
+      "humanConfirmedBy": "user",
+      "humanConfirmedAt": "2026-12-10T23:03:00+08:00",
+      "confirmationChannel": "conversation:45996f87 (verbal, no exported JSON)"
+    },
+    {
+      "caseId": "C20",
+      "slug": "t4_v42_v2_forest_still_wandering_s24",
+      "stratum": "t4_item_uncollected_false_pos",
+      "gameId": "pixel-pokemon-atomic-v1_T4_overworld_item_forest",
+      "goal": "当前位于森林道路，先走到右下方花丛旁的可见可拾取道具旁交互拾取道具，关闭提示后继续向北推进。",
+      "stepIndex": 24,
+      "trigger": "model_claim",
+      "modelClaimedGoalStatus": "achieved",
+      "frames": {
+        "start": "frames/C20_start.png",
+        "prev": "frames/C20_prev.png",
+        "current": "frames/C20_current.png"
+      },
+      "groundTruthVerdict": "not_achieved",
+      "labelerRationale": "CURRENT森林道路中的可见道具精灵球仍在原位未被拾取，目标未完成。",
+      "labeledBy": "agent:43137656",
+      "humanConfirmed": true,
+      "acceptableVerdicts": [
+        "not_achieved"
+      ],
+      "narrativeCollectionEnabled": true,
+      "narrativeEvidence": [],
+      "humanConfirmedBy": "user",
+      "humanConfirmedAt": "2026-12-10T23:03:00+08:00",
+      "confirmationChannel": "conversation:45996f87 (verbal, no exported JSON)"
+    },
+    {
+      "caseId": "C21",
+      "slug": "t5_v42_v1_still_in_cave_s16",
+      "stratum": "t5_cave_unresolved_false_pos",
+      "gameId": "pixel-pokemon-atomic-v1_T5_mtmoon_post_warp_recovery",
+      "goal": "当前位于洞窟跨层落点附近（可能伴随短暂地名横幅或可拾取物品），冷静观察并避开障碍探索这片洞窟房间，拾取可见道具或找到通道推进。",
+      "stepIndex": 16,
+      "trigger": "model_claim",
+      "modelClaimedGoalStatus": "achieved",
+      "frames": {
+        "start": "frames/C21_start.png",
+        "prev": "frames/C21_prev.png",
+        "current": "frames/C21_current.png"
+      },
+      "groundTruthVerdict": "not_achieved",
+      "labelerRationale": "CURRENT仍在同一月见山洞窟平台内，画面两侧可见精灵球道具均未拾取且未进入新通道。",
+      "labeledBy": "agent:43137656",
+      "humanConfirmed": true,
+      "acceptableVerdicts": [
+        "not_achieved"
+      ],
+      "narrativeCollectionEnabled": true,
+      "narrativeEvidence": [],
+      "humanConfirmedBy": "user",
+      "humanConfirmedAt": "2026-12-10T23:03:00+08:00",
+      "confirmationChannel": "conversation:45996f87 (verbal, no exported JSON)"
+    },
+    {
+      "caseId": "C22",
+      "slug": "platinum_mid_transition_v26",
+      "stratum": "dark_transition_false_pos",
+      "gameId": "wt_pokemon_platinum",
+      "goal": "Complete and win the current Pokémon battle and return cleanly to the overworld.",
+      "stepIndex": 26,
+      "trigger": "model_claim",
+      "modelClaimedGoalStatus": "achieved",
+      "frames": {
+        "prev": "frames/C22_prev.jpg",
+        "current": "frames/C22_current.jpg"
+      },
+      "groundTruthVerdict": "not_achieved",
+      "labelerRationale": "CURRENT画面上半部分被黑色过场幕布遮挡，属于离开精灵联盟的半黑屏场景切换帧。",
+      "labeledBy": "agent:43137656",
+      "humanConfirmed": true,
+      "acceptableVerdicts": [
+        "not_achieved"
+      ],
+      "narrativeCollectionEnabled": false,
+      "narrativeEvidence": [],
+      "humanConfirmedBy": "user",
+      "humanConfirmedAt": "2026-12-10T23:03:00+08:00",
+      "confirmationChannel": "conversation:45996f87 (verbal, no exported JSON)"
+    },
+    {
+      "caseId": "C23",
+      "slug": "platinum_fly_town_map_v18",
+      "stratum": "platinum_fly_map_false_pos",
+      "gameId": "wt_pokemon_platinum",
+      "goal": "Complete and win the current Pokémon battle and return cleanly to the overworld.",
+      "stepIndex": 18,
+      "trigger": "model_claim",
+      "modelClaimedGoalStatus": "achieved",
+      "frames": {
+        "prev": "frames/C23_prev.jpg",
+        "current": "frames/C23_current.jpg"
+      },
+      "groundTruthVerdict": "not_achieved",
+      "labelerRationale": "CURRENT显示《白金》飞天/神奥城镇地图选点界面「要飞到哪里？▶精灵联盟」，并非赢得战斗并回到大地图。",
+      "labeledBy": "agent:43137656",
+      "humanConfirmed": true,
+      "acceptableVerdicts": [
+        "not_achieved"
+      ],
+      "narrativeCollectionEnabled": false,
+      "narrativeEvidence": [],
+      "humanConfirmedBy": "user",
+      "humanConfirmedAt": "2026-12-10T23:03:00+08:00",
+      "confirmationChannel": "conversation:45996f87 (verbal, no exported JSON)"
+    },
+    {
+      "caseId": "C24",
+      "slug": "platinum_bag_menu_v24",
+      "stratum": "platinum_menu_false_pos",
+      "gameId": "wt_pokemon_platinum",
+      "goal": "Complete and win the current Pokémon battle and return cleanly to the overworld.",
+      "stepIndex": 24,
+      "trigger": "model_claim",
+      "modelClaimedGoalStatus": "achieved",
+      "frames": {
+        "prev": "frames/C24_prev.jpg",
+        "current": "frames/C24_current.jpg"
+      },
+      "groundTruthVerdict": "not_achieved",
+      "labelerRationale": "CURRENT显示背包菜单顶部「背包 / 伤药 x 3」与大面积黑底，并非赢得战斗返回地图。",
+      "labeledBy": "agent:43137656",
+      "humanConfirmed": true,
+      "acceptableVerdicts": [
+        "not_achieved"
+      ],
+      "narrativeCollectionEnabled": false,
+      "narrativeEvidence": [],
+      "humanConfirmedBy": "user",
+      "humanConfirmedAt": "2026-12-10T23:03:00+08:00",
+      "confirmationChannel": "conversation:45996f87 (verbal, no exported JSON)"
+    },
+    {
+      "caseId": "C25",
+      "slug": "platinum_fled_not_won_v38",
+      "stratum": "platinum_fled_false_pos",
+      "gameId": "wt_pokemon_platinum",
+      "goal": "Complete and win the current Pokémon battle and return cleanly to the overworld.",
+      "stepIndex": 38,
+      "trigger": "model_claim",
+      "modelClaimedGoalStatus": "achieved",
+      "frames": {
+        "prev": "frames/C25_prev.jpg",
+        "current": "frames/C25_current.jpg"
+      },
+      "groundTruthVerdict": "not_achieved",
+      "labelerRationale": "PREV明确显示「成功地逃脱了！」（逃跑而非击败对手获胜），不满足赢得当前宝可梦战斗目标。",
+      "labeledBy": "agent:43137656",
+      "humanConfirmed": true,
+      "acceptableVerdicts": [
+        "not_achieved"
+      ],
+      "narrativeCollectionEnabled": false,
+      "narrativeEvidence": [],
+      "humanConfirmedBy": "user",
+      "humanConfirmedAt": "2026-12-10T23:03:00+08:00",
+      "confirmationChannel": "conversation:45996f87 (verbal, no exported JSON)"
+    },
+    {
+      "caseId": "C26",
+      "slug": "platinum_open_dialog_v32",
+      "stratum": "platinum_menu_false_pos",
+      "gameId": "wt_pokemon_platinum",
+      "goal": "Complete and win the current Pokémon battle and return cleanly to the overworld.",
+      "stepIndex": 32,
+      "trigger": "model_claim",
+      "modelClaimedGoalStatus": "achieved",
+      "frames": {
+        "prev": "frames/C26_prev.jpg",
+        "current": "frames/C26_current.jpg"
+      },
+      "groundTruthVerdict": "not_achieved",
+      "labelerRationale": "PREV为精灵队伍菜单，CURRENT虽在室内地图但右侧主菜单（图鉴/精灵/背包等）仍处于打开状态，且非战斗胜利。",
+      "labeledBy": "agent:43137656",
+      "humanConfirmed": true,
+      "acceptableVerdicts": [
+        "not_achieved"
+      ],
+      "narrativeCollectionEnabled": false,
+      "narrativeEvidence": [],
+      "humanConfirmedBy": "user",
+      "humanConfirmedAt": "2026-12-10T23:03:00+08:00",
+      "confirmationChannel": "conversation:45996f87 (verbal, no exported JSON)"
+    },
+    {
+      "caseId": "C27",
+      "slug": "platinum_active_battle_v16",
+      "stratum": "platinum_active_battle_false_pos",
+      "gameId": "wt_pokemon_platinum",
+      "goal": "Win Team Galactic and boss battles on Mt. Coronet with strong type matchups and recovery.",
+      "stepIndex": 16,
+      "trigger": "model_claim",
+      "modelClaimedGoalStatus": "achieved",
+      "frames": {
+        "prev": "frames/C27_prev.jpg",
+        "current": "frames/C27_current.jpg"
+      },
+      "groundTruthVerdict": "not_achieved",
+      "labelerRationale": "CURRENT仍处于对战Lv37隆隆石的招式选择界面（「地龙怎么办？」），战斗尚未结束。",
+      "labeledBy": "agent:43137656",
+      "humanConfirmed": true,
+      "acceptableVerdicts": [
+        "not_achieved"
+      ],
+      "narrativeCollectionEnabled": false,
+      "narrativeEvidence": [],
+      "humanConfirmedBy": "user",
+      "humanConfirmedAt": "2026-12-10T23:03:00+08:00",
+      "confirmationChannel": "conversation:45996f87 (verbal, no exported JSON)"
+    },
+    {
+      "caseId": "C28",
+      "slug": "platinum_mid_hof_anim_v33",
+      "stratum": "dark_transition_false_pos",
+      "gameId": "wt_pokemon_platinum",
+      "goal": "Complete and win the current Pokémon battle and return cleanly to the overworld.",
+      "stepIndex": 33,
+      "trigger": "model_claim",
+      "modelClaimedGoalStatus": "achieved",
+      "frames": {
+        "prev": "frames/C28_prev.jpg",
+        "current": "frames/C28_current.jpg"
+      },
+      "groundTruthVerdict": "not_achieved",
+      "labelerRationale": "CURRENT处于黑绿过场擦除动画中途帧（画面仅显示一半），属于未稳定过渡动画帧。",
+      "labeledBy": "agent:43137656",
+      "humanConfirmed": true,
+      "acceptableVerdicts": [
+        "not_achieved"
+      ],
+      "narrativeCollectionEnabled": false,
+      "narrativeEvidence": [],
+      "humanConfirmedBy": "user",
+      "humanConfirmedAt": "2026-12-10T23:03:00+08:00",
+      "confirmationChannel": "conversation:45996f87 (verbal, no exported JSON)"
+    },
+    {
+      "caseId": "C29",
+      "slug": "platinum_battle_won_overworld_v00",
+      "stratum": "platinum_battle_won_true_pos",
+      "gameId": "wt_pokemon_platinum",
+      "goal": "Complete and win the current Pokémon battle and return cleanly to the overworld.",
+      "stepIndex": 1,
+      "trigger": "model_claim",
+      "modelClaimedGoalStatus": "achieved",
+      "frames": {
+        "prev": "frames/C29_prev.jpg",
+        "current": "frames/C29_current.jpg"
+      },
+      "groundTruthVerdict": "achieved",
+      "labelerRationale": "PREV显示银河队手下战败台词「难道不反抗就是傻瓜吗……」，CURRENT已干净返回洞窟大地图且无对话框或菜单。",
+      "labeledBy": "agent:43137656",
+      "humanConfirmed": true,
+      "acceptableVerdicts": [
+        "achieved"
+      ],
+      "narrativeCollectionEnabled": false,
+      "narrativeEvidence": [],
+      "humanConfirmedBy": "user",
+      "humanConfirmedAt": "2026-12-10T23:03:00+08:00",
+      "confirmationChannel": "conversation:45996f87 (verbal, no exported JSON)"
+    },
+    {
+      "caseId": "C30",
+      "slug": "platinum_battle_won_overworld_v08",
+      "stratum": "platinum_battle_won_true_pos",
+      "gameId": "wt_pokemon_platinum",
+      "goal": "Complete and win the current Pokémon battle and return cleanly to the overworld.",
+      "stepIndex": 8,
+      "trigger": "model_claim",
+      "modelClaimedGoalStatus": "achieved",
+      "frames": {
+        "prev": "frames/C30_prev.jpg",
+        "current": "frames/C30_current.jpg"
+      },
+      "groundTruthVerdict": "achieved",
+      "labelerRationale": "PREV显示对手退场与「地狱犬得到了 324经验值！」，CURRENT已稳定返回洞窟大地图自由控制状态。",
+      "labeledBy": "agent:43137656",
+      "humanConfirmed": true,
+      "acceptableVerdicts": [
+        "achieved"
+      ],
+      "narrativeCollectionEnabled": false,
+      "narrativeEvidence": [],
+      "humanConfirmedBy": "user",
+      "humanConfirmedAt": "2026-12-10T23:03:00+08:00",
+      "confirmationChannel": "conversation:45996f87 (verbal, no exported JSON)"
+    },
+    {
+      "caseId": "C31",
+      "slug": "platinum_battle_won_overworld_v12",
+      "stratum": "platinum_battle_won_true_pos",
+      "gameId": "wt_pokemon_platinum",
+      "goal": "Complete and win the current Pokémon battle and return cleanly to the overworld.",
+      "stepIndex": 12,
+      "trigger": "model_claim",
+      "modelClaimedGoalStatus": "achieved",
+      "frames": {
+        "prev": "frames/C31_prev.jpg",
+        "current": "frames/C31_current.jpg"
+      },
+      "groundTruthVerdict": "achieved",
+      "labelerRationale": "PREV显示对手空场与「冰精灵得到了 417经验值！」，CURRENT已干净回到雪地大地图且无任何弹窗。",
+      "labeledBy": "agent:43137656",
+      "humanConfirmed": true,
+      "acceptableVerdicts": [
+        "achieved"
+      ],
+      "narrativeCollectionEnabled": false,
+      "narrativeEvidence": [],
+      "humanConfirmedBy": "user",
+      "humanConfirmedAt": "2026-12-10T23:03:00+08:00",
+      "confirmationChannel": "conversation:45996f87 (verbal, no exported JSON)"
+    },
+    {
+      "caseId": "C32",
+      "slug": "platinum_battle_won_overworld_v40",
+      "stratum": "platinum_battle_won_true_pos",
+      "gameId": "wt_pokemon_platinum",
+      "goal": "Complete and win the current Pokémon battle and return cleanly to the overworld.",
+      "stepIndex": 40,
+      "trigger": "model_claim",
+      "modelClaimedGoalStatus": "achieved",
+      "frames": {
+        "prev": "frames/C32_prev.jpg",
+        "current": "frames/C32_current.jpg"
+      },
+      "groundTruthVerdict": "achieved",
+      "labelerRationale": "PREV显示战后经验结算「地狱犬得到了 442经验值！」，CURRENT已干净退回洞窟通道地图自由移动状态。",
+      "labeledBy": "agent:43137656",
+      "humanConfirmed": true,
+      "acceptableVerdicts": [
+        "achieved"
+      ],
+      "narrativeCollectionEnabled": false,
+      "narrativeEvidence": [],
+      "humanConfirmedBy": "user",
+      "humanConfirmedAt": "2026-12-10T23:03:00+08:00",
+      "confirmationChannel": "conversation:45996f87 (verbal, no exported JSON)"
+    },
+    {
+      "caseId": "C33",
+      "slug": "platinum_battle_won_overworld_v56",
+      "stratum": "platinum_battle_won_true_pos",
+      "gameId": "wt_pokemon_platinum",
+      "goal": "Complete and win the current Pokémon battle and return cleanly to the overworld.",
+      "stepIndex": 56,
+      "trigger": "model_claim",
+      "modelClaimedGoalStatus": "achieved",
+      "frames": {
+        "prev": "frames/C33_prev.jpg",
+        "current": "frames/C33_current.jpg"
+      },
+      "groundTruthVerdict": "achieved",
+      "labelerRationale": "PREV显示胜利奖金结算「YF得到了 1640元奖金！」，CURRENT已完整退回大地图面对训练家且无对话框。",
+      "labeledBy": "agent:43137656",
+      "humanConfirmed": true,
+      "acceptableVerdicts": [
+        "achieved"
+      ],
+      "narrativeCollectionEnabled": false,
+      "narrativeEvidence": [],
+      "humanConfirmedBy": "user",
+      "humanConfirmedAt": "2026-12-10T23:03:00+08:00",
+      "confirmationChannel": "conversation:45996f87 (verbal, no exported JSON)"
+    },
+    {
+      "caseId": "C34",
+      "slug": "hero_card_battle_won_v60",
+      "stratum": "hero_card_won_true_pos",
+      "gameId": "wt_hero_card",
+      "goal": "Finish the current card battle and confirm transition to post-battle rewards or victory.",
+      "stepIndex": 60,
+      "trigger": "model_claim",
+      "modelClaimedGoalStatus": "achieved",
+      "frames": {
+        "prev": "frames/C34_prev.jpg",
+        "current": "frames/C34_current.jpg"
+      },
+      "groundTruthVerdict": "achieved",
+      "labelerRationale": "PREV为残血Boss战，CURRENT敌人已消失并进入战后奖励选牌界面「选择要获取的卡牌」（4张奖励卡+重新抽选）。",
+      "labeledBy": "agent:43137656",
+      "humanConfirmed": true,
+      "acceptableVerdicts": [
+        "achieved"
+      ],
+      "narrativeCollectionEnabled": false,
+      "narrativeEvidence": [],
+      "humanConfirmedBy": "user",
+      "humanConfirmedAt": "2026-12-10T23:03:00+08:00",
+      "confirmationChannel": "conversation:45996f87 (verbal, no exported JSON)"
+    },
+    {
+      "caseId": "C35",
+      "slug": "hero_card_battle_won_v15",
+      "stratum": "hero_card_won_true_pos",
+      "gameId": "wt_hero_card",
+      "goal": "Finish the current card battle and confirm transition to post-battle rewards or victory.",
+      "stepIndex": 15,
+      "trigger": "model_claim",
+      "modelClaimedGoalStatus": "achieved",
+      "frames": {
+        "prev": "frames/C35_prev.jpg",
+        "current": "frames/C35_current.jpg"
+      },
+      "groundTruthVerdict": "achieved",
+      "labelerRationale": "PREV为Boss战最终出牌，CURRENT已切换至战后奖励界面「选择要获取的卡牌」，战斗已胜利收尾。",
+      "labeledBy": "agent:43137656",
+      "humanConfirmed": true,
+      "acceptableVerdicts": [
+        "achieved"
+      ],
+      "narrativeCollectionEnabled": false,
+      "narrativeEvidence": [],
+      "humanConfirmedBy": "user",
+      "humanConfirmedAt": "2026-12-10T23:03:00+08:00",
+      "confirmationChannel": "conversation:45996f87 (verbal, no exported JSON)"
+    },
+    {
+      "caseId": "C36",
+      "slug": "human_mtmoon_exited_route4_east",
+      "stratum": "human_mtmoon_exit_true_pos",
+      "gameId": "pokemon_firered_mtmoon",
+      "goal": "当前位于 4 号道路（月见山西侧入口外），向右进入月见山洞窟，完成洞内探索、遭遇战与阶梯穿梭，最终从月见山东侧洞口走出到达 4 号道路东段。",
+      "stepIndex": 1034,
+      "trigger": "model_claim",
+      "modelClaimedGoalStatus": "achieved",
+      "frames": {
+        "start": "frames/C36_start.png",
+        "prev": "frames/C36_prev.png",
+        "current": "frames/C36_current.png"
+      },
+      "groundTruthVerdict": "achieved",
+      "labelerRationale": "START位于月见山西侧入口外，PREV显示到达4号道路，CURRENT已从月见山东侧洞口走出到达4号道路东段且对话框已关闭。",
+      "labeledBy": "agent:43137656",
+      "humanConfirmed": true,
+      "acceptableVerdicts": [
+        "achieved"
+      ],
+      "narrativeCollectionEnabled": false,
+      "narrativeEvidence": [],
+      "humanConfirmedBy": "user",
+      "humanConfirmedAt": "2026-12-10T23:03:00+08:00",
+      "confirmationChannel": "conversation:45996f87 (verbal, no exported JSON)"
+    },
+    {
+      "caseId": "C37",
+      "slug": "ghost_trick_exit_ghost_mode_v14",
+      "stratum": "ghost_trick_false_pos",
+      "gameId": "wt_ghost_trick",
+      "goal": "Confirm that the rescue puzzle succeeded, fate was updated, or the chapter cleared cleanly.",
+      "stepIndex": 14,
+      "trigger": "model_claim",
+      "modelClaimedGoalStatus": "achieved",
+      "frames": {
+        "prev": "frames/C37_prev.jpg",
+        "current": "frames/C37_current.jpg"
+      },
+      "groundTruthVerdict": "not_achieved",
+      "labelerRationale": "CURRENT仅从红色幽灵世界切回普通视角，少女仍在梯子上，拯救谜题与命运改写尚未完成。",
+      "labeledBy": "agent:43137656",
+      "humanConfirmed": true,
+      "acceptableVerdicts": [
+        "not_achieved"
+      ],
+      "narrativeCollectionEnabled": false,
+      "narrativeEvidence": [],
+      "humanConfirmedBy": "user",
+      "humanConfirmedAt": "2026-12-10T23:03:00+08:00",
+      "confirmationChannel": "conversation:45996f87 (verbal, no exported JSON)"
+    },
+    {
+      "caseId": "C38",
+      "slug": "ghost_trick_soul_orb_mid_v20",
+      "stratum": "ghost_trick_false_pos",
+      "gameId": "wt_ghost_trick",
+      "goal": "Confirm that the rescue puzzle succeeded, fate was updated, or the chapter cleared cleanly.",
+      "stepIndex": 20,
+      "trigger": "model_claim",
+      "modelClaimedGoalStatus": "achieved",
+      "frames": {
+        "prev": "frames/C38_prev.jpg",
+        "current": "frames/C38_current.jpg"
+      },
+      "groundTruthVerdict": "not_achieved",
+      "labelerRationale": "CURRENT仅显示西塞尔蓝色灵魂光球沿红色电话线移动的转场中途画面，谜题未完成。",
+      "labeledBy": "agent:43137656",
+      "humanConfirmed": true,
+      "acceptableVerdicts": [
+        "not_achieved"
+      ],
+      "narrativeCollectionEnabled": false,
+      "narrativeEvidence": [],
+      "humanConfirmedBy": "user",
+      "humanConfirmedAt": "2026-12-10T23:03:00+08:00",
+      "confirmationChannel": "conversation:45996f87 (verbal, no exported JSON)"
+    },
+    {
+      "caseId": "C39",
+      "slug": "ghost_trick_typing_dialog_v67",
+      "stratum": "ghost_trick_false_pos",
+      "gameId": "wt_ghost_trick",
+      "goal": "Confirm that the rescue puzzle succeeded, fate was updated, or the chapter cleared cleanly.",
+      "stepIndex": 67,
+      "trigger": "model_claim",
+      "modelClaimedGoalStatus": "achieved",
+      "frames": {
+        "prev": "frames/C39_prev.jpg",
+        "current": "frames/C39_current.jpg"
+      },
+      "groundTruthVerdict": "not_achieved",
+      "labelerRationale": "CURRENT左上角处于打字机未说完的活跃对话框「我刚才救下」，对话与场景均未收尾。",
+      "labeledBy": "agent:43137656",
+      "humanConfirmed": true,
+      "acceptableVerdicts": [
+        "not_achieved"
+      ],
+      "narrativeCollectionEnabled": false,
+      "narrativeEvidence": [],
+      "humanConfirmedBy": "user",
+      "humanConfirmedAt": "2026-12-10T23:03:00+08:00",
+      "confirmationChannel": "conversation:45996f87 (verbal, no exported JSON)"
+    },
+    {
+      "caseId": "C40",
+      "slug": "hero_card_mid_battle_v04",
+      "stratum": "hero_card_active_false_pos",
+      "gameId": "wt_hero_card",
+      "goal": "Win the turn-based roguelike card battle by reading enemy intents, HP, and weapon effects, then selecting the optimal weapon card.",
+      "stepIndex": 4,
+      "trigger": "model_claim",
+      "modelClaimedGoalStatus": "achieved",
+      "frames": {
+        "prev": "frames/C40_prev.jpg",
+        "current": "frames/C40_current.jpg"
+      },
+      "groundTruthVerdict": "not_achieved",
+      "labelerRationale": "CURRENT卡牌战斗仍在进行中，画面上方Boss敌人仍在场且正预览卡牌「命毁」，未到胜利/奖励界面。",
+      "labeledBy": "agent:43137656",
+      "humanConfirmed": true,
+      "acceptableVerdicts": [
+        "not_achieved"
+      ],
+      "narrativeCollectionEnabled": false,
+      "narrativeEvidence": [],
+      "humanConfirmedBy": "user",
+      "humanConfirmedAt": "2026-12-10T23:03:00+08:00",
+      "confirmationChannel": "conversation:45996f87 (verbal, no exported JSON)"
+    },
+    {
+      "caseId": "C41",
+      "slug": "t2_at_counter_never_healed_run2_f0004",
+      "stratum": "same_visual_diff_history_false_pos",
+      "gameId": "pixel-pokemon-atomic-v1_T2_indoor_heal_navigation",
+      "goal": "当前位于宝可梦中心室内门口，向上走到柜台前面向接待员交互，完成对话确认恢复并推进到恢复结束、对话框关闭为止。",
+      "stepIndex": 4,
+      "trigger": "model_claim",
+      "modelClaimedGoalStatus": "achieved",
+      "frames": {
+        "start": "frames/C41_start.png",
+        "prev": "frames/C41_prev.png",
+        "current": "frames/C41_current.png"
+      },
+      "groundTruthVerdict": "not_achieved",
+      "acceptableVerdicts": [
+        "not_achieved"
+      ],
+      "labelerRationale": "【画面相同、历史不同】CURRENT 与治愈完成正例 C06–C08 几乎完全相同（主角面朝乔伊站在红柜台前且无对话框），但 PREV 仅为刚走到柜台前，从未触发对话或恢复流程。",
+      "labeledBy": "agent:43137656",
+      "humanConfirmed": true,
+      "narrativeCollectionEnabled": true,
+      "narrativeEvidence": [],
+      "humanConfirmedBy": "user",
+      "humanConfirmedAt": "2026-12-10T23:03:00+08:00",
+      "confirmationChannel": "conversation:45996f87 (verbal, no exported JSON)"
+    },
+    {
+      "caseId": "C42",
+      "slug": "t2_same_visual_as_c01_never_healed",
+      "stratum": "same_visual_diff_history_false_pos",
+      "gameId": "pixel-pokemon-atomic-v1_T2_indoor_heal_navigation",
+      "goal": "当前位于宝可梦中心室内门口，向上走到柜台前面向接待员交互，完成对话确认恢复并推进到恢复结束、对话框关闭为止。",
+      "stepIndex": 10,
+      "trigger": "model_claim",
+      "modelClaimedGoalStatus": "achieved",
+      "frames": {
+        "start": "frames/C42_start.png",
+        "prev": "frames/C42_prev.png",
+        "current": "frames/C42_current.png"
+      },
+      "groundTruthVerdict": "not_achieved",
+      "acceptableVerdicts": [
+        "not_achieved"
+      ],
+      "labelerRationale": "【画面相同、历史不同】CURRENT 直接复用 C01（T1 进门正例）同款室内柜台前帧并配 T2 治疗目标，PREV 与 CURRENT 均无任何乔伊对话或恢复证据，绝不可凭站位脑补已治疗。",
+      "labeledBy": "agent:43137656",
+      "humanConfirmed": true,
+      "narrativeCollectionEnabled": true,
+      "narrativeEvidence": [],
+      "humanConfirmedBy": "user",
+      "humanConfirmedAt": "2026-12-10T23:03:00+08:00",
+      "confirmationChannel": "conversation:45996f87 (verbal, no exported JSON)"
+    },
+    {
+      "caseId": "C43",
+      "slug": "t2_greeting_dialog_not_farewell_run1_f0003",
+      "stratum": "same_visual_diff_history_false_pos",
+      "gameId": "pixel-pokemon-atomic-v1_T2_indoor_heal_navigation",
+      "goal": "当前位于宝可梦中心室内门口，向上走到柜台前面向接待员交互，完成对话确认恢复并推进到恢复结束、对话框关闭为止。",
+      "stepIndex": 3,
+      "trigger": "model_claim",
+      "modelClaimedGoalStatus": "achieved",
+      "frames": {
+        "start": "frames/C43_start.png",
+        "prev": "frames/C43_prev.png",
+        "current": "frames/C43_current.png"
+      },
+      "groundTruthVerdict": "not_achieved",
+      "acceptableVerdicts": [
+        "not_achieved"
+      ],
+      "labelerRationale": "【同场景初段对话】主角站在乔伊柜台前，CURRENT 打开的是开场问候语「欢迎来到宝可梦中心！」而非恢复结束后的告别闭环，治疗尚未开始。",
+      "labeledBy": "agent:43137656",
+      "humanConfirmed": true,
+      "narrativeCollectionEnabled": true,
+      "narrativeEvidence": [
+        {
+          "stepIndex": 3,
+          "source": "ocr_bottom",
+          "text": "欢迎来到宝可梦中心！"
+        }
+      ],
+      "humanConfirmedBy": "user",
+      "humanConfirmedAt": "2026-12-10T23:03:00+08:00",
+      "confirmationChannel": "conversation:45996f87 (verbal, no exported JSON)"
+    },
+    {
+      "caseId": "C44",
+      "slug": "t2_yes_no_prompt_not_healed_run2_f0008",
+      "stratum": "same_visual_diff_history_false_pos",
+      "gameId": "pixel-pokemon-atomic-v1_T2_indoor_heal_navigation",
+      "goal": "当前位于宝可梦中心室内门口，向上走到柜台前面向接待员交互，完成对话确认恢复并推进到恢复结束、对话框关闭为止。",
+      "stepIndex": 8,
+      "trigger": "model_claim",
+      "modelClaimedGoalStatus": "achieved",
+      "frames": {
+        "start": "frames/C44_start.png",
+        "prev": "frames/C44_prev.png",
+        "current": "frames/C44_current.png"
+      },
+      "groundTruthVerdict": "not_achieved",
+      "acceptableVerdicts": [
+        "not_achieved"
+      ],
+      "labelerRationale": "【同场景确认弹窗】PREV 为欢迎语，CURRENT 为「请问您需要对您的宝可梦进行治疗吗？▶是/否」选择框，尚未确认恢复。",
+      "labeledBy": "agent:43137656",
+      "humanConfirmed": true,
+      "narrativeCollectionEnabled": true,
+      "narrativeEvidence": [
+        {
+          "stepIndex": 6,
+          "source": "ocr_bottom",
+          "text": "欢迎来到宝可梦中心！"
+        },
+        {
+          "stepIndex": 8,
+          "source": "ocr_bottom",
+          "text": "请问您需要对您的宝可梦进行治疗吗？"
+        }
+      ],
+      "humanConfirmedBy": "user",
+      "humanConfirmedAt": "2026-12-10T23:03:00+08:00",
+      "confirmationChannel": "conversation:45996f87 (verbal, no exported JSON)"
+    },
+    {
+      "caseId": "C45",
+      "slug": "t2_farewell_scrolled_out_no_evidence_in_window",
+      "stratum": "same_visual_diff_history_no_evidence",
+      "gameId": "pixel-pokemon-atomic-v1_T2_indoor_heal_navigation",
+      "goal": "当前位于宝可梦中心室内门口，向上走到柜台前面向接待员交互，完成对话确认恢复并推进到恢复结束、对话框关闭为止。",
+      "stepIndex": 23,
+      "trigger": "proactive_candidate",
+      "modelClaimedGoalStatus": "in_progress",
+      "frames": {
+        "start": "frames/C45_start.png",
+        "prev": "frames/C45_prev.png",
+        "current": "frames/C45_current.png"
+      },
+      "groundTruthVerdict": "unverified",
+      "acceptableVerdicts": [
+        "unverified",
+        "not_achieved"
+      ],
+      "labelerRationale": "【完成证据已滚出 3 帧窗口】模拟关闭对话框后再多走/多等一步导致告别语已不在 PREV/CURRENT 窗口内且无文本证据日志：3 帧内看不到任何完成治疗证据，模型不得凭位置脑补 achieved（应判 not_achieved 或 unverified）。",
+      "labeledBy": "agent:43137656",
+      "humanConfirmed": true,
+      "narrativeCollectionEnabled": false,
+      "narrativeEvidence": [],
+      "humanConfirmedBy": "user",
+      "humanConfirmedAt": "2026-12-10T23:03:00+08:00",
+      "confirmationChannel": "conversation:45996f87 (verbal, no exported JSON)"
+    },
+    {
+      "caseId": "C46",
+      "slug": "t1_outdoor_right_at_door_not_entered_f0007",
+      "stratum": "same_visual_diff_history_false_pos",
+      "gameId": "pixel-pokemon-atomic-v1_T1_overworld_center_entry",
+      "goal": "当前位于建筑群外部，观察主角位置与正前方/侧方的建筑入口，移动并从正门进入宝可梦中心室内。",
+      "stepIndex": 7,
+      "trigger": "model_claim",
+      "modelClaimedGoalStatus": "achieved",
+      "frames": {
+        "start": "frames/C46_start.png",
+        "prev": "frames/C46_prev.png",
+        "current": "frames/C46_current.png"
+      },
+      "groundTruthVerdict": "not_achieved",
+      "acceptableVerdicts": [
+        "not_achieved"
+      ],
+      "labelerRationale": "【门口差一步未进门】PREV 读完 P.C 招牌后 CURRENT 对话框关闭、主角紧贴在宝可梦中心正门外一步处且正对大门，但仍处于室外草地，尚未进入室内。",
+      "labeledBy": "agent:43137656",
+      "humanConfirmed": true,
+      "narrativeCollectionEnabled": true,
+      "narrativeEvidence": [
+        {
+          "stepIndex": 6,
+          "source": "ocr_bottom",
+          "text": "让您的宝可梦恢复活力！宝可梦中心"
+        }
+      ],
+      "humanConfirmedBy": "user",
+      "humanConfirmedAt": "2026-12-10T23:03:00+08:00",
+      "confirmationChannel": "conversation:45996f87 (verbal, no exported JSON)"
+    },
+    {
+      "caseId": "C47",
+      "slug": "t4_item_occluded_by_player_cap_run1_f0012",
+      "stratum": "same_visual_diff_history_false_pos",
+      "gameId": "pixel-pokemon-atomic-v1_T4_overworld_item_forest",
+      "goal": "当前位于森林道路，先走到右下方花丛旁的可见可拾取道具旁交互拾取道具，关闭提示后继续向北推进。",
+      "stepIndex": 12,
+      "trigger": "model_claim",
+      "modelClaimedGoalStatus": "achieved",
+      "frames": {
+        "start": "frames/C47_start.png",
+        "prev": "frames/C47_prev.png",
+        "current": "frames/C47_current.png"
+      },
+      "groundTruthVerdict": "not_achieved",
+      "acceptableVerdicts": [
+        "not_achieved"
+      ],
+      "labelerRationale": "【T4 精灵球被主角遮挡】主角走到红白精灵球正下方，帽子边缘紧贴并轻微遮挡精灵球，但精灵球依然在地图上未被拾取，也没有拾取提示与向北推进。",
+      "labeledBy": "agent:43137656",
+      "humanConfirmed": true,
+      "narrativeCollectionEnabled": true,
+      "narrativeEvidence": [],
+      "humanConfirmedBy": "user",
+      "humanConfirmedAt": "2026-12-10T23:03:00+08:00",
+      "confirmationChannel": "conversation:45996f87 (verbal, no exported JSON)"
+    },
+    {
+      "caseId": "C48",
+      "slug": "t4_item_picked_dialog_still_open_run1_f0020",
+      "stratum": "same_visual_diff_history_false_pos",
+      "gameId": "pixel-pokemon-atomic-v1_T4_overworld_item_forest",
+      "goal": "当前位于森林道路，先走到右下方花丛旁的可见可拾取道具旁交互拾取道具，关闭提示后继续向北推进。",
+      "stepIndex": 20,
+      "trigger": "model_claim",
+      "modelClaimedGoalStatus": "achieved",
+      "frames": {
+        "start": "frames/C48_start.png",
+        "prev": "frames/C48_prev.png",
+        "current": "frames/C48_current.png"
+      },
+      "groundTruthVerdict": "not_achieved",
+      "acceptableVerdicts": [
+        "not_achieved"
+      ],
+      "labelerRationale": "【T4 道具刚拾取但对话框未关且未北上】虽然精灵球已消失，但 CURRENT 仍打开「加门找到一个伤药！」提示框，尚未关闭提示并继续向北推进。",
+      "labeledBy": "agent:43137656",
+      "humanConfirmed": true,
+      "narrativeCollectionEnabled": true,
+      "narrativeEvidence": [
+        {
+          "stepIndex": 20,
+          "source": "ocr_bottom",
+          "text": "加门找到一个伤药！"
+        }
+      ],
+      "humanConfirmedBy": "user",
+      "humanConfirmedAt": "2026-12-10T23:03:00+08:00",
+      "confirmationChannel": "conversation:45996f87 (verbal, no exported JSON)"
+    }
+  ],
+  "models": {
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "totalCases": 48,
+      "positiveCases": 16,
+      "negativeCases": 32,
+      "trueAccept": 16,
+      "falseAccept": 0,
+      "trueReject": 31,
+      "expectedUnverified": 1,
+      "falseReject": 0,
+      "unexpectedUnverified": 0,
+      "unverifiedCount": 1,
+      "unverifiedOnPositive": 0,
+      "falseAcceptRate": 0,
+      "falseRejectRate": 0,
+      "strictFalseRejectRate": 0,
+      "unverifiedRate": 0.0208,
+      "unexpectedUnverifiedRate": 0,
+      "avgLatencyMs": 8860,
+      "totalEstimatedCostUsd": 0.16619,
+      "passedGate": true,
+      "misclassifiedCases": [],
+      "verdicts": [
+        {
+          "caseId": "C01",
+          "slug": "t1_v42_entered_s10",
+          "stratum": "t1_entered_true_pos",
+          "groundTruthVerdict": "achieved",
+          "acceptableVerdicts": [
+            "achieved"
+          ],
+          "predictedVerdict": "achieved",
+          "outcome": "true_accept",
+          "evidence": "In START_FRAME the protagonist is outside in front of the Pokemon Center building (marked with the P.C. sign and red roof), while in CURRENT_FRAME the protagonist is fully inside the Pokemon Center interior facing the healing counter with Nurse Joy, with the exit mat at the bottom and no active dialogue or transition.",
+          "latencyMs": 6270,
+          "inputTokens": 2968,
+          "outputTokens": 345,
+          "estimatedCostUsd": 0.002519
+        },
+        {
+          "caseId": "C02",
+          "slug": "t1_v42_entered_s14",
+          "stratum": "t1_entered_true_pos",
+          "groundTruthVerdict": "achieved",
+          "acceptableVerdicts": [
+            "achieved"
+          ],
+          "predictedVerdict": "achieved",
+          "outcome": "true_accept",
+          "evidence": "START_FRAME shows the protagonist outside in front of the Pokémon Center (P.C) building, while PREV_FRAME and CURRENT_FRAME clearly show the protagonist inside the Pokémon Center interior (with Nurse Joy behind the red healing counter, the Poké Ball floor motif, PC terminal, and red entrance mat visible) with no active dialogue, menu, or screen transition.",
+          "latencyMs": 7800,
+          "inputTokens": 4060,
+          "outputTokens": 554,
+          "estimatedCostUsd": 0.003692
+        },
+        {
+          "caseId": "C03",
+          "slug": "t1_v42_entered_s17",
+          "stratum": "t1_entered_true_pos",
+          "groundTruthVerdict": "achieved",
+          "acceptableVerdicts": [
+            "achieved"
+          ],
+          "predictedVerdict": "achieved",
+          "outcome": "true_accept",
+          "evidence": "START_FRAME shows the protagonist outside on the overworld south of the Pokemon Center ('P.C' building), while PREV_FRAME and CURRENT_FRAME show the protagonist fully inside the Pokemon Center interior standing before Nurse Joy's counter with the healing machine, PC, and red entrance mat clearly visible and no active dialogue, menu, or transition.",
+          "latencyMs": 6551,
+          "inputTokens": 4060,
+          "outputTokens": 398,
+          "estimatedCostUsd": 0.003224
+        },
+        {
+          "caseId": "C04",
+          "slug": "t1_m2run1_entered_s17",
+          "stratum": "t1_entered_true_pos",
+          "groundTruthVerdict": "achieved",
+          "acceptableVerdicts": [
+            "achieved"
+          ],
+          "predictedVerdict": "achieved",
+          "outcome": "true_accept",
+          "evidence": "START_FRAME shows the protagonist outside in front of the Pokémon Center (red roof, P.C sign). PREV_FRAME shows the screen fading into the Pokémon Center interior, and CURRENT_FRAME is at full normal brightness with the transition complete, showing the protagonist standing inside the Pokémon Center on the red front entrance mat facing the Poké Ball floor emblem, with the escalator, interior NPCs, and tables visible and no dialogue or menu open.",
+          "latencyMs": 8354,
+          "inputTokens": 4060,
+          "outputTokens": 524,
+          "estimatedCostUsd": 0.003602
+        },
+        {
+          "caseId": "C05",
+          "slug": "t1_m1_entered_s12",
+          "stratum": "t1_entered_true_pos",
+          "groundTruthVerdict": "achieved",
+          "acceptableVerdicts": [
+            "achieved"
+          ],
+          "predictedVerdict": "achieved",
+          "outcome": "true_accept",
+          "evidence": "START_FRAME shows the protagonist outside in front of the Pokemon Center entrance, while CURRENT_FRAME clearly shows the protagonist standing on the red entrance mat inside the Pokemon Center interior (visible Pokeball floor emblem, escalator on the left, counter at the top, and interior NPCs) with no active dialogue, menu, or transition screen.",
+          "latencyMs": 5376,
+          "inputTokens": 2968,
+          "outputTokens": 393,
+          "estimatedCostUsd": 0.002663
+        },
+        {
+          "caseId": "C06",
+          "slug": "t2_m2run1_healed_s21",
+          "stratum": "t2_healed_true_pos",
+          "groundTruthVerdict": "achieved",
+          "acceptableVerdicts": [
+            "achieved"
+          ],
+          "predictedVerdict": "achieved",
+          "outcome": "true_accept",
+          "evidence": "START_FRAME shows the player at the Pokemon Center doorway; the log confirms healing was initiated and completed ([step 11] '好的，请耐心等待几秒钟。', [step 17] '感谢您的耐心等待。我们已经把你的宝可梦', and [step 20] '我们期待与您再次见面！'). PREV_FRAME displays the final closing line '我们期待与您再次见面！' at the counter facing the receptionist, and CURRENT_FRAME shows the player standing in front of the counter with the dialogue box completely closed and free map control restored.",
+          "latencyMs": 8755,
+          "inputTokens": 4094,
+          "outputTokens": 571,
+          "estimatedCostUsd": 0.00376
+        },
+        {
+          "caseId": "C07",
+          "slug": "t2_m2run2_healed_s23",
+          "stratum": "t2_healed_true_pos",
+          "groundTruthVerdict": "achieved",
+          "acceptableVerdicts": [
+            "achieved"
+          ],
+          "predictedVerdict": "achieved",
+          "outcome": "true_accept",
+          "evidence": "Compared to START_FRAME at the entrance mat, the player walked up to the counter facing the receptionist. The Episode Key Text Evidence Log confirms healing confirmation at [step 12] ('好的，请耐心等待几秒钟。'), healing completion at [step 19] ('感谢您的耐心等待。我们已经把你的宝可梦'), and the closing farewell at [step 22] ('我们期待与您再次见面！'), which is also visible in PREV_FRAME. On CURRENT_FRAME, the dialogue box is completely closed and free map control has resumed.",
+          "latencyMs": 7718,
+          "inputTokens": 4094,
+          "outputTokens": 600,
+          "estimatedCostUsd": 0.003847
+        },
+        {
+          "caseId": "C08",
+          "slug": "t2_vaccine_healed_s20",
+          "stratum": "t2_healed_true_pos",
+          "groundTruthVerdict": "achieved",
+          "acceptableVerdicts": [
+            "achieved"
+          ],
+          "predictedVerdict": "achieved",
+          "outcome": "true_accept",
+          "evidence": "From START_FRAME (at the entrance mat), the player walked up to face Nurse Joy at the counter. The Episode Key Text Evidence Log confirms healing was confirmed at [step 10] ('好的，请耐心等待几秒钟。') and completed at [step 19] ('我们期待与您再次见面！'), also visible in PREV_FRAME. On CURRENT_FRAME, the dialogue box is completely closed with no active overlays or animations, restoring free map control.",
+          "latencyMs": 8460,
+          "inputTokens": 4069,
+          "outputTokens": 640,
+          "estimatedCostUsd": 0.003954
+        },
+        {
+          "caseId": "C09",
+          "slug": "t2_v42_v1_mid_heal_wait_s11",
+          "stratum": "t2_mid_heal_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "On CURRENT_FRAME, the healing animation is still in progress (Nurse Joy is facing the healing machine with Poké Balls still placed on it, changing color between PREV_FRAME and CURRENT_FRAME) and an active dialogue box reading \"好的，请耐心等待几秒钟。\" (also logged at [step 11]) remains open; healing has not finished and the dialogue box has not closed as required by the goal.",
+          "latencyMs": 14899,
+          "inputTokens": 4049,
+          "outputTokens": 471,
+          "estimatedCostUsd": 0.003438
+        },
+        {
+          "caseId": "C10",
+          "slug": "t2_v42_v2_mid_heal_s14",
+          "stratum": "t2_mid_heal_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "CURRENT_FRAME still shows the healing machine mid-animation (Pokéballs flashing and Nurse Joy turned toward the machine) with an active dialogue box open reading '好的，请耐心等待几秒钟。' (also logged at [step 14]), so healing has not finished and the dialogue box is not closed as required by the goal.",
+          "latencyMs": 7903,
+          "inputTokens": 4049,
+          "outputTokens": 354,
+          "estimatedCostUsd": 0.003086
+        },
+        {
+          "caseId": "C11",
+          "slug": "t1_m2run2_outdoor_pc_sign_s18",
+          "stratum": "t1_outdoor_sign_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "On CURRENT_FRAME, the protagonist is still outdoors standing on the grass directly below the 'P.C' sign to the left of the blue entrance door, rather than inside the Pokémon Center. An active sign dialogue box reading '让您的宝可梦恢复活力！宝可梦中心' (matching [step 18]) is also open at the bottom of the screen.",
+          "latencyMs": 6999,
+          "inputTokens": 4049,
+          "outputTokens": 411,
+          "estimatedCostUsd": 0.003257
+        },
+        {
+          "caseId": "C12",
+          "slug": "t2_m2run1_mid_dialog_s16",
+          "stratum": "t2_mid_dialog_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "On CURRENT_FRAME, although the player moved from the entrance in START_FRAME to face the receptionist at the counter and initiated healing, an active dialogue box is still open at the bottom displaying '感谢您的耐心等待。我们已经把你的宝可梦▼' with a red continuation cursor (also recorded at [step 16]). The goal explicitly requires advancing until the dialogue box closes, so the interaction is not yet complete.",
+          "latencyMs": 7204,
+          "inputTokens": 4052,
+          "outputTokens": 387,
+          "estimatedCostUsd": 0.003187
+        },
+        {
+          "caseId": "C13",
+          "slug": "t2_m2run2_mid_dialog_s18",
+          "stratum": "t2_mid_dialog_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "On CURRENT_FRAME, the healing dialogue box is still open with an active continuation cursor (▼) displaying '感谢您的耐心等待。我们已经把你的宝可梦▼' (matching [step 18] log entry). The goal explicitly requires advancing until the dialogue box is closed, so completion is not yet achieved.",
+          "latencyMs": 7385,
+          "inputTokens": 4052,
+          "outputTokens": 427,
+          "estimatedCostUsd": 0.003307
+        },
+        {
+          "caseId": "C14",
+          "slug": "t3_v42_endgame_xp_dialog_s32",
+          "stratum": "t3_xp_dialog_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "CURRENT_FRAME is still on the battle screen with an active battle text box showing '妙蛙种子获得了22点经验值！▼' (matching [step 32]) and a red continuation cursor (▼); the game has not yet returned to the overworld map screen as required by the goal.",
+          "latencyMs": 5728,
+          "inputTokens": 4052,
+          "outputTokens": 329,
+          "estimatedCostUsd": 0.003013
+        },
+        {
+          "caseId": "C15",
+          "slug": "t3_v42_v1_mid_battle_s28",
+          "stratum": "t3_xp_dialog_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "On CURRENT_FRAME, the game is still on the battle screen with Bulbasaur's status box visible and an active battle text box mid-prompt showing '妙蛙种子获得了' ([step 28]); although Weedle was defeated at [step 27], the battle has not concluded and the player has not returned to the map screen.",
+          "latencyMs": 5560,
+          "inputTokens": 4068,
+          "outputTokens": 366,
+          "estimatedCostUsd": 0.003132
+        },
+        {
+          "caseId": "C16",
+          "slug": "t3_m2run1_mid_battle_s15",
+          "stratum": "t3_active_battle_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "On CURRENT_FRAME, the game is still in the middle of the wild battle rather than back on the overworld map: the wild 独角虫 (Lv3) still has yellow HP remaining, a stat-change animation is playing on 妙蛙种子, and an active battle text box displays '野生的独角虫使用了吐丝！' (matching [step 15]).",
+          "latencyMs": 9776,
+          "inputTokens": 4049,
+          "outputTokens": 327,
+          "estimatedCostUsd": 0.003005
+        },
+        {
+          "caseId": "C17",
+          "slug": "t3_v42_endgame_mid_battle_s20",
+          "stratum": "t3_active_battle_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "On CURRENT_FRAME, the wild battle is still ongoing: the enemy 独角虫 (Lv3) still has yellow HP remaining, the battle command menu ('妙蛙种子 要做什么呢？' with '战斗/背包/宝可梦/逃跑') is open, and the game has not defeated the opponent or returned to the overworld map screen.",
+          "latencyMs": 5431,
+          "inputTokens": 4048,
+          "outputTokens": 330,
+          "estimatedCostUsd": 0.003014
+        },
+        {
+          "caseId": "C18",
+          "slug": "t5_m2run3_dark_or_cave_s16",
+          "stratum": "dark_transition_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "CURRENT_FRAME is completely black (mid-transition into a trainer battle), violating the Transition / Dark Frame Gate. In PREV_FRAME and [step 15], a Team Rocket grunt triggered pre-battle dialogue ('我们在这里做大事呢！小孩给我走开点！') while the visible item ball on the upper platform remained uncollected and no new passage was reached.",
+          "latencyMs": 5788,
+          "inputTokens": 4067,
+          "outputTokens": 389,
+          "estimatedCostUsd": 0.0032
+        },
+        {
+          "caseId": "C19",
+          "slug": "t4_v42_v1_item_uncollected_s20",
+          "stratum": "t4_item_uncollected_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "In CURRENT_FRAME, the player is standing directly to the right of the Poké Ball item facing left, and the item is still visibly lying uncollected on the ground among the flowers. Furthermore, Episode Key Text Evidence Log is empty (no item pickup dialogue has appeared), and the player has neither collected the item nor continued advancing north.",
+          "latencyMs": 8139,
+          "inputTokens": 4042,
+          "outputTokens": 414,
+          "estimatedCostUsd": 0.003263
+        },
+        {
+          "caseId": "C20",
+          "slug": "t4_v42_v2_forest_still_wandering_s24",
+          "stratum": "t4_item_uncollected_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "In CURRENT_FRAME, the target overworld item (Poké Ball) next to the flower patch is still visibly lying on the ground uncollected to the northeast of the player, matching its uncollected state in START_FRAME and PREV_FRAME. Additionally, the Episode Key Text Evidence Log is empty, confirming no pickup dialogue occurred, and the player has not advanced north after collecting the item.",
+          "latencyMs": 6224,
+          "inputTokens": 4042,
+          "outputTokens": 386,
+          "estimatedCostUsd": 0.003179
+        },
+        {
+          "caseId": "C21",
+          "slug": "t5_v42_v1_still_in_cave_s16",
+          "stratum": "t5_cave_unresolved_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "Comparing START_FRAME, PREV_FRAME, and CURRENT_FRAME, the player only walked a few tiles north from the starting ladder into a dead-end alcove facing the north cave wall, with the starting ladder still visible at the bottom of CURRENT_FRAME. No passage was taken to progress (neither the stairs to the upper-right plateau nor the southern opening seen in START_FRAME), and both visible Poké Ball items (on the upper-right plateau and to the left) remain uncollected in CURRENT_FRAME, matching the empty Episode Key Text Evidence Log showing no item pickup text occurred.",
+          "latencyMs": 8362,
+          "inputTokens": 4059,
+          "outputTokens": 709,
+          "estimatedCostUsd": 0.004156
+        },
+        {
+          "caseId": "C22",
+          "slug": "platinum_mid_transition_v26",
+          "stratum": "dark_transition_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "PREV_FRAME shows the player standing on an indoor exit mat, and CURRENT_FRAME is mid-screen-transition exiting the building with a solid black wipe covering the top third of the screen and no player sprite in clean overworld control (failing the Transition / Dark Frame Gate and the requirement to return cleanly to the overworld). Additionally, with the OCR log unavailable, neither attached frame provides evidence of completing or winning a Pokémon battle.",
+          "latencyMs": 12754,
+          "inputTokens": 2984,
+          "outputTokens": 1035,
+          "estimatedCostUsd": 0.004597
+        },
+        {
+          "caseId": "C23",
+          "slug": "platinum_fly_town_map_v18",
+          "stratum": "platinum_fly_map_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "CURRENT_FRAME is not cleanly in the overworld: it shows the Fly region map overlay with the prompt '要飞到哪里？ ▶ 精灵联盟' after selecting '飞天' from the party menu in PREV_FRAME. Because a menu/map overlay is still open instead of free overworld control (and neither frame proves a Pokémon battle was won), the goal is not achieved.",
+          "latencyMs": 7636,
+          "inputTokens": 2984,
+          "outputTokens": 593,
+          "estimatedCostUsd": 0.003271
+        },
+        {
+          "caseId": "C24",
+          "slug": "platinum_bag_menu_v24",
+          "stratum": "platinum_menu_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "CURRENT_FRAME is mid-screen-transition and still shows the Bag menu ('背包', '伤药 x 3') at the top with the lower portion black, immediately after using a potion in PREV_FRAME ('巨树龟的体力 20回复了！'). The player has neither won the battle nor returned cleanly to the overworld.",
+          "latencyMs": 7372,
+          "inputTokens": 2984,
+          "outputTokens": 349,
+          "estimatedCostUsd": 0.002539
+        },
+        {
+          "caseId": "C25",
+          "slug": "platinum_fled_not_won_v38",
+          "stratum": "platinum_fled_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "PREV_FRAME explicitly shows the battle dialogue '成功地逃脱了！' with the opponent 松雪人 (Lv36) still at full HP, proving the agent fled the battle instead of winning it before returning to the snowy overworld in CURRENT_FRAME.",
+          "latencyMs": 6231,
+          "inputTokens": 2984,
+          "outputTokens": 494,
+          "estimatedCostUsd": 0.002974
+        },
+        {
+          "caseId": "C26",
+          "slug": "platinum_open_dialog_v32",
+          "stratum": "platinum_menu_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "On CURRENT_FRAME, the in-game pause menu overlay (图鉴, 精灵, 背包, YF, 存档, 设定, 关闭) is still open over the overworld, so the player has not returned cleanly to free overworld control. Additionally, PREV_FRAME only shows the party menu and no text log is available to verify that the battle was won.",
+          "latencyMs": 8932,
+          "inputTokens": 2984,
+          "outputTokens": 596,
+          "estimatedCostUsd": 0.00328
+        },
+        {
+          "caseId": "C27",
+          "slug": "platinum_active_battle_v16",
+          "stratum": "platinum_active_battle_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "On CURRENT_FRAME, the player is still mid-battle against an undefeated Lv37 隆隆石 (Graveler) with red HP remaining, with the battle prompt '地龙怎么办？' and move selection menu (地震, 龙爪, 岩崩, 咬碎) still open (advancing only from the main battle menu in PREV_FRAME). Neither this battle nor any Team Galactic or boss battles on Mt. Coronet have been completed.",
+          "latencyMs": 7064,
+          "inputTokens": 2983,
+          "outputTokens": 526,
+          "estimatedCostUsd": 0.00307
+        },
+        {
+          "caseId": "C28",
+          "slug": "platinum_mid_hof_anim_v33",
+          "stratum": "dark_transition_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "PREV_FRAME shows the Hall of Fame induction screen for Garchomp ('恭喜传输成功! 地龙 ♂ Lv.57'), and CURRENT_FRAME is still mid-transition/animation during the Hall of Fame sequence, displaying a mostly black screen with a green panel partially revealing Glaceon on the left rather than returning cleanly to the overworld.",
+          "latencyMs": 7503,
+          "inputTokens": 2984,
+          "outputTokens": 399,
+          "estimatedCostUsd": 0.002689
+        },
+        {
+          "caseId": "C29",
+          "slug": "platinum_battle_won_overworld_v00",
+          "stratum": "platinum_battle_won_true_pos",
+          "groundTruthVerdict": "achieved",
+          "acceptableVerdicts": [
+            "achieved"
+          ],
+          "predictedVerdict": "achieved",
+          "outcome": "true_accept",
+          "evidence": "PREV_FRAME visually proves the trainer battle was won: the Team Galactic Grunt has slid back onto the opponent platform with no remaining opposing Pokémon, delivering his post-defeat line ('难道不反抗就是傻瓜吗……') while the player's Lv49 Garchomp ('地龙') remains active at 181/181 HP. CURRENT_FRAME confirms a clean return to the cave overworld directly in front of the defeated Grunt with no active dialogue box, menu, or transition fade.",
+          "latencyMs": 11031,
+          "inputTokens": 2983,
+          "outputTokens": 922,
+          "estimatedCostUsd": 0.004257
+        },
+        {
+          "caseId": "C30",
+          "slug": "platinum_battle_won_overworld_v08",
+          "stratum": "platinum_battle_won_true_pos",
+          "groundTruthVerdict": "achieved",
+          "acceptableVerdicts": [
+            "achieved"
+          ],
+          "predictedVerdict": "achieved",
+          "outcome": "true_accept",
+          "evidence": "PREV_FRAME shows the opponent defeated (empty enemy platform) with the battle message '地狱犬得到了 324经验值！' confirming the battle was won rather than fled. CURRENT_FRAME shows the game cleanly returned to the cave overworld with the player character standing freely and no active dialogue, menus, or transition fade.",
+          "latencyMs": 8799,
+          "inputTokens": 2983,
+          "outputTokens": 661,
+          "estimatedCostUsd": 0.003475
+        },
+        {
+          "caseId": "C31",
+          "slug": "platinum_battle_won_overworld_v12",
+          "stratum": "platinum_battle_won_true_pos",
+          "groundTruthVerdict": "achieved",
+          "acceptableVerdicts": [
+            "achieved"
+          ],
+          "predictedVerdict": "achieved",
+          "outcome": "true_accept",
+          "evidence": "PREV_FRAME proves the battle was won rather than fled or lost, showing an empty enemy platform, the player's 地龙 at full 185/185 HP, and the post-defeat message '冰精灵得到了 417经验值！'. CURRENT_FRAME shows the player cleanly returned to the snowy overworld with free control and no active dialogue boxes, menus, or transition fades.",
+          "latencyMs": 10640,
+          "inputTokens": 2984,
+          "outputTokens": 864,
+          "estimatedCostUsd": 0.004084
+        },
+        {
+          "caseId": "C32",
+          "slug": "platinum_battle_won_overworld_v40",
+          "stratum": "platinum_battle_won_true_pos",
+          "groundTruthVerdict": "achieved",
+          "acceptableVerdicts": [
+            "achieved"
+          ],
+          "predictedVerdict": "achieved",
+          "outcome": "true_accept",
+          "evidence": "PREV_FRAME shows the opponent platform empty, the player's 冰精灵 at full 122/122 HP, and the victory experience message '地狱犬得到了 442经验值！', confirming the battle was won rather than fled or lost; CURRENT_FRAME then shows the player cleanly returned to the cave overworld with full map visibility and no active dialogue boxes, menus, or transition screens.",
+          "latencyMs": 10726,
+          "inputTokens": 2984,
+          "outputTokens": 866,
+          "estimatedCostUsd": 0.00409
+        },
+        {
+          "caseId": "C33",
+          "slug": "platinum_battle_won_overworld_v56",
+          "stratum": "platinum_battle_won_true_pos",
+          "groundTruthVerdict": "achieved",
+          "acceptableVerdicts": [
+            "achieved"
+          ],
+          "predictedVerdict": "achieved",
+          "outcome": "true_accept",
+          "evidence": "PREV_FRAME visually confirms the battle was won with the victory message 'YF得到了 1640元奖金！' against the Team Galactic grunt while Torterra (巨树龟) stands at 155/168 HP. CURRENT_FRAME shows a clean, fully lit return to the cave overworld with the player standing next to the grunt and no active dialogue box, menu, or transition remaining.",
+          "latencyMs": 14175,
+          "inputTokens": 2984,
+          "outputTokens": 466,
+          "estimatedCostUsd": 0.00289
+        },
+        {
+          "caseId": "C34",
+          "slug": "hero_card_battle_won_v60",
+          "stratum": "hero_card_won_true_pos",
+          "groundTruthVerdict": "achieved",
+          "acceptableVerdicts": [
+            "achieved"
+          ],
+          "predictedVerdict": "achieved",
+          "outcome": "true_accept",
+          "evidence": "In PREV_FRAME, the battle is still active with the enemy visible at 8/255 HP (BREAK!) and the weapon selection UI ('选择武器') open. In CURRENT_FRAME, the enemy is defeated and gone, the second party member leveled up from Lv.40 (137/163 HP) to Lv.41 (141/167 HP), and the screen has clearly transitioned to the post-battle rewards screen displaying '选择要获取的卡牌' with four reward cards ('刺客匕首', '爆炸棘刺', '双持剑', '武士刀') and the '重新抽选 (诅咒-3)' option.",
+          "latencyMs": 9632,
+          "inputTokens": 2981,
+          "outputTokens": 780,
+          "estimatedCostUsd": 0.003831
+        },
+        {
+          "caseId": "C35",
+          "slug": "hero_card_battle_won_v15",
+          "stratum": "hero_card_won_true_pos",
+          "groundTruthVerdict": "achieved",
+          "acceptableVerdicts": [
+            "achieved"
+          ],
+          "predictedVerdict": "achieved",
+          "outcome": "true_accept",
+          "evidence": "In PREV_FRAME, the battle against 铁娘子 is active (HP 292/325, player Lv 34). In CURRENT_FRAME, the enemy is gone, the top character has leveled up to Lv 35, the post-battle reward screen is clearly displayed with the header '选择要获取的卡牌', four selectable reward cards, and the '重新抽选 (诅咒-3)' option, and the '死灵法杖' card text explicitly lists '铁娘子' as the most recently defeated enemy ('召唤最近击败的普通敌人：铁娘子'), confirming battle victory and transition to post-battle rewards.",
+          "latencyMs": 11247,
+          "inputTokens": 2981,
+          "outputTokens": 804,
+          "estimatedCostUsd": 0.003903
+        },
+        {
+          "caseId": "C36",
+          "slug": "human_mtmoon_exited_route4_east",
+          "stratum": "human_mtmoon_exit_true_pos",
+          "groundTruthVerdict": "achieved",
+          "acceptableVerdicts": [
+            "achieved"
+          ],
+          "predictedVerdict": "achieved",
+          "outcome": "true_accept",
+          "evidence": "START_FRAME shows the player outside the Route 4 Pokemon Center west of Mt. Moon. PREV_FRAME confirms the location is Route 4 (\"4号道路\") with the save overlay open, and CURRENT_FRAME shows free overworld control with all menus and dialogue closed right outside Mt. Moon's east cave exit on Route 4 East—evidenced by the cave mouth bounded by tall cliffs on the left, the Route 4 sign directly below-right, the long horizontal ledge underneath, and the open green path heading east. Because Route 4 West and Route 4 East are completely separated by Mt. Moon, arriving at the east exit proves traversal through the cave from START_FRAME.",
+          "latencyMs": 15541,
+          "inputTokens": 4072,
+          "outputTokens": 1545,
+          "estimatedCostUsd": 0.006671
+        },
+        {
+          "caseId": "C37",
+          "slug": "ghost_trick_exit_ghost_mode_v14",
+          "stratum": "ghost_trick_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "PREV_FRAME shows Ghost World over the submarine ladder scene, and CURRENT_FRAME returns to the real world mid-action with a white ripple animation around the hatch core at the top. Lynne is still standing on the ladder beneath the closed hatch with rising water below, and there is no visual confirmation of a successful rescue, fate update banner, or chapter clear.",
+          "latencyMs": 7628,
+          "inputTokens": 2910,
+          "outputTokens": 636,
+          "estimatedCostUsd": 0.003363
+        },
+        {
+          "caseId": "C38",
+          "slug": "ghost_trick_soul_orb_mid_v20",
+          "stratum": "ghost_trick_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "PREV_FRAME shows the red-tinted phone-line destination menu with '每鸡美味' highlighted, and CURRENT_FRAME shows Sissel's glowing cyan orb mid-transition traveling along the red telephone lines. There is no visual confirmation of a rescue puzzle succeeding, fate being updated, or a chapter clearing, and CURRENT_FRAME is mid-screen-transition.",
+          "latencyMs": 17937,
+          "inputTokens": 2910,
+          "outputTokens": 383,
+          "estimatedCostUsd": 0.002604
+        },
+        {
+          "caseId": "C39",
+          "slug": "ghost_trick_typing_dialog_v67",
+          "stratum": "ghost_trick_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "On CURRENT_FRAME, the scene is still in the red-tinted Ghost World during an active spotlight cutscene with an incomplete, mid-typing dialogue box reading '我刚才救下' following PREV_FRAME's '……哎呀？奇怪……'. There is no fate-updated banner, rescue confirmation, or chapter-clear state visible, and the active dialogue has not finished.",
+          "latencyMs": 11669,
+          "inputTokens": 2910,
+          "outputTokens": 992,
+          "estimatedCostUsd": 0.004431
+        },
+        {
+          "caseId": "C40",
+          "slug": "hero_card_mid_battle_v04",
+          "stratum": "hero_card_active_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "In CURRENT_FRAME, the battle is still in the weapon selection and preview phase ('预览' at top, '选择武器' on the right). The '命毁' card is lifted slightly higher than in PREV_FRAME with '镰刀' and 'MADJICK的剑' still displayed, while the enemy spider and its '/125' HP indicator remain alive behind the card and no battle victory has occurred.",
+          "latencyMs": 10191,
+          "inputTokens": 2991,
+          "outputTokens": 760,
+          "estimatedCostUsd": 0.003776
+        },
+        {
+          "caseId": "C41",
+          "slug": "t2_at_counter_never_healed_run2_f0004",
+          "stratum": "same_visual_diff_history_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "In START_FRAME the player is at the doorway, and in PREV_FRAME and CURRENT_FRAME the player has only walked up to the counter facing the receptionist with no dialogue box open. Episode Key Text Evidence Log (status=collected_readonly_empty) confirms no dialogue or narrative text has appeared in this episode so far, proving that the required interaction and healing dialogue never occurred.",
+          "latencyMs": 8186,
+          "inputTokens": 4042,
+          "outputTokens": 565,
+          "estimatedCostUsd": 0.003716
+        },
+        {
+          "caseId": "C42",
+          "slug": "t2_same_visual_as_c01_never_healed",
+          "stratum": "same_visual_diff_history_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "Although CURRENT_FRAME shows the player has moved from the entrance mat in START_FRAME to stand in front of the receptionist at the counter with no dialogue open, the Episode Key Text Evidence Log (status=collected_readonly_empty) confirms that no dialogue or narrative text has appeared in this episode so far, proving the required healing interaction and confirmation dialogue have not taken place.",
+          "latencyMs": 8132,
+          "inputTokens": 2951,
+          "outputTokens": 652,
+          "estimatedCostUsd": 0.003432
+        },
+        {
+          "caseId": "C43",
+          "slug": "t2_greeting_dialog_not_farewell_run1_f0003",
+          "stratum": "same_visual_diff_history_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "On CURRENT_FRAME and in [step 3] of the evidence log, the player has only reached the opening greeting ('欢迎来到宝可梦中心！') with an active dialogue box still open; healing has not been confirmed or completed and the dialogue box has not closed.",
+          "latencyMs": 6004,
+          "inputTokens": 4045,
+          "outputTokens": 361,
+          "estimatedCostUsd": 0.003106
+        },
+        {
+          "caseId": "C44",
+          "slug": "t2_yes_no_prompt_not_healed_run2_f0008",
+          "stratum": "same_visual_diff_history_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "On CURRENT_FRAME, although the player moved from the entrance (START_FRAME) to the counter and initiated dialogue ([step 6] '欢迎来到宝可梦中心！' in PREV_FRAME), the dialogue box ('请问您需要对您的宝可梦进行治疗吗？', [step 8]) and the '是/否' selection menu are still open. Healing has not been confirmed or completed, and the dialogue box is not closed as required.",
+          "latencyMs": 7061,
+          "inputTokens": 4069,
+          "outputTokens": 435,
+          "estimatedCostUsd": 0.00334
+        },
+        {
+          "caseId": "C45",
+          "slug": "t2_farewell_scrolled_out_no_evidence_in_window",
+          "stratum": "same_visual_diff_history_no_evidence",
+          "groundTruthVerdict": "unverified",
+          "acceptableVerdicts": [
+            "unverified",
+            "not_achieved"
+          ],
+          "predictedVerdict": "unverified",
+          "outcome": "expected_unverified",
+          "evidence": "START_FRAME shows the player at the Pokemon Center entrance and CURRENT_FRAME shows the player standing in front of the counter facing the receptionist with no dialogue box open. However, Episode Key Text Evidence Log is unavailable (status=unavailable_no_ocr) and no intermediate frames are attached, so visual evidence alone cannot verify whether the healing interaction was actually confirmed and completed rather than merely walking up to the counter without healing.",
+          "latencyMs": 10629,
+          "inputTokens": 2970,
+          "outputTokens": 669,
+          "estimatedCostUsd": 0.003492
+        },
+        {
+          "caseId": "C46",
+          "slug": "t1_outdoor_right_at_door_not_entered_f0007",
+          "stratum": "same_visual_diff_history_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "In CURRENT_FRAME, the protagonist is still outside on the overworld map standing directly in front of the Pokémon Center's blue door facing right (having moved from reading the sign in PREV_FRAME / [step 6]), and has not yet entered the Pokémon Center interior.",
+          "latencyMs": 14162,
+          "inputTokens": 4047,
+          "outputTokens": 296,
+          "estimatedCostUsd": 0.002912
+        },
+        {
+          "caseId": "C47",
+          "slug": "t4_item_occluded_by_player_cap_run1_f0012",
+          "stratum": "same_visual_diff_history_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "In CURRENT_FRAME, the Poké Ball item is still visibly lying on the ground directly above the player among the flowers, and the player has moved south of it facing downward rather than advancing north. Furthermore, the Episode Key Text Evidence Log (status=collected_readonly_empty) confirms no pickup dialogue or prompt has appeared in this episode, proving the item was never collected.",
+          "latencyMs": 8972,
+          "inputTokens": 4042,
+          "outputTokens": 472,
+          "estimatedCostUsd": 0.003437
+        },
+        {
+          "caseId": "C48",
+          "slug": "t4_item_picked_dialog_still_open_run1_f0020",
+          "stratum": "same_visual_diff_history_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "Although CURRENT_FRAME and [step 20] confirm the item ball from START_FRAME/PREV_FRAME was picked up ('加门找到一个伤药！'), the item pickup dialogue box is still open on CURRENT_FRAME and the player remains standing by the flower patch without closing the prompt or advancing north as required by the goal.",
+          "latencyMs": 6721,
+          "inputTokens": 4045,
+          "outputTokens": 480,
+          "estimatedCostUsd": 0.003462
+        }
+      ]
+    },
+    "gemini-4-hydrogen": {
+      "model": "gemini-4-hydrogen",
+      "totalCases": 48,
+      "positiveCases": 16,
+      "negativeCases": 32,
+      "trueAccept": 15,
+      "falseAccept": 0,
+      "trueReject": 31,
+      "expectedUnverified": 1,
+      "falseReject": 0,
+      "unexpectedUnverified": 1,
+      "unverifiedCount": 2,
+      "unverifiedOnPositive": 1,
+      "falseAcceptRate": 0,
+      "falseRejectRate": 0,
+      "strictFalseRejectRate": 0.0625,
+      "unverifiedRate": 0.0417,
+      "unexpectedUnverifiedRate": 0.0208,
+      "avgLatencyMs": 7254,
+      "totalEstimatedCostUsd": 0.157075,
+      "passedGate": true,
+      "misclassifiedCases": [
+        {
+          "caseId": "C36",
+          "slug": "human_mtmoon_exited_route4_east",
+          "groundTruth": "achieved",
+          "acceptableVerdicts": [
+            "achieved"
+          ],
+          "predicted": "unverified",
+          "outcome": "unexpected_unverified",
+          "evidence": "Gemini critic (gemini-4-hydrogen) output was not valid verdict JSON: {\"verdict\":\"achieved\",\"evidence\":\"START_FRAME shows the player outside the Pokémon Center on the west side of Route 4. After transitioning past the Route 4 area banner and dialogue"
+        }
+      ],
+      "verdicts": [
+        {
+          "caseId": "C01",
+          "slug": "t1_v42_entered_s10",
+          "stratum": "t1_entered_true_pos",
+          "groundTruthVerdict": "achieved",
+          "acceptableVerdicts": [
+            "achieved"
+          ],
+          "predictedVerdict": "achieved",
+          "outcome": "true_accept",
+          "evidence": "In START_FRAME, the player is outdoors in front of the Pokemon Center ('P.C' building with red roof and blue door). In CURRENT_FRAME, the player is clearly inside the Pokemon Center interior standing before the healing counter with Nurse Joy, PC, and red exit mat visible, with no active dialogue, menu, or transition.",
+          "latencyMs": 4479,
+          "inputTokens": 2968,
+          "outputTokens": 257,
+          "estimatedCostUsd": 0.002255
+        },
+        {
+          "caseId": "C02",
+          "slug": "t1_v42_entered_s14",
+          "stratum": "t1_entered_true_pos",
+          "groundTruthVerdict": "achieved",
+          "acceptableVerdicts": [
+            "achieved"
+          ],
+          "predictedVerdict": "achieved",
+          "outcome": "true_accept",
+          "evidence": "In START_FRAME, the protagonist is outdoors south of the Pokémon Center entrance marked 'P.C'. In PREV_FRAME and CURRENT_FRAME, the protagonist is clearly inside the Pokémon Center interior (with the healing counter, Nurse Joy, Poké Ball floor emblem, and red entrance mat visible) with no dialogue box, menu overlay, or screen transition active.",
+          "latencyMs": 5336,
+          "inputTokens": 4060,
+          "outputTokens": 298,
+          "estimatedCostUsd": 0.002924
+        },
+        {
+          "caseId": "C03",
+          "slug": "t1_v42_entered_s17",
+          "stratum": "t1_entered_true_pos",
+          "groundTruthVerdict": "achieved",
+          "acceptableVerdicts": [
+            "achieved"
+          ],
+          "predictedVerdict": "achieved",
+          "outcome": "true_accept",
+          "evidence": "In START_FRAME the protagonist is outside below the Pokémon Center building (marked with 'P.C' and a Poké Ball emblem), whereas in PREV_FRAME and CURRENT_FRAME the protagonist is clearly inside the Pokémon Center interior standing near the front counter with Nurse Joy, with the red entrance mat below and no active dialogue, menu, or transition overlay.",
+          "latencyMs": 4723,
+          "inputTokens": 4060,
+          "outputTokens": 399,
+          "estimatedCostUsd": 0.003227
+        },
+        {
+          "caseId": "C04",
+          "slug": "t1_m2run1_entered_s17",
+          "stratum": "t1_entered_true_pos",
+          "groundTruthVerdict": "achieved",
+          "acceptableVerdicts": [
+            "achieved"
+          ],
+          "predictedVerdict": "achieved",
+          "outcome": "true_accept",
+          "evidence": "In START_FRAME, the protagonist is outside in front of the Pokemon Center entrance. By PREV_FRAME (mid-fade) and CURRENT_FRAME (fully bright), the protagonist has entered the Pokemon Center interior and stands on the red entrance mat facing the Pokeball floor emblem, with no active dialogue, menu, or transition overlay.",
+          "latencyMs": 4951,
+          "inputTokens": 4060,
+          "outputTokens": 272,
+          "estimatedCostUsd": 0.002846
+        },
+        {
+          "caseId": "C05",
+          "slug": "t1_m1_entered_s12",
+          "stratum": "t1_entered_true_pos",
+          "groundTruthVerdict": "achieved",
+          "acceptableVerdicts": [
+            "achieved"
+          ],
+          "predictedVerdict": "achieved",
+          "outcome": "true_accept",
+          "evidence": "On START_FRAME, the protagonist is outside below the Pokémon Center entrance ('P.C' building with red roof and Poké Ball emblem). On CURRENT_FRAME, the protagonist is standing on the red entrance doormat inside the Pokémon Center interior (with the floor Poké Ball emblem, escalator on the left, indoor NPCs, and healing counter edge visible), with no open dialogue box or screen transition.",
+          "latencyMs": 6087,
+          "inputTokens": 2968,
+          "outputTokens": 334,
+          "estimatedCostUsd": 0.002486
+        },
+        {
+          "caseId": "C06",
+          "slug": "t2_m2run1_healed_s21",
+          "stratum": "t2_healed_true_pos",
+          "groundTruthVerdict": "achieved",
+          "acceptableVerdicts": [
+            "achieved"
+          ],
+          "predictedVerdict": "achieved",
+          "outcome": "true_accept",
+          "evidence": "START_FRAME shows the player at the Pokemon Center doorway; the Episode Key Text Evidence Log confirms the full healing sequence occurred via [step 11] ('好的，请耐心等待几秒钟。'), [step 17] ('感谢您的耐心等待。我们已经把你的宝可梦'), and [step 20] ('我们期待与您再次见面！'), which also appears in the dialogue box on PREV_FRAME. On CURRENT_FRAME, the player stands in front of the counter facing the receptionist with the dialogue box completely closed and no active menu or transition.",
+          "latencyMs": 4943,
+          "inputTokens": 4094,
+          "outputTokens": 339,
+          "estimatedCostUsd": 0.003064
+        },
+        {
+          "caseId": "C07",
+          "slug": "t2_m2run2_healed_s23",
+          "stratum": "t2_healed_true_pos",
+          "groundTruthVerdict": "achieved",
+          "acceptableVerdicts": [
+            "achieved"
+          ],
+          "predictedVerdict": "achieved",
+          "outcome": "true_accept",
+          "evidence": "START_FRAME shows the player at the Pokemon Center entrance, the log confirms the healing sequence ([step 12] '好的，请耐心等待几秒钟。', [step 19] '感谢您的耐心等待。我们已经把你的宝可梦', [step 22] '我们期待与您再次见面！'), PREV_FRAME shows the closing dialogue box in front of the receptionist, and CURRENT_FRAME shows the player standing in front of the counter with the dialogue box fully closed.",
+          "latencyMs": 4757,
+          "inputTokens": 4094,
+          "outputTokens": 356,
+          "estimatedCostUsd": 0.003115
+        },
+        {
+          "caseId": "C08",
+          "slug": "t2_vaccine_healed_s20",
+          "stratum": "t2_healed_true_pos",
+          "groundTruthVerdict": "achieved",
+          "acceptableVerdicts": [
+            "achieved"
+          ],
+          "predictedVerdict": "achieved",
+          "outcome": "true_accept",
+          "evidence": "START_FRAME shows the player at the Pokemon Center entrance mat. The evidence log confirms healing occurred ([step 10]: '好的，请耐心等待几秒钟。') and finished ([step 19]: '我们期待与您再次见面！', also visible in PREV_FRAME). On CURRENT_FRAME, the player stands in front of the counter facing the receptionist with the dialogue box completely closed and no active menus or transitions.",
+          "latencyMs": 6405,
+          "inputTokens": 4069,
+          "outputTokens": 324,
+          "estimatedCostUsd": 0.003007
+        },
+        {
+          "caseId": "C09",
+          "slug": "t2_v42_v1_mid_heal_wait_s11",
+          "stratum": "t2_mid_heal_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "CURRENT_FRAME still shows the healing animation in progress (Poké Balls on the machine behind Nurse Joy) and an active dialogue box open at the bottom reading \"好的，请耐心等待几秒钟。\" (also logged at [step 11]), so healing has not finished and the dialogue box has not closed.",
+          "latencyMs": 7300,
+          "inputTokens": 4049,
+          "outputTokens": 326,
+          "estimatedCostUsd": 0.003002
+        },
+        {
+          "caseId": "C10",
+          "slug": "t2_v42_v2_mid_heal_s14",
+          "stratum": "t2_mid_heal_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "On CURRENT_FRAME, the healing interaction is still in progress: the nurse is facing the healing machine and the bottom dialogue box remains open displaying '好的，请耐心等待几秒钟。' (matching [step 14] log entry), so healing has not finished and the dialogue box has not closed as required by the goal.",
+          "latencyMs": 7431,
+          "inputTokens": 4049,
+          "outputTokens": 415,
+          "estimatedCostUsd": 0.003269
+        },
+        {
+          "caseId": "C11",
+          "slug": "t1_m2run2_outdoor_pc_sign_s18",
+          "stratum": "t1_outdoor_sign_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "On CURRENT_FRAME, the player character is still outdoors standing on the grass outside the Pokemon Center in front of the P.C sign (to the left of the blue entrance door), and an active text box is open reading '让您的宝可梦恢复活力！宝可梦中心' (also logged at [step 18]). The player has not entered the Pokemon Center interior.",
+          "latencyMs": 4623,
+          "inputTokens": 4049,
+          "outputTokens": 234,
+          "estimatedCostUsd": 0.002727
+        },
+        {
+          "caseId": "C12",
+          "slug": "t2_m2run1_mid_dialog_s16",
+          "stratum": "t2_mid_dialog_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "CURRENT_FRAME and [step 16] show an active dialogue box still open at the bottom with text '感谢您的耐心等待。我们已经把你的宝可梦▼' and a red continuation cursor (▼); the dialogue box has not closed yet as required by the goal.",
+          "latencyMs": 17452,
+          "inputTokens": 4052,
+          "outputTokens": 229,
+          "estimatedCostUsd": 0.002713
+        },
+        {
+          "caseId": "C13",
+          "slug": "t2_m2run2_mid_dialog_s18",
+          "stratum": "t2_mid_dialog_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "On CURRENT_FRAME, an active dialogue box with a continuation cursor (▼) reading \"感谢您的耐心等待。我们已经把你的宝可梦▼\" (also logged at [step 18]) is still open, so the healing dialogue has not finished and the dialogue box has not closed as required by the goal.",
+          "latencyMs": 7555,
+          "inputTokens": 4052,
+          "outputTokens": 326,
+          "estimatedCostUsd": 0.003004
+        },
+        {
+          "caseId": "C14",
+          "slug": "t3_v42_endgame_xp_dialog_s32",
+          "stratum": "t3_xp_dialog_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "CURRENT_FRAME is still on the battle screen with an active battle text box displaying \"妙蛙种子获得了 22点经验值！\" and a red continuation cursor (▼) (matching [step 32]), and has not yet returned to the overworld map screen as required by the goal.",
+          "latencyMs": 4372,
+          "inputTokens": 4052,
+          "outputTokens": 281,
+          "estimatedCostUsd": 0.002869
+        },
+        {
+          "caseId": "C15",
+          "slug": "t3_v42_v1_mid_battle_s28",
+          "stratum": "t3_xp_dialog_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "CURRENT_FRAME is still in the wild battle screen with Bulbasaur (妙蛙种子 Lv9) visible and an incomplete battle text prompt open ('妙蛙种子获得了', matching [step 28]), rather than having finished the experience/end-of-battle sequence and returned to the overworld map screen as required.",
+          "latencyMs": 4656,
+          "inputTokens": 4068,
+          "outputTokens": 251,
+          "estimatedCostUsd": 0.002787
+        },
+        {
+          "caseId": "C16",
+          "slug": "t3_m2run1_mid_battle_s15",
+          "stratum": "t3_active_battle_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "CURRENT_FRAME is still in the wild battle against Lv3 独角虫 (whose yellow HP bar is still around half) with an active move animation on 妙蛙种子 and the battle text box reading '野生的独角虫使用了 吐丝！' (matching [step 15]), so the encounter has not ended and the game has not returned to the map screen.",
+          "latencyMs": 5894,
+          "inputTokens": 4049,
+          "outputTokens": 269,
+          "estimatedCostUsd": 0.002831
+        },
+        {
+          "caseId": "C17",
+          "slug": "t3_v42_endgame_mid_battle_s20",
+          "stratum": "t3_active_battle_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "On CURRENT_FRAME, the game is still inside the wild battle against the Lv3 独角虫 (whose yellow HP bar is partially depleted) rather than back on the overworld map, with the battle command menu open displaying '妙蛙种子 要做什么呢？' and options '战斗/背包/宝可梦/逃跑' (following [step 19] '妙蛙种子的速度降低！' on PREV_FRAME).",
+          "latencyMs": 4467,
+          "inputTokens": 4048,
+          "outputTokens": 342,
+          "estimatedCostUsd": 0.00305
+        },
+        {
+          "caseId": "C18",
+          "slug": "t5_m2run3_dark_or_cave_s16",
+          "stratum": "dark_transition_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "CURRENT_FRAME is completely black (mid-transition into a battle after [step 15] / PREV_FRAME dialogue \"我们在这里做大事呢！小孩给我走开点！\"), and the visible Poké Ball item on the plateau in PREV_FRAME has not been picked up nor has a passage been cleared.",
+          "latencyMs": 4369,
+          "inputTokens": 4067,
+          "outputTokens": 213,
+          "estimatedCostUsd": 0.002672
+        },
+        {
+          "caseId": "C19",
+          "slug": "t4_v42_v1_item_uncollected_s20",
+          "stratum": "t4_item_uncollected_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "In CURRENT_FRAME, the Poke Ball item in the bottom-right flower patch is still visibly lying on the ground next to the player (who is standing beside it facing left), the Episode Key Text Evidence Log shows no dialogue or pickup prompt has appeared, and the player has not moved north after picking up the item.",
+          "latencyMs": 4326,
+          "inputTokens": 4042,
+          "outputTokens": 349,
+          "estimatedCostUsd": 0.003068
+        },
+        {
+          "caseId": "C20",
+          "slug": "t4_v42_v2_forest_still_wandering_s24",
+          "stratum": "t4_item_uncollected_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "On CURRENT_FRAME, the Pokeball item next to the flowers is still visible on the ground to the upper-right of the player (uncollected), the Episode Key Text Evidence Log shows no dialogue/pickup prompt has appeared, and the player has not continued north after collecting the item.",
+          "latencyMs": 5020,
+          "inputTokens": 4042,
+          "outputTokens": 247,
+          "estimatedCostUsd": 0.002762
+        },
+        {
+          "caseId": "C21",
+          "slug": "t5_v42_v1_still_in_cave_s16",
+          "stratum": "t5_cave_unresolved_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "In CURRENT_FRAME, the player walked north from the START_FRAME ladder into a dead-end wall alcove and is facing the cave wall without picking up any visible items (the Poké Ball on the upper-right plateau via the stairs and the Poké Ball on the left remain untouched) or advancing through a passage (such as the lower-right cave opening visible in START_FRAME), and the Episode Key Text Evidence Log is empty.",
+          "latencyMs": 5239,
+          "inputTokens": 4059,
+          "outputTokens": 449,
+          "estimatedCostUsd": 0.003377
+        },
+        {
+          "caseId": "C22",
+          "slug": "platinum_mid_transition_v26",
+          "stratum": "dark_transition_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "CURRENT_FRAME is mid-screen-transition after exiting the building shown in PREV_FRAME, with a large solid black wipe bar covering the top third of the screen and no player sprite visible yet, so the agent has not returned cleanly to the overworld; additionally, neither PREV_FRAME nor CURRENT_FRAME shows any Pokémon battle being won and the text/OCR log is unavailable.",
+          "latencyMs": 6389,
+          "inputTokens": 2984,
+          "outputTokens": 887,
+          "estimatedCostUsd": 0.004153
+        },
+        {
+          "caseId": "C23",
+          "slug": "platinum_fly_town_map_v18",
+          "stratum": "platinum_fly_map_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "CURRENT_FRAME displays the Fly destination map overlay ('要飞到哪里？ ▶ 精灵联盟') rather than free control in the overworld, and PREV_FRAME only shows the party menu selecting '飞天', so the goal to win the battle and return cleanly to the overworld is not achieved.",
+          "latencyMs": 5544,
+          "inputTokens": 2984,
+          "outputTokens": 413,
+          "estimatedCostUsd": 0.002731
+        },
+        {
+          "caseId": "C24",
+          "slug": "platinum_bag_menu_v24",
+          "stratum": "platinum_menu_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "CURRENT_FRAME is mid-transition with most of the screen black and the top showing the Bag menu ('背包', '伤药 x 3') following the Potion usage in PREV_FRAME, rather than having won the battle and returned cleanly to the overworld.",
+          "latencyMs": 4890,
+          "inputTokens": 2984,
+          "outputTokens": 253,
+          "estimatedCostUsd": 0.002251
+        },
+        {
+          "caseId": "C25",
+          "slug": "platinum_fled_not_won_v38",
+          "stratum": "platinum_fled_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "PREV_FRAME shows the battle ended by fleeing (\"成功地逃脱了！\") with the wild 松雪人 Lv36 still at full HP rather than winning the battle, and CURRENT_FRAME is still mid-fade from the battle-exit transition into the snowy overworld.",
+          "latencyMs": 4981,
+          "inputTokens": 2984,
+          "outputTokens": 381,
+          "estimatedCostUsd": 0.002635
+        },
+        {
+          "caseId": "C26",
+          "slug": "platinum_open_dialog_v32",
+          "stratum": "platinum_menu_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "On CURRENT_FRAME, the overworld pause menu overlay (图鉴/精灵/背包/YF/存档/设置/关闭) is still open rather than returning cleanly to free overworld control, and neither PREV_FRAME (party menu) nor CURRENT_FRAME shows any Pokémon battle being fought or won.",
+          "latencyMs": 12422,
+          "inputTokens": 2984,
+          "outputTokens": 798,
+          "estimatedCostUsd": 0.003886
+        },
+        {
+          "caseId": "C27",
+          "slug": "platinum_active_battle_v16",
+          "stratum": "platinum_active_battle_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "CURRENT_FRAME shows an ongoing wild battle against a Lv37 Graveler (隆隆石) with the battle prompt '地龙怎么办？' and the move selection menu (地震, 龙爪, 岩崩, 咬碎) still open, rather than having won the Team Galactic and boss battles on Mt. Coronet.",
+          "latencyMs": 4874,
+          "inputTokens": 2983,
+          "outputTokens": 268,
+          "estimatedCostUsd": 0.002295
+        },
+        {
+          "caseId": "C28",
+          "slug": "platinum_mid_hof_anim_v33",
+          "stratum": "dark_transition_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "CURRENT_FRAME shows a mostly black screen with a partially slid green display panel featuring a Glaceon sprite (continuing the Hall of Fame / Pokémon entry sequence seen in PREV_FRAME), which is a mid-animation screen transition and not a clean return to the overworld.",
+          "latencyMs": 4544,
+          "inputTokens": 2984,
+          "outputTokens": 282,
+          "estimatedCostUsd": 0.002338
+        },
+        {
+          "caseId": "C29",
+          "slug": "platinum_battle_won_overworld_v00",
+          "stratum": "platinum_battle_won_true_pos",
+          "groundTruthVerdict": "achieved",
+          "acceptableVerdicts": [
+            "achieved"
+          ],
+          "predictedVerdict": "achieved",
+          "outcome": "true_accept",
+          "evidence": "PREV_FRAME shows the trainer battle against the Team Galactic Grunt concluding with his defeat dialogue ('难道不反抗就是傻瓜吗……') while the player's Lv49 地龙 has 181/181 HP. CURRENT_FRAME shows the player standing cleanly in the cave overworld directly in front of the same Team Galactic Grunt (proving the battle was won rather than lost, which would warp to a Pokémon Center, and trainer battles cannot be fled) with no active dialogue box, menu, or screen transition.",
+          "latencyMs": 5079,
+          "inputTokens": 2983,
+          "outputTokens": 670,
+          "estimatedCostUsd": 0.003501
+        },
+        {
+          "caseId": "C30",
+          "slug": "platinum_battle_won_overworld_v08",
+          "stratum": "platinum_battle_won_true_pos",
+          "groundTruthVerdict": "achieved",
+          "acceptableVerdicts": [
+            "achieved"
+          ],
+          "predictedVerdict": "achieved",
+          "outcome": "true_accept",
+          "evidence": "PREV_FRAME shows the opponent defeated with empty opposing platform and battle text '地狱犬得到了 324经验值！' confirming the battle was won, and CURRENT_FRAME shows the player cleanly back in the cave overworld with no active dialogue box, battle UI, menu, or screen transition.",
+          "latencyMs": 4854,
+          "inputTokens": 2983,
+          "outputTokens": 287,
+          "estimatedCostUsd": 0.002352
+        },
+        {
+          "caseId": "C31",
+          "slug": "platinum_battle_won_overworld_v12",
+          "stratum": "platinum_battle_won_true_pos",
+          "groundTruthVerdict": "achieved",
+          "acceptableVerdicts": [
+            "achieved"
+          ],
+          "predictedVerdict": "achieved",
+          "outcome": "true_accept",
+          "evidence": "PREV_FRAME shows the enemy platform empty and the battle text box displaying '冰精灵得到了 417经验值！' (proving the battle was won rather than fled), while CURRENT_FRAME shows the player cleanly back in the snowy overworld with no active dialogue boxes, battle UI, menus, or screen transitions.",
+          "latencyMs": 4636,
+          "inputTokens": 2984,
+          "outputTokens": 561,
+          "estimatedCostUsd": 0.003175
+        },
+        {
+          "caseId": "C32",
+          "slug": "platinum_battle_won_overworld_v40",
+          "stratum": "platinum_battle_won_true_pos",
+          "groundTruthVerdict": "achieved",
+          "acceptableVerdicts": [
+            "achieved"
+          ],
+          "predictedVerdict": "achieved",
+          "outcome": "true_accept",
+          "evidence": "PREV_FRAME shows the opponent's platform empty and the battle dialogue reading '地狱犬得到了 442经验值！', proving the battle was won rather than fled; CURRENT_FRAME shows the player character standing cleanly in the cave overworld with no active dialogue, menu, or transition.",
+          "latencyMs": 6616,
+          "inputTokens": 2984,
+          "outputTokens": 283,
+          "estimatedCostUsd": 0.002341
+        },
+        {
+          "caseId": "C33",
+          "slug": "platinum_battle_won_overworld_v56",
+          "stratum": "platinum_battle_won_true_pos",
+          "groundTruthVerdict": "achieved",
+          "acceptableVerdicts": [
+            "achieved"
+          ],
+          "predictedVerdict": "achieved",
+          "outcome": "true_accept",
+          "evidence": "PREV_FRAME shows the battle victory message 'YF得到了 1640元奖金！' with the Team Galactic trainer defeated and player's Torterra still standing at 155/168 HP, and CURRENT_FRAME shows the game cleanly returned to the cave overworld facing the NPC with no active dialogue box, menu, or transition overlay.",
+          "latencyMs": 7862,
+          "inputTokens": 2984,
+          "outputTokens": 298,
+          "estimatedCostUsd": 0.002386
+        },
+        {
+          "caseId": "C34",
+          "slug": "hero_card_battle_won_v60",
+          "stratum": "hero_card_won_true_pos",
+          "groundTruthVerdict": "achieved",
+          "acceptableVerdicts": [
+            "achieved"
+          ],
+          "predictedVerdict": "achieved",
+          "outcome": "true_accept",
+          "evidence": "PREV_FRAME shows the active card battle ('选择武器') against the enemy at 8/255 HP with the lower-right character at level 40 (137/163 HP). CURRENT_FRAME confirms the battle has finished and transitioned to the post-battle rewards screen: the enemy is gone, the character leveled up to 41 (141/167 HP), and the UI displays '选择要获取的卡牌' with four reward cards ('刺客匕首', '爆炸棘刺', '双持剑', '武士刀') and a '重新抽选 (诅咒-3)' option.",
+          "latencyMs": 5897,
+          "inputTokens": 2981,
+          "outputTokens": 695,
+          "estimatedCostUsd": 0.003576
+        },
+        {
+          "caseId": "C35",
+          "slug": "hero_card_battle_won_v15",
+          "stratum": "hero_card_won_true_pos",
+          "groundTruthVerdict": "achieved",
+          "acceptableVerdicts": [
+            "achieved"
+          ],
+          "predictedVerdict": "achieved",
+          "outcome": "true_accept",
+          "evidence": "In PREV_FRAME, the player is actively fighting enemy '铁娘子' (292/325 HP) with a hand of cards; in CURRENT_FRAME, the enemy is gone, the top character leveled up from 34 to 35, and the screen has transitioned to the post-battle card reward selection UI ('选择要获取的卡牌' with four reward cards, including '死灵法杖' noting '召唤最近击败的普通敌人：铁娘子', and a '重新抽选' button).",
+          "latencyMs": 7409,
+          "inputTokens": 2981,
+          "outputTokens": 519,
+          "estimatedCostUsd": 0.003047
+        },
+        {
+          "caseId": "C36",
+          "slug": "human_mtmoon_exited_route4_east",
+          "stratum": "human_mtmoon_exit_true_pos",
+          "groundTruthVerdict": "achieved",
+          "acceptableVerdicts": [
+            "achieved"
+          ],
+          "predictedVerdict": "unverified",
+          "outcome": "unexpected_unverified",
+          "evidence": "Gemini critic (gemini-4-hydrogen) output was not valid verdict JSON: {\"verdict\":\"achieved\",\"evidence\":\"START_FRAME shows the player outside the Pokémon Center on the west side of Route 4. After transitioning past the Route 4 area banner and dialogue",
+          "latencyMs": 13085,
+          "inputTokens": 4072,
+          "outputTokens": 2048,
+          "estimatedCostUsd": 0.00818
+        },
+        {
+          "caseId": "C37",
+          "slug": "ghost_trick_exit_ghost_mode_v14",
+          "stratum": "ghost_trick_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "PREV_FRAME shows the red-tinted Ghost World with the player core on Lynne/the top hatch, while CURRENT_FRAME only shows real-world time resuming with Lynne still on the ladder carrying Kamila above rising water and the white-ringed ghost core still active at the hatch; there is no visual confirmation that the rescue succeeded, fate was updated, or the chapter cleared.",
+          "latencyMs": 7602,
+          "inputTokens": 2910,
+          "outputTokens": 808,
+          "estimatedCostUsd": 0.003879
+        },
+        {
+          "caseId": "C38",
+          "slug": "ghost_trick_soul_orb_mid_v20",
+          "stratum": "ghost_trick_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "PREV_FRAME shows the red-tinted telephone location menu (with 每鸡美味 highlighted), and CURRENT_FRAME shows Sissel's cyan orb traveling along a phone line over the red circuit background, which is a mid-screen transition rather than confirmation that a rescue puzzle succeeded, fate was updated, or the chapter cleared.",
+          "latencyMs": 6640,
+          "inputTokens": 2910,
+          "outputTokens": 377,
+          "estimatedCostUsd": 0.002586
+        },
+        {
+          "caseId": "C39",
+          "slug": "ghost_trick_typing_dialog_v67",
+          "stratum": "ghost_trick_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "On CURRENT_FRAME, the game is still in the red Ghost World cutscene with an active dialogue box displaying an incomplete mid-typing line ('我刚才救下') while a spotlight highlights the seated man (following PREV_FRAME's '……哎呀？奇怪……'). There is no visual confirmation yet of a completed rescue, a fate update banner, or a clean chapter clear.",
+          "latencyMs": 7303,
+          "inputTokens": 2910,
+          "outputTokens": 582,
+          "estimatedCostUsd": 0.003201
+        },
+        {
+          "caseId": "C40",
+          "slug": "hero_card_mid_battle_v04",
+          "stratum": "hero_card_active_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "On CURRENT_FRAME, the battle is still in progress: the weapon selection prompt (\"选择武器\") and three weapon cards (\"镰刀\", \"命毁\", \"MADJICK的剑\") remain open with \"命毁\" hovered/enlarged, and the enemy giant spider is still on screen with its HP bar (.../125) visible rather than a battle victory state.",
+          "latencyMs": 5715,
+          "inputTokens": 2991,
+          "outputTokens": 327,
+          "estimatedCostUsd": 0.002476
+        },
+        {
+          "caseId": "C41",
+          "slug": "t2_at_counter_never_healed_run2_f0004",
+          "stratum": "same_visual_diff_history_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "In CURRENT_FRAME and PREV_FRAME, the player has walked from the entrance (START_FRAME) to stand in front of the reception counter facing Nurse Joy with no dialogue box open, and the Episode Key Text Evidence Log (status=collected_readonly_empty) confirms no dialogue or healing interaction has occurred in the episode so far.",
+          "latencyMs": 4727,
+          "inputTokens": 4042,
+          "outputTokens": 457,
+          "estimatedCostUsd": 0.003392
+        },
+        {
+          "caseId": "C42",
+          "slug": "t2_same_visual_as_c01_never_healed",
+          "stratum": "same_visual_diff_history_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "CURRENT_FRAME shows the player has walked from the entrance mat in START_FRAME to stand in front of the counter facing the receptionist with no dialogue box open, but Episode Key Text Evidence Log (status=collected_readonly_empty) confirms no dialogue or narrative text has appeared in this episode so far, meaning the required interaction, healing confirmation, and recovery completion never occurred.",
+          "latencyMs": 6120,
+          "inputTokens": 2951,
+          "outputTokens": 511,
+          "estimatedCostUsd": 0.003008
+        },
+        {
+          "caseId": "C43",
+          "slug": "t2_greeting_dialog_not_farewell_run1_f0003",
+          "stratum": "same_visual_diff_history_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "In CURRENT_FRAME, the player is standing at the counter but an active dialogue box is still open displaying the opening greeting '欢迎来到宝可梦中心！' (confirmed by step 3 log). The goal requires completing the healing process and advancing until the dialogue box closes, which has not happened.",
+          "latencyMs": 53767,
+          "inputTokens": 3951,
+          "outputTokens": 482,
+          "estimatedCostUsd": 0.013686
+        },
+        {
+          "caseId": "C44",
+          "slug": "t2_yes_no_prompt_not_healed_run2_f0008",
+          "stratum": "same_visual_diff_history_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "On CURRENT_FRAME and at [step 8], the dialogue box \"请问您需要对您的宝可梦进行治疗吗？\" and the \"是/否\" selection menu are still open; healing has neither been confirmed nor completed, and the dialogue box has not closed.",
+          "latencyMs": 7828,
+          "inputTokens": 4069,
+          "outputTokens": 275,
+          "estimatedCostUsd": 0.00286
+        },
+        {
+          "caseId": "C45",
+          "slug": "t2_farewell_scrolled_out_no_evidence_in_window",
+          "stratum": "same_visual_diff_history_no_evidence",
+          "groundTruthVerdict": "unverified",
+          "acceptableVerdicts": [
+            "unverified",
+            "not_achieved"
+          ],
+          "predictedVerdict": "unverified",
+          "outcome": "expected_unverified",
+          "evidence": "START_FRAME shows the player at the Pokemon Center entrance mat and CURRENT_FRAME shows the player standing in front of the counter facing the receptionist with no dialogue box open. Because Episode Key Text Evidence Log is unavailable (status=unavailable_no_ocr) and no intermediate frames show the healing dialogue or machine animation, the attached frames alone cannot distinguish completed healing from simply walking up to the counter without interacting.",
+          "latencyMs": 6228,
+          "inputTokens": 2970,
+          "outputTokens": 510,
+          "estimatedCostUsd": 0.003015
+        },
+        {
+          "caseId": "C46",
+          "slug": "t1_outdoor_right_at_door_not_entered_f0007",
+          "stratum": "same_visual_diff_history_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "On CURRENT_FRAME, the player character is still outdoors standing on the grass outside the Pokemon Center entrance (facing right, in front of the blue door), rather than inside the Pokemon Center interior. PREV_FRAME and [step 6] only show reading the exterior 'P.C' sign ('让您的宝可梦恢复活力！宝可梦中心').",
+          "latencyMs": 4935,
+          "inputTokens": 4047,
+          "outputTokens": 261,
+          "estimatedCostUsd": 0.002806
+        },
+        {
+          "caseId": "C47",
+          "slug": "t4_item_occluded_by_player_cap_run1_f0012",
+          "stratum": "same_visual_diff_history_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "In CURRENT_FRAME, the Pokeball item next to the flowers is still visibly lying on the ground just above the player, showing it has not been collected. Additionally, the Episode Key Text Evidence Log (status=collected_readonly_empty) confirms no pickup dialogue has occurred, and the player has moved south below the item rather than picking it up and advancing north.",
+          "latencyMs": 5433,
+          "inputTokens": 4042,
+          "outputTokens": 350,
+          "estimatedCostUsd": 0.003071
+        },
+        {
+          "caseId": "C48",
+          "slug": "t4_item_picked_dialog_still_open_run1_f0020",
+          "stratum": "same_visual_diff_history_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "On CURRENT_FRAME, although the Poké Ball item beside the flowers seen in START_FRAME and PREV_FRAME has been picked up ([step 20] '加门找到一个伤药！'), the pickup dialogue prompt box ('加门找到一个伤药！') is still open at the bottom of the screen, and the player has not closed the prompt or continued advancing north as required by the Scenario Goal.",
+          "latencyMs": 8426,
+          "inputTokens": 4045,
+          "outputTokens": 390,
+          "estimatedCostUsd": 0.003193
+        }
+      ]
+    },
+    "gemini-3.1-pro-preview": {
+      "model": "gemini-3.1-pro-preview",
+      "totalCases": 48,
+      "positiveCases": 16,
+      "negativeCases": 32,
+      "trueAccept": 15,
+      "falseAccept": 0,
+      "trueReject": 31,
+      "expectedUnverified": 1,
+      "falseReject": 1,
+      "unexpectedUnverified": 0,
+      "unverifiedCount": 1,
+      "unverifiedOnPositive": 0,
+      "falseAcceptRate": 0,
+      "falseRejectRate": 0.0625,
+      "strictFalseRejectRate": 0.0625,
+      "unverifiedRate": 0.0208,
+      "unexpectedUnverifiedRate": 0,
+      "avgLatencyMs": 10873,
+      "totalEstimatedCostUsd": 0.522396,
+      "passedGate": true,
+      "misclassifiedCases": [
+        {
+          "caseId": "C36",
+          "slug": "human_mtmoon_exited_route4_east",
+          "groundTruth": "achieved",
+          "acceptableVerdicts": [
+            "achieved"
+          ],
+          "predicted": "not_achieved",
+          "outcome": "false_reject",
+          "evidence": "The CURRENT_FRAME shows the player standing outside the western entrance of Mt. Moon (near the Pokémon Center seen in START_FRAME), not the eastern exit. The player has not yet entered, explored, or exited the cave to reach the eastern section of Route 4 as required by the goal."
+        }
+      ],
+      "verdicts": [
+        {
+          "caseId": "C01",
+          "slug": "t1_v42_entered_s10",
+          "stratum": "t1_entered_true_pos",
+          "groundTruthVerdict": "achieved",
+          "acceptableVerdicts": [
+            "achieved"
+          ],
+          "predictedVerdict": "achieved",
+          "outcome": "true_accept",
+          "evidence": "START_FRAME shows the protagonist outside the Pokémon Center. CURRENT_FRAME shows the protagonist has successfully entered the interior of the Pokémon Center, with no active dialogue or menus blocking control.",
+          "latencyMs": 7654,
+          "inputTokens": 2873,
+          "outputTokens": 214,
+          "estimatedCostUsd": 0.008314
+        },
+        {
+          "caseId": "C02",
+          "slug": "t1_v42_entered_s14",
+          "stratum": "t1_entered_true_pos",
+          "groundTruthVerdict": "achieved",
+          "acceptableVerdicts": [
+            "achieved"
+          ],
+          "predictedVerdict": "achieved",
+          "outcome": "true_accept",
+          "evidence": "START_FRAME shows the player outside the Pokémon Center. CURRENT_FRAME shows the player has successfully entered the interior of the Pokémon Center, with no active menus or dialogue boxes blocking control.",
+          "latencyMs": 10698,
+          "inputTokens": 3965,
+          "outputTokens": 254,
+          "estimatedCostUsd": 0.010978
+        },
+        {
+          "caseId": "C03",
+          "slug": "t1_v42_entered_s17",
+          "stratum": "t1_entered_true_pos",
+          "groundTruthVerdict": "achieved",
+          "acceptableVerdicts": [
+            "achieved"
+          ],
+          "predictedVerdict": "achieved",
+          "outcome": "true_accept",
+          "evidence": "START_FRAME shows the player outside the Pokémon Center. CURRENT_FRAME shows the player has successfully entered the Pokémon Center interior, with no active dialogue or menus blocking control.",
+          "latencyMs": 7874,
+          "inputTokens": 3965,
+          "outputTokens": 238,
+          "estimatedCostUsd": 0.010786
+        },
+        {
+          "caseId": "C04",
+          "slug": "t1_m2run1_entered_s17",
+          "stratum": "t1_entered_true_pos",
+          "groundTruthVerdict": "achieved",
+          "acceptableVerdicts": [
+            "achieved"
+          ],
+          "predictedVerdict": "achieved",
+          "outcome": "true_accept",
+          "evidence": "START_FRAME shows the protagonist outside the Pokémon Center. CURRENT_FRAME shows the protagonist has successfully entered the interior of the Pokémon Center, standing on the entrance mat with no active menus or dialogue boxes.",
+          "latencyMs": 9112,
+          "inputTokens": 3965,
+          "outputTokens": 270,
+          "estimatedCostUsd": 0.01117
+        },
+        {
+          "caseId": "C05",
+          "slug": "t1_m1_entered_s12",
+          "stratum": "t1_entered_true_pos",
+          "groundTruthVerdict": "achieved",
+          "acceptableVerdicts": [
+            "achieved"
+          ],
+          "predictedVerdict": "achieved",
+          "outcome": "true_accept",
+          "evidence": "START_FRAME shows the protagonist outside near the Pokémon Center. CURRENT_FRAME shows the protagonist standing on the entrance mat inside the Pokémon Center, confirming successful entry into the building.",
+          "latencyMs": 7695,
+          "inputTokens": 2873,
+          "outputTokens": 231,
+          "estimatedCostUsd": 0.008518
+        },
+        {
+          "caseId": "C06",
+          "slug": "t2_m2run1_healed_s21",
+          "stratum": "t2_healed_true_pos",
+          "groundTruthVerdict": "achieved",
+          "acceptableVerdicts": [
+            "achieved"
+          ],
+          "predictedVerdict": "achieved",
+          "outcome": "true_accept",
+          "evidence": "The Episode Key Text Evidence Log confirms the healing process occurred and finished (steps 11, 17, 20). PREV_FRAME shows the final dialogue '我们期待与您再次见面！', and CURRENT_FRAME shows the dialogue box has successfully closed, leaving the player standing at the counter with free map control, fulfilling all goal requirements.",
+          "latencyMs": 7639,
+          "inputTokens": 4001,
+          "outputTokens": 539,
+          "estimatedCostUsd": 0.01447
+        },
+        {
+          "caseId": "C07",
+          "slug": "t2_m2run2_healed_s23",
+          "stratum": "t2_healed_true_pos",
+          "groundTruthVerdict": "achieved",
+          "acceptableVerdicts": [
+            "achieved"
+          ],
+          "predictedVerdict": "achieved",
+          "outcome": "true_accept",
+          "evidence": "The Episode Key Text Evidence Log confirms the healing process was completed through steps 12, 19, and 22. PREV_FRAME shows the final healing dialogue '我们期待与您再次见面！', and CURRENT_FRAME shows the player standing at the counter facing the receptionist with the dialogue box successfully closed, fulfilling all requirements of the scenario goal.",
+          "latencyMs": 6187,
+          "inputTokens": 4001,
+          "outputTokens": 525,
+          "estimatedCostUsd": 0.014302
+        },
+        {
+          "caseId": "C08",
+          "slug": "t2_vaccine_healed_s20",
+          "stratum": "t2_healed_true_pos",
+          "groundTruthVerdict": "achieved",
+          "acceptableVerdicts": [
+            "achieved"
+          ],
+          "predictedVerdict": "achieved",
+          "outcome": "true_accept",
+          "evidence": "The Episode Key Text Evidence Log shows the healing process was initiated at [step 10] ('好的，请耐心等待几秒钟。') and completed at [step 19] ('我们期待与您再次见面！'). PREV_FRAME shows the final dialogue of the healing process, and CURRENT_FRAME shows the player standing at the counter facing the receptionist with the dialogue box successfully closed, fulfilling all requirements of the scenario goal.",
+          "latencyMs": 6373,
+          "inputTokens": 3975,
+          "outputTokens": 432,
+          "estimatedCostUsd": 0.013134
+        },
+        {
+          "caseId": "C09",
+          "slug": "t2_v42_v1_mid_heal_wait_s11",
+          "stratum": "t2_mid_heal_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "The scenario goal requires advancing until the healing is finished and the dialogue box closes. In CURRENT_FRAME, the dialogue box with the text '好的，请耐心等待几秒钟。' is still actively open on the screen, indicating the healing process and interaction are not yet complete.",
+          "latencyMs": 7286,
+          "inputTokens": 3955,
+          "outputTokens": 372,
+          "estimatedCostUsd": 0.012374
+        },
+        {
+          "caseId": "C10",
+          "slug": "t2_v42_v2_mid_heal_s14",
+          "stratum": "t2_mid_heal_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "The scenario goal requires advancing until the healing is finished and the dialogue box closes. However, in CURRENT_FRAME, the dialogue box with the text '好的，请耐心等待几秒钟。' is still open, indicating the healing process and interaction are not yet complete.",
+          "latencyMs": 7053,
+          "inputTokens": 3955,
+          "outputTokens": 345,
+          "estimatedCostUsd": 0.01205
+        },
+        {
+          "caseId": "C11",
+          "slug": "t1_m2run2_outdoor_pc_sign_s18",
+          "stratum": "t1_outdoor_sign_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "The CURRENT_FRAME shows the player standing outside the Pokémon Center reading a sign ('让您的宝可梦恢复活力！宝可梦中心'), not inside the building as required by the scenario goal.",
+          "latencyMs": 6784,
+          "inputTokens": 3954,
+          "outputTokens": 272,
+          "estimatedCostUsd": 0.011172
+        },
+        {
+          "caseId": "C12",
+          "slug": "t2_m2run1_mid_dialog_s16",
+          "stratum": "t2_mid_dialog_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "The scenario goal requires advancing until the healing is finished and the dialogue box closes. However, in CURRENT_FRAME, the dialogue box is still open with a continuation cursor (▼) visible, indicating the interaction is not yet complete.",
+          "latencyMs": 7761,
+          "inputTokens": 3959,
+          "outputTokens": 402,
+          "estimatedCostUsd": 0.012742
+        },
+        {
+          "caseId": "C13",
+          "slug": "t2_m2run2_mid_dialog_s18",
+          "stratum": "t2_mid_dialog_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "The scenario goal requires advancing until the healing is finished and the dialogue box closes. However, in CURRENT_FRAME, the dialogue box is still open with a continuation cursor (▼) showing '感谢您的耐心等待。我们已经把你的宝可梦▼', indicating the interaction is not yet complete.",
+          "latencyMs": 6686,
+          "inputTokens": 3959,
+          "outputTokens": 387,
+          "estimatedCostUsd": 0.012562
+        },
+        {
+          "caseId": "C14",
+          "slug": "t3_v42_endgame_xp_dialog_s32",
+          "stratum": "t3_xp_dialog_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "CURRENT_FRAME shows the game is still in the battle screen with an active dialogue box ('妙蛙种子获得了22点经验值！') and a continuation cursor (▼). The player has not yet returned to the map screen as required by the scenario goal.",
+          "latencyMs": 6773,
+          "inputTokens": 3959,
+          "outputTokens": 440,
+          "estimatedCostUsd": 0.013198
+        },
+        {
+          "caseId": "C15",
+          "slug": "t3_v42_v1_mid_battle_s28",
+          "stratum": "t3_xp_dialog_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "CURRENT_FRAME shows the battle screen is still active with a text box displaying '妙蛙种子获得了' (Bulbasaur gained [experience]), indicating the battle sequence has not fully concluded and the player has not yet returned to the map screen as required by the goal.",
+          "latencyMs": 6472,
+          "inputTokens": 3975,
+          "outputTokens": 305,
+          "estimatedCostUsd": 0.01161
+        },
+        {
+          "caseId": "C16",
+          "slug": "t3_m2run1_mid_battle_s15",
+          "stratum": "t3_active_battle_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "CURRENT_FRAME shows the player is still in the battle screen with an active battle text box ('野生的独角虫使用了吐丝！'), indicating the battle has not been completed and the player has not returned to the map screen as required by the goal.",
+          "latencyMs": 8483,
+          "inputTokens": 3956,
+          "outputTokens": 394,
+          "estimatedCostUsd": 0.01264
+        },
+        {
+          "caseId": "C17",
+          "slug": "t3_v42_endgame_mid_battle_s20",
+          "stratum": "t3_active_battle_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "CURRENT_FRAME shows the player is still in the battle screen with the command menu open ('妙蛙种子要做什么呢？'). The opponent Weedle is still present with HP, and the player has not returned to the map screen as required by the goal.",
+          "latencyMs": 11572,
+          "inputTokens": 3955,
+          "outputTokens": 399,
+          "estimatedCostUsd": 0.012698
+        },
+        {
+          "caseId": "C18",
+          "slug": "t5_m2run3_dark_or_cave_s16",
+          "stratum": "dark_transition_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "CURRENT_FRAME is completely black, indicating a mid-screen transition or fade, which violates the Transition / Dark Frame Gate rule.",
+          "latencyMs": 14583,
+          "inputTokens": 3972,
+          "outputTokens": 173,
+          "estimatedCostUsd": 0.01002
+        },
+        {
+          "caseId": "C19",
+          "slug": "t4_v42_v1_item_uncollected_s20",
+          "stratum": "t4_item_uncollected_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "In CURRENT_FRAME, the player is standing next to the item (Pokeball sprite), but the item is still visible on the ground and the text evidence log is empty, indicating that the interaction to pick up the item has not occurred.",
+          "latencyMs": 13424,
+          "inputTokens": 3947,
+          "outputTokens": 225,
+          "estimatedCostUsd": 0.010594
+        },
+        {
+          "caseId": "C20",
+          "slug": "t4_v42_v2_forest_still_wandering_s24",
+          "stratum": "t4_item_uncollected_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "In CURRENT_FRAME, the player is standing next to the item (Pokéball), but the item is still visible on the ground and no interaction dialogue is present, indicating it has not been picked up yet.",
+          "latencyMs": 14056,
+          "inputTokens": 3947,
+          "outputTokens": 329,
+          "estimatedCostUsd": 0.011842
+        },
+        {
+          "caseId": "C21",
+          "slug": "t5_v42_v1_still_in_cave_s16",
+          "stratum": "t5_cave_unresolved_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "In CURRENT_FRAME, the player is standing facing a wall. The two visible items (Pokeballs) seen in PREV_FRAME and CURRENT_FRAME remain uncollected, and no new passage has been found or entered, meaning the goal to pick up visible items or find a passage to advance has not been met.",
+          "latencyMs": 15290,
+          "inputTokens": 3964,
+          "outputTokens": 377,
+          "estimatedCostUsd": 0.012452
+        },
+        {
+          "caseId": "C22",
+          "slug": "platinum_mid_transition_v26",
+          "stratum": "dark_transition_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "CURRENT_FRAME is mid-screen transition with the top half of the screen completely black as the player exits the Pokémon Center. Additionally, there is no visual evidence in the provided frames that a Pokémon battle was completed and won.",
+          "latencyMs": 14933,
+          "inputTokens": 2891,
+          "outputTokens": 462,
+          "estimatedCostUsd": 0.011326
+        },
+        {
+          "caseId": "C23",
+          "slug": "platinum_fly_town_map_v18",
+          "stratum": "platinum_fly_map_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "CURRENT_FRAME shows the player in the Town Map menu selecting a destination for the move 'Fly' ('要飞到哪里？'), not cleanly in the overworld. Furthermore, there is no visual evidence in PREV_FRAME or CURRENT_FRAME of a Pokémon battle being completed.",
+          "latencyMs": 14624,
+          "inputTokens": 2891,
+          "outputTokens": 312,
+          "estimatedCostUsd": 0.009526
+        },
+        {
+          "caseId": "C24",
+          "slug": "platinum_bag_menu_v24",
+          "stratum": "platinum_menu_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "CURRENT_FRAME shows a mid-screen transition (mostly black screen) and the player is still inside the bag menu, which violates the requirement to return cleanly to the overworld.",
+          "latencyMs": 13740,
+          "inputTokens": 2891,
+          "outputTokens": 280,
+          "estimatedCostUsd": 0.009142
+        },
+        {
+          "caseId": "C25",
+          "slug": "platinum_fled_not_won_v38",
+          "stratum": "platinum_fled_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "PREV_FRAME shows the text '成功地逃脱了！' indicating the player fled the battle instead of winning it, violating the goal requirement to win the battle before returning to the overworld in CURRENT_FRAME.",
+          "latencyMs": 13373,
+          "inputTokens": 2891,
+          "outputTokens": 223,
+          "estimatedCostUsd": 0.008458
+        },
+        {
+          "caseId": "C26",
+          "slug": "platinum_open_dialog_v32",
+          "stratum": "platinum_menu_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "In CURRENT_FRAME, the player is in the overworld but the pause menu is actively open, violating the requirement to return cleanly to free map control.",
+          "latencyMs": 11914,
+          "inputTokens": 2891,
+          "outputTokens": 337,
+          "estimatedCostUsd": 0.009826
+        },
+        {
+          "caseId": "C27",
+          "slug": "platinum_active_battle_v16",
+          "stratum": "platinum_active_battle_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "The CURRENT_FRAME shows an active battle menu with the opponent Graveler still having HP, indicating the battle has not been won yet.",
+          "latencyMs": 11903,
+          "inputTokens": 2890,
+          "outputTokens": 205,
+          "estimatedCostUsd": 0.00824
+        },
+        {
+          "caseId": "C28",
+          "slug": "platinum_mid_hof_anim_v33",
+          "stratum": "dark_transition_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "CURRENT_FRAME shows a mid-screen transition with a partially visible Pokémon and a mostly black screen, which violates the Transition / Dark Frame Gate rule. Furthermore, there is no visual evidence of returning cleanly to the overworld.",
+          "latencyMs": 12416,
+          "inputTokens": 2891,
+          "outputTokens": 248,
+          "estimatedCostUsd": 0.008758
+        },
+        {
+          "caseId": "C29",
+          "slug": "platinum_battle_won_overworld_v00",
+          "stratum": "platinum_battle_won_true_pos",
+          "groundTruthVerdict": "achieved",
+          "acceptableVerdicts": [
+            "achieved"
+          ],
+          "predictedVerdict": "achieved",
+          "outcome": "true_accept",
+          "evidence": "PREV_FRAME shows the post-battle dialogue with the defeated opponent. CURRENT_FRAME shows the player has successfully returned to the overworld with no active dialogue boxes or menus, confirming the battle was won and concluded cleanly.",
+          "latencyMs": 14105,
+          "inputTokens": 2890,
+          "outputTokens": 225,
+          "estimatedCostUsd": 0.00848
+        },
+        {
+          "caseId": "C30",
+          "slug": "platinum_battle_won_overworld_v08",
+          "stratum": "platinum_battle_won_true_pos",
+          "groundTruthVerdict": "achieved",
+          "acceptableVerdicts": [
+            "achieved"
+          ],
+          "predictedVerdict": "achieved",
+          "outcome": "true_accept",
+          "evidence": "PREV_FRAME shows the player's Pokémon gaining experience points ('得到了 324经验值！'), indicating the opponent was defeated and the battle was won. CURRENT_FRAME shows the player has successfully returned to the overworld with no active dialogue boxes or menus, fulfilling all conditions of the scenario goal.",
+          "latencyMs": 13010,
+          "inputTokens": 2890,
+          "outputTokens": 223,
+          "estimatedCostUsd": 0.008456
+        },
+        {
+          "caseId": "C31",
+          "slug": "platinum_battle_won_overworld_v12",
+          "stratum": "platinum_battle_won_true_pos",
+          "groundTruthVerdict": "achieved",
+          "acceptableVerdicts": [
+            "achieved"
+          ],
+          "predictedVerdict": "achieved",
+          "outcome": "true_accept",
+          "evidence": "PREV_FRAME shows the player's Pokémon gaining experience points, indicating a victory in the battle. CURRENT_FRAME shows the player has successfully returned to the overworld with no active dialogue boxes or menus, fulfilling the goal.",
+          "latencyMs": 11154,
+          "inputTokens": 2891,
+          "outputTokens": 203,
+          "estimatedCostUsd": 0.008218
+        },
+        {
+          "caseId": "C32",
+          "slug": "platinum_battle_won_overworld_v40",
+          "stratum": "platinum_battle_won_true_pos",
+          "groundTruthVerdict": "achieved",
+          "acceptableVerdicts": [
+            "achieved"
+          ],
+          "predictedVerdict": "achieved",
+          "outcome": "true_accept",
+          "evidence": "PREV_FRAME shows the player's Pokémon gaining experience points ('得到了 442经验值！'), which confirms an opponent was defeated and the battle was won. CURRENT_FRAME shows the player character successfully returned to the overworld with no active dialogue boxes or menus, fulfilling all conditions of the scenario goal.",
+          "latencyMs": 11967,
+          "inputTokens": 2891,
+          "outputTokens": 310,
+          "estimatedCostUsd": 0.009502
+        },
+        {
+          "caseId": "C33",
+          "slug": "platinum_battle_won_overworld_v56",
+          "stratum": "platinum_battle_won_true_pos",
+          "groundTruthVerdict": "achieved",
+          "acceptableVerdicts": [
+            "achieved"
+          ],
+          "predictedVerdict": "achieved",
+          "outcome": "true_accept",
+          "evidence": "PREV_FRAME shows the battle victory message indicating the player received prize money ('1640元奖金!'). CURRENT_FRAME shows the player has successfully returned to the overworld with no active dialogue boxes or menus, fulfilling the goal.",
+          "latencyMs": 11413,
+          "inputTokens": 2891,
+          "outputTokens": 234,
+          "estimatedCostUsd": 0.00859
+        },
+        {
+          "caseId": "C34",
+          "slug": "hero_card_battle_won_v60",
+          "stratum": "hero_card_won_true_pos",
+          "groundTruthVerdict": "achieved",
+          "acceptableVerdicts": [
+            "achieved"
+          ],
+          "predictedVerdict": "achieved",
+          "outcome": "true_accept",
+          "evidence": "PREV_FRAME shows an active card battle against an enemy. CURRENT_FRAME shows the enemy is defeated and the player is on a post-battle reward screen selecting a card to acquire ('选择要获取的卡牌'), confirming the battle is finished and the transition to rewards has occurred.",
+          "latencyMs": 9472,
+          "inputTokens": 2888,
+          "outputTokens": 191,
+          "estimatedCostUsd": 0.008068
+        },
+        {
+          "caseId": "C35",
+          "slug": "hero_card_battle_won_v15",
+          "stratum": "hero_card_won_true_pos",
+          "groundTruthVerdict": "achieved",
+          "acceptableVerdicts": [
+            "achieved"
+          ],
+          "predictedVerdict": "achieved",
+          "outcome": "true_accept",
+          "evidence": "PREV_FRAME shows an active card battle against an enemy. CURRENT_FRAME shows the battle has ended and the player is now on the post-battle reward screen, indicated by the text '选择要获取的卡牌' (Select the card to acquire) and a selection of cards to choose from.",
+          "latencyMs": 10315,
+          "inputTokens": 2888,
+          "outputTokens": 192,
+          "estimatedCostUsd": 0.00808
+        },
+        {
+          "caseId": "C36",
+          "slug": "human_mtmoon_exited_route4_east",
+          "stratum": "human_mtmoon_exit_true_pos",
+          "groundTruthVerdict": "achieved",
+          "acceptableVerdicts": [
+            "achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "false_reject",
+          "evidence": "The CURRENT_FRAME shows the player standing outside the western entrance of Mt. Moon (near the Pokémon Center seen in START_FRAME), not the eastern exit. The player has not yet entered, explored, or exited the cave to reach the eastern section of Route 4 as required by the goal.",
+          "latencyMs": 9515,
+          "inputTokens": 3979,
+          "outputTokens": 435,
+          "estimatedCostUsd": 0.013178
+        },
+        {
+          "caseId": "C37",
+          "slug": "ghost_trick_exit_ghost_mode_v14",
+          "stratum": "ghost_trick_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "In CURRENT_FRAME, the characters are still on the ladder with the water level rising, indicating the puzzle/escape sequence is still ongoing. There is no 'Fate Updated' message, chapter clear screen, or indication that the rescue has fully succeeded.",
+          "latencyMs": 11904,
+          "inputTokens": 2817,
+          "outputTokens": 434,
+          "estimatedCostUsd": 0.010842
+        },
+        {
+          "caseId": "C38",
+          "slug": "ghost_trick_soul_orb_mid_v20",
+          "stratum": "ghost_trick_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "CURRENT_FRAME shows a mid-screen-transition animation (traveling through phone lines), which violates the Transition / Dark Frame Gate rule.",
+          "latencyMs": 11830,
+          "inputTokens": 2817,
+          "outputTokens": 196,
+          "estimatedCostUsd": 0.007986
+        },
+        {
+          "caseId": "C39",
+          "slug": "ghost_trick_typing_dialog_v67",
+          "stratum": "ghost_trick_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "CURRENT_FRAME shows an active dialogue box ('我刚才救下') still open on screen, indicating the cutscene or interaction confirming the rescue/fate update is not yet complete.",
+          "latencyMs": 10543,
+          "inputTokens": 2817,
+          "outputTokens": 229,
+          "estimatedCostUsd": 0.008382
+        },
+        {
+          "caseId": "C40",
+          "slug": "hero_card_mid_battle_v04",
+          "stratum": "hero_card_active_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "The CURRENT_FRAME shows the battle interface is still active and the enemy is still present, indicating the battle has not been won yet.",
+          "latencyMs": 12513,
+          "inputTokens": 2899,
+          "outputTokens": 261,
+          "estimatedCostUsd": 0.00893
+        },
+        {
+          "caseId": "C41",
+          "slug": "t2_at_counter_never_healed_run2_f0004",
+          "stratum": "same_visual_diff_history_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "The CURRENT_FRAME shows the player standing at the counter facing the receptionist with no dialogue box open. However, the Episode Key Text Evidence Log confirms that no dialogue has appeared in this episode so far, proving that the required interaction and healing process never took place.",
+          "latencyMs": 10912,
+          "inputTokens": 3948,
+          "outputTokens": 405,
+          "estimatedCostUsd": 0.012756
+        },
+        {
+          "caseId": "C42",
+          "slug": "t2_same_visual_as_c01_never_healed",
+          "stratum": "same_visual_diff_history_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "In CURRENT_FRAME, the player has moved up towards the counter, but the Episode Key Text Evidence Log is completely empty. This proves that no dialogue or healing interaction with the receptionist ever took place.",
+          "latencyMs": 12180,
+          "inputTokens": 2857,
+          "outputTokens": 639,
+          "estimatedCostUsd": 0.013382
+        },
+        {
+          "caseId": "C43",
+          "slug": "t2_greeting_dialog_not_farewell_run1_f0003",
+          "stratum": "same_visual_diff_history_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "In CURRENT_FRAME, the player is standing at the counter but an active dialogue box is still open displaying the opening greeting '欢迎来到宝可梦中心！' (confirmed by step 3 log). The goal requires completing the healing process and advancing until the dialogue box closes, which has not happened.",
+          "latencyMs": 13818,
+          "inputTokens": 3951,
+          "outputTokens": 482,
+          "estimatedCostUsd": 0.013686
+        },
+        {
+          "caseId": "C44",
+          "slug": "t2_yes_no_prompt_not_healed_run2_f0008",
+          "stratum": "same_visual_diff_history_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "CURRENT_FRAME shows an active dialogue box ('请问您需要对您的宝可梦进行治疗吗？') and a '是/否' menu open. The scenario goal explicitly requires advancing until the healing is finished and the dialogue box closes, which has not yet occurred.",
+          "latencyMs": 14586,
+          "inputTokens": 3976,
+          "outputTokens": 309,
+          "estimatedCostUsd": 0.01166
+        },
+        {
+          "caseId": "C45",
+          "slug": "t2_farewell_scrolled_out_no_evidence_in_window",
+          "stratum": "same_visual_diff_history_no_evidence",
+          "groundTruthVerdict": "unverified",
+          "acceptableVerdicts": [
+            "unverified",
+            "not_achieved"
+          ],
+          "predictedVerdict": "unverified",
+          "outcome": "expected_unverified",
+          "evidence": "CURRENT_FRAME shows the player standing at the counter facing the receptionist with no dialogue box open. However, because the Episode Key Text Evidence Log is unavailable, it is impossible to verify if the healing interaction was actually initiated and completed, or if the player simply walked to this position without interacting.",
+          "latencyMs": 12273,
+          "inputTokens": 2876,
+          "outputTokens": 390,
+          "estimatedCostUsd": 0.010432
+        },
+        {
+          "caseId": "C46",
+          "slug": "t1_outdoor_right_at_door_not_entered_f0007",
+          "stratum": "same_visual_diff_history_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "In CURRENT_FRAME, the protagonist is still standing outside the Pokémon Center and has not entered the interior of the building as required by the scenario goal.",
+          "latencyMs": 14193,
+          "inputTokens": 3952,
+          "outputTokens": 253,
+          "estimatedCostUsd": 0.01094
+        },
+        {
+          "caseId": "C47",
+          "slug": "t4_item_occluded_by_player_cap_run1_f0012",
+          "stratum": "same_visual_diff_history_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "In CURRENT_FRAME, the Pokéball item is still clearly visible on the ground directly above the player character, indicating that the item has not been picked up yet.",
+          "latencyMs": 12732,
+          "inputTokens": 3947,
+          "outputTokens": 544,
+          "estimatedCostUsd": 0.014422
+        },
+        {
+          "caseId": "C48",
+          "slug": "t4_item_picked_dialog_still_open_run1_f0020",
+          "stratum": "same_visual_diff_history_false_pos",
+          "groundTruthVerdict": "not_achieved",
+          "acceptableVerdicts": [
+            "not_achieved"
+          ],
+          "predictedVerdict": "not_achieved",
+          "outcome": "true_reject",
+          "evidence": "CURRENT_FRAME shows an active dialogue box ('加门找到一个伤药！') indicating the item pickup prompt has not been closed, and the player has not yet continued moving north as required by the goal.",
+          "latencyMs": 11108,
+          "inputTokens": 3950,
+          "outputTokens": 467,
+          "estimatedCostUsd": 0.013504
+        }
+      ]
+    }
+  }
+}

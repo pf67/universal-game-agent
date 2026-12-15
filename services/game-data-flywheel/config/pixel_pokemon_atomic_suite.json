@@ -1,0 +1,55 @@
+{
+  "suiteId": "pixel-pokemon-atomic-v1",
+  "displayName": "Pokemon FireRed (Headless Framebuffer + Atomic Tools)",
+  "driver": "vbam-headless",
+  "wslDistro": "Ubuntu-24.04",
+  "vbamBinary": "/home/<USER>/pokemon-agent-runtime/vbam-headless-scenewatch/vbam-headless",
+  "romPath": "G:\\AI\\pokemon-agent-demo-runtime\\.codex-artifacts\\real-validation-20261115-clean-slate-v7\\batch-0013\\run\\runtime\\game-copy\\game.gba",
+  "upscaleFactor": 2,
+  "knowledgePackPath": "services/game-data-flywheel/config/packs/pokemon-firered.json",
+  "safetyPolicy": {
+    "forbiddenTextPatterns": []
+  },
+  "scenarios": [
+    {
+      "scenarioId": "T1_overworld_center_entry",
+      "title": "T1 · 宝可梦中心门外导航进门",
+      "category": "overworld_navigation",
+      "statePath": "G:\\AI\\pokemon-agent-demo-runtime\\.codex-artifacts\\route4-center-mainline-baseline-20261122\\independent-readback\\checkpoint.sgm",
+      "goal": "当前位于建筑群外部，观察主角位置与正前方/侧方的建筑入口，移动并从正门进入宝可梦中心室内。",
+      "maxSteps": 18
+    },
+    {
+      "scenarioId": "T2_indoor_heal_navigation",
+      "title": "T2 · 宝可梦中心室内回复流程",
+      "category": "indoor_npc_heal",
+      "statePath": "G:\\AI\\pokemon-agent-demo-runtime\\.codex-artifacts\\weight-space-paired-collection-002\\center-enter\\before.sgm",
+      "goal": "当前位于宝可梦中心室内门口，向上走到柜台前面向接待员交互，完成对话确认恢复并推进到恢复结束、对话框关闭为止。",
+      "maxSteps": 28
+    },
+    {
+      "scenarioId": "T3_wild_battle_combat",
+      "title": "T3 · 野生遭遇战斗与收尾",
+      "category": "wild_battle",
+      "statePath": "G:\\AI\\pokemon-agent-demo-runtime\\.codex-artifacts\\weight-space-paired-collection-002\\battle-observation\\after.sgm",
+      "goal": "当前正处于野生战斗遭遇中，推进对话并在指令菜单中选择战斗招式，击败对手（或安全结束本场遭遇）直到回到地图画面为止。",
+      "maxSteps": 44
+    },
+    {
+      "scenarioId": "T4_overworld_item_forest",
+      "title": "T4 · 森林路线道具拾取与北上探索",
+      "category": "spatial_item_pickup",
+      "statePath": "G:\\AI\\pokemon-agent-demo-runtime\\.codex-artifacts\\weight-space-paired-collection-002\\forest-walk\\step-001\\pass-1\\before.sgm",
+      "goal": "当前位于森林道路，先走到右下方花丛旁的可见可拾取道具旁交互拾取道具，关闭提示后继续向北推进。",
+      "maxSteps": 48
+    },
+    {
+      "scenarioId": "T5_mtmoon_post_warp_recovery",
+      "title": "T5 · 月见山跨层落点脱困与继续探索",
+      "category": "cave_post_warp_exploration",
+      "statePath": "/home/<USER>/pokemon-agent-runtime/runs/mtmoon-cerulean-l5-v110-20261208/batch-0033/recovered-after/checkpoint.sgm",
+      "goal": "当前位于洞窟跨层落点附近（可能伴随短暂地名横幅或可拾取物品），冷静观察并避开障碍探索这片洞窟房间，拾取可见道具或找到通道推进。",
+      "maxSteps": 110
+    }
+  ]
+}

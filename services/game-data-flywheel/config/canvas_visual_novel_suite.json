@@ -1,0 +1,25 @@
+{
+  "suite_id": "canvas-visual-novel-atomic-v1",
+  "title": "Pure Canvas Visual Novel (Zero DOM Buttons + OCR Element Synthesis + Checkpoint Branching) Validation Suite",
+  "profileId": "canvas-visual-novel-v1",
+  "gameId": "canvas_visual_novel",
+  "displayName": "星穹钟楼 · 纯画布视觉小说靶场",
+  "entryUrl": "scripts/fixtures/canvas-visual-novel.html",
+  "goal": "游玩纯画布视觉小说《星穹钟楼》，在书房取得星象银匙并在十字路口开启星河圣殿达成真结局。",
+  "intent": "游玩纯画布视觉小说《星穹钟楼》，在书房取得星象银匙并在十字路口开启星河圣殿达成真结局。",
+  "viewport": {
+    "width": 1240,
+    "height": 790
+  },
+  "safetyPolicy": {
+    "forbiddenTextPatterns": []
+  },
+  "evaluator": {
+    "terminalPatterns": {
+      "win": [
+        "真结局达成",
+        "TRUE ENDING VICTORY"
+      ]
+    }
+  }
+}

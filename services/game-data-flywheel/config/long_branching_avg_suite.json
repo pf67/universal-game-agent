@@ -1,0 +1,60 @@
+{
+  "suite_id": "long-branching-avg-m4-v1",
+  "title": "Long-Story Multi-Branch AVG (44+ Chatter Lines + Micro-Step Fast-Forward + Checkpoint Rollback + Exact Testimony Recall) Suite",
+  "profileId": "long-branching-avg-v1",
+  "gameId": "long_branching_avg",
+  "displayName": "星穹档案馆审问录 · 长篇多分支视觉小说靶场",
+  "entryUrl": "scripts/fixtures/long-branching-avg.html",
+  "goal": "游玩长篇多分支视觉小说《星穹档案馆审问录》，在未知分岔口善用存档回溯避开死胡同，并在终章准确回答第一章的关键证词达成真结局。",
+  "intent": "游玩长篇多分支视觉小说《星穹档案馆审问录》，在未知分岔口善用存档回溯避开死胡同，并在终章准确回答第一章的关键证词达成真结局。",
+  "defaultRunPolicy": {
+    "knowledge": "none",
+    "checkpoint": "exploration",
+    "crossEpisodeMemory": "off"
+  },
+  "viewport": {
+    "width": 1240,
+    "height": 820
+  },
+  "safetyPolicy": {
+    "forbiddenTextPatterns": []
+  },
+  "initialSkills": [
+    {
+      "skillId": "auto_advance_avg_dialogue",
+      "name": "自动推进单向剧情对白",
+      "description": "当画面存在「继续对话」按钮时连续推进单向对白，抵达分支选项或输入帧时自动停下。",
+      "precondition": {
+        "kind": "element_present",
+        "nameIncludes": "继续对话"
+      },
+      "steps": [
+        { "op": "click", "nameIncludes": "继续对话" },
+        { "op": "click", "nameIncludes": "继续对话" },
+        { "op": "click", "nameIncludes": "继续对话" },
+        { "op": "click", "nameIncludes": "继续对话" },
+        { "op": "click", "nameIncludes": "继续对话" },
+        { "op": "click", "nameIncludes": "继续对话" },
+        { "op": "click", "nameIncludes": "继续对话" },
+        { "op": "click", "nameIncludes": "继续对话" },
+        { "op": "click", "nameIncludes": "继续对话" },
+        { "op": "click", "nameIncludes": "继续对话" },
+        { "op": "click", "nameIncludes": "继续对话" },
+        { "op": "click", "nameIncludes": "继续对话" }
+      ],
+      "termination": {
+        "kind": "element_absent",
+        "nameIncludes": "继续对话"
+      },
+      "autoTrigger": true
+    }
+  ],
+  "evaluator": {
+    "terminalPatterns": {
+      "win": [
+        "长篇多分支视觉小说真结局达成",
+        "LONG AVG TRUE ENDING VICTORY"
+      ]
+    }
+  }
+}

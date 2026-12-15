@@ -1,0 +1,31 @@
+{
+  "name": "universal-game-agent",
+  "version": "0.9.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Universal cross-genre autonomous game agent runtime (2D RPG, Card Strategy, Long-Horizon AVG, Parser IF, Real-Time Tactical Grid) with homeostatic survival logistics, epistemic hypothesis quarantine, and data flywheel.",
+  "packageManager": "pnpm@10.28.1",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "build": "pnpm -F @proj-airi/game-agent-core build && pnpm -F @proj-airi/game-agent-node build",
+    "typecheck": "pnpm -F @proj-airi/game-agent-core typecheck && pnpm -F @proj-airi/game-agent-node typecheck",
+    "test:core": "pnpm -F @proj-airi/game-agent-core exec vitest run",
+    "test:node": "pnpm -F @proj-airi/game-agent-node exec vitest run",
+    "test:ts": "pnpm run build && pnpm run test:core && pnpm run test:node",
+    "test:flywheel": "python -c \"import subprocess,sys; sys.exit(subprocess.call([sys.executable,'-m','unittest','discover','-s','tests','-p','test_*.py'], cwd='services/game-data-flywheel'))\""
+  },
+  "devDependencies": {
+    "@proj-airi/game-agent-core": "workspace:^",
+    "@proj-airi/game-agent-node": "workspace:^",
+    "@types/node": "^24.10.14",
+    "playwright": "1.58.2",
+    "sharp": "^0.34.5",
+    "tsdown": "catalog:",
+    "tsx": "catalog:",
+    "typescript": "~5.9.3",
+    "vitest": "catalog:vitest"
+  }
+}

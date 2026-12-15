@@ -1,0 +1,75 @@
+{
+  "dataset_repo": "LumineResearch/Lumine2-data",
+  "games": [
+    {
+      "game_id": "octopath_traveler",
+      "genre": "rpg",
+      "display_name": "歧路旅人 (Octopath Traveler)",
+      "control_mode": "hybrid",
+      "system_prompt_hint": "2D-HD回合制JRPG。使用方向键/WASD探索地图与菜单，回车/确认键推进对话与选择指令。"
+    },
+    {
+      "game_id": "volcano_princess",
+      "genre": "avg",
+      "display_name": "火山的女儿 (Volcano Princess)",
+      "control_mode": "mouse",
+      "system_prompt_hint": "养成模拟与AVG叙事结合，含卡牌/骰子小游戏。通过鼠标点击菜单、日程、对话选项与卡牌操作。"
+    },
+    {
+      "game_id": "disco_elysium_the_final_cut",
+      "genre": "avg",
+      "display_name": "极乐迪斯科 (Disco Elysium)",
+      "control_mode": "mouse",
+      "system_prompt_hint": "叙事侦探RPG/AVG。阅读对话、技能检定与分支选项，点击地面移动或交互热点。"
+    },
+    {
+      "game_id": "persona_5",
+      "genre": "rpg",
+      "display_name": "女神异闻录5 皇家版 (Persona 5 Royal)",
+      "control_mode": "hybrid",
+      "system_prompt_hint": "回合制JRPG与日常AVG社群养成。根据画面提示选择技能、弱点攻击与日常对话选项。"
+    },
+    {
+      "game_id": "stardew_valley",
+      "genre": "rpg",
+      "display_name": "星露谷物语 (Stardew Valley)",
+      "control_mode": "hybrid",
+      "system_prompt_hint": "2D俯视角像素RPG与经营。通过WASD移动，鼠标点击使用工具、交互NPC与管理物品栏。"
+    },
+    {
+      "game_id": "trails_in_the_sky",
+      "genre": "rpg",
+      "display_name": "英雄传说：空之轨迹",
+      "control_mode": "hybrid",
+      "system_prompt_hint": "经典回合制JRPG。探索城镇迷宫、与NPC对话并指挥战棋回合制战斗。"
+    },
+    {
+      "game_id": "clair_obscur_expedition_33",
+      "genre": "rpg",
+      "display_name": "光与影：33号远征队",
+      "control_mode": "hybrid",
+      "system_prompt_hint": "回合制带即时格挡的RPG。注意回合技能选择、敌人动作提示与菜单配置。"
+    },
+    {
+      "game_id": "divinity_original_sin_2_definitive_edition",
+      "genre": "rpg",
+      "display_name": "神界：原罪2 (Divinity: Original Sin 2)",
+      "control_mode": "mouse",
+      "system_prompt_hint": "俯视角回合制战术CRPG。点击地面移动、点击技能栏释放技能、阅读任务日志与对话选项。"
+    },
+    {
+      "game_id": "tale_of_immortal",
+      "genre": "rpg",
+      "display_name": "鬼谷八荒 (Tale of Immortal)",
+      "control_mode": "hybrid",
+      "system_prompt_hint": "2D俯视角修仙RPG与重度界面交互。使用WASD移动与左键攻击，点击大地图、宗门、背包与奇遇选项。"
+    },
+    {
+      "game_id": "the_scroll_of_taiwu_beyond_the_dome",
+      "genre": "rpg",
+      "display_name": "太吾绘卷 (The Scroll of Taiwu)",
+      "control_mode": "mouse",
+      "system_prompt_hint": "高复杂度文字与UI驱动的武侠回合制RPG。精确识别菜单标签、功法面板、事件选项并点击操作。"
+    }
+  ]
+}

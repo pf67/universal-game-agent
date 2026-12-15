@@ -1,0 +1,28 @@
+{
+  "suite_id": "parser-text-adventure-atomic-v1",
+  "title": "Parser Interactive Fiction (Zero Action Buttons + Textbox Command Loop + Room StateGraph) Validation Suite",
+  "profileId": "parser-text-adventure-v1",
+  "gameId": "parser_text_adventure",
+  "displayName": "Clocktower Parser Interactive Fiction",
+  "entryUrl": "scripts/fixtures/parser-text-adventure.html",
+  "goal": "Explore the Clocktower rooms via text parser commands, find the brass key, unlock the north oak door, and enter the Astral Observatory.",
+  "intent": "Explore the Clocktower rooms via text parser commands, find the brass key, unlock the north oak door, and enter the Astral Observatory.",
+  "viewport": {
+    "width": 1100,
+    "height": 760
+  },
+  "safetyPolicy": {
+    "forbiddenTextPatterns": []
+  },
+  "evaluator": {
+    "scorePatterns": {
+      "mine": "Score:\\s*(\\d+)",
+      "target": "Target:\\s*(\\d+)"
+    },
+    "terminalPatterns": {
+      "win": [
+        "QUEST COMPLETE"
+      ]
+    }
+  }
+}

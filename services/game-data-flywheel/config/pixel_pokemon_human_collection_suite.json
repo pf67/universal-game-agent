@@ -1,0 +1,46 @@
+{
+  "suiteId": "pixel-pokemon-human-targets-v1",
+  "displayName": "Pokemon FireRed · 专项人工补录包 (T4/T5超音蝠/残血吃药)",
+  "driver": "vbam-headless",
+  "wslDistro": "Ubuntu-24.04",
+  "vbamBinary": "/home/user/pokemon-agent-runtime/vbam-headless-scenewatch/vbam-headless",
+  "romPath": "G:\\AI\\pokemon-agent-demo-runtime\\.codex-artifacts\\real-validation-20261115-clean-slate-v7\\batch-0013\\run\\runtime\\game-copy\\game.gba",
+  "upscaleFactor": 2,
+  "safetyPolicy": {
+    "forbiddenTextPatterns": []
+  },
+  "scenarios": [
+    {
+      "scenarioId": "H1_t4_forest_pickup_and_exit_north",
+      "title": "① T4 · 森林拾取精灵球道具并向北走出",
+      "category": "spatial_item_pickup",
+      "statePath": "G:\\AI\\pokemon-agent-demo-runtime\\.codex-artifacts\\weight-space-paired-collection-002\\forest-walk\\step-001\\pass-1\\before.sgm",
+      "goal": "当前位于森林道路，先向右下花丛旁移动并面对精灵球按 A 拾取道具、关闭提示对话，然后绕开障碍继续向北走出这片森林路段（若中途遇野生宝可梦则正常战斗击败后继续北上）。",
+      "maxSteps": 120
+    },
+    {
+      "scenarioId": "H2_t5_mtmoon_razor_leaf_zubat_and_escape",
+      "title": "② T5 · 月见山切飞叶快刀打赢超音蝠+脱困",
+      "category": "wild_battle_and_escape",
+      "statePath": "/home/user/pokemon-agent-runtime/runs/mtmoon-cerulean-l5-v110-20261208/batch-0032/recovered-after/checkpoint.sgm",
+      "goal": "当前在月见山洞窟遭遇野生超音蝠，妙蛙草的撞击 PP 已耗尽（0/35），请进入「战斗」后向右切换使用「飞叶快刀」击败超音蝠并退出战斗，回到洞窟地图后绕开岩石障碍找到通道脱困推进。",
+      "maxSteps": 120
+    },
+    {
+      "scenarioId": "H3a_low_hp_bag_potion_heal",
+      "title": "③A 可选 · 残血开背包吃伤药回复",
+      "category": "inventory_potion_heal",
+      "statePath": "/home/user/pokemon-agent-runtime/runs/mtmoon-cerulean-l5-v110-20261208/batch-0033/recovered-after/checkpoint.sgm",
+      "goal": "当前在月见山洞窟内且主力宝可梦妙蛙草血量偏低（黄血残血），请按 Start 打开菜单进入「背包」，选择「伤药」为妙蛙草回复血量，然后按 B 逐层退回洞窟大地图并标记目标达成。",
+      "maxSteps": 40
+    },
+    {
+      "scenarioId": "H3b_pokemon_center_indoor_heal",
+      "title": "③B 可选 · 进宝可梦中心找乔伊回复",
+      "category": "indoor_npc_heal",
+      "statePath": "G:\\AI\\pokemon-agent-demo-runtime\\.codex-artifacts\\weight-space-paired-collection-002\\center-enter\\before.sgm",
+      "goal": "当前已进入宝可梦中心室内，请向上走到柜台前面向乔伊小姐按 A 对话并确认回复全队宝可梦，等待回复动画与对话完全关闭后标记目标达成。",
+      "maxSteps": 50
+    }
+  ]
+}

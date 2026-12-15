@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tactical Grid Defense Arena</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --high: #334155;
+      --ground: #1e3a5f;
+      --spawn: #7f1d1d;
+      --core: #14532d;
+      --valid: #0ea5e9;
+      --danger: #ef4444;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .layout {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 16px;
+    }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    header.hud {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .stat-pill {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    button {
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid #475569;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: #172554;
+    }
+    button:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+    button.active {
+      border-color: var(--accent);
+      background: #0369a1;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+    }
+    .tile {
+      min-height: 98px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: flex-start;
+      text-align: left;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      position: relative;
+    }
+    .tile.high { background: var(--high); }
+    .tile.ground { background: var(--ground); }
+    .tile.spawn { background: var(--spawn); }
+    .tile.core { background: var(--core); }
+    .tile.deployable:not(:disabled) {
+      border-color: var(--valid);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35);
+    }
+    .tile.selected-tile {
+      border-color: var(--warn);
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.55);
+    }
+    .tile-coord {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .tile-unit {
+      font-size: 12px;
+      font-weight: 700;
+      color: #bbf7d0;
+    }
+    .tile-enemy {
+      font-size: 11px;
+      font-weight: 700;
+      color: #fecaca;
+    }
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .cards {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .dir-pad {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .skill-btn {
+      width: 100%;
+      background: #312e81;
+      border-color: #818cf8;
+    }
+    .banner {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 15px;
+      display: none;
+    }
+    .banner.win { display: block; background: #14532d; border: 1px solid #22c55e; }
+    .banner.loss { display: block; background: #7f1d1d; border: 1px solid #ef4444; }
+    .log {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: var(--muted);
+      max-height: 150px;
+      overflow-y: auto;
+      white-space: pre-line;
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <header class="panel hud" role="banner">
+      <div class="stats" data-testid="hud-stats">
+        <span class="stat-pill" data-testid="hud-outcome">OUTCOME: ONGOING</span>
+        <span class="stat-pill" data-testid="hud-wave">Wave: 1 / 3</span>
+        <span class="stat-pill" data-testid="hud-base-hp">Base HP: 3 / 3</span>
+        <span class="stat-pill" data-testid="hud-dp">DP: 12</span>
+        <span class="stat-pill" data-testid="hud-defeated">Defeated: 0 / TotalEnemies: 12</span>
+        <span class="stat-pill" data-testid="hud-clock">Clock: Running (1x) · t=0s</span>
+        <span class="stat-pill" data-testid="hud-skill-charge">Skill Charge: 0%</span>
+      </div>
+      <div class="controls" role="toolbar" aria-label="Simulation Tempo Controls">
+        <button type="button" id="btn-pause" data-testid="toggle-pause" aria-label="Pause Simulation">Pause</button>
+        <button type="button" id="btn-speed" data-testid="toggle-speed" aria-label="Toggle Speed 1x or 2x">Speed 1x</button>
+        <button type="button" id="btn-step" data-testid="step-tick" aria-label="Step Tick +1s">Step Tick +1s</button>
+      </div>
+    </header>
+
+    <main class="panel" aria-label="4x6 Tactical Defense Grid">
+      <div id="grid" class="grid" data-testid="tactical-grid"></div>
+      <div id="outcome-banner" class="banner" data-testid="outcome-banner" role="status"></div>
+    </main>
+
+    <aside class="panel sidebar" aria-label="Unit Deployment and Tactical Skill">
+      <div>
+        <h3 style="margin:0 0 8px 0;font-size:14px;">Unit Hand</h3>
+        <div class="cards" id="unit-cards">
+          <button type="button" id="card-defender" data-testid="card-defender" aria-label="Select Defender Cost 10 Ground Melee">
+            Defender (Cost 10) · Ground Blocker
+          </button>
+          <button type="button" id="card-caster" data-testid="card-caster" aria-label="Select Caster Cost 12 High Ground Ranged">
+            Caster (Cost 12) · High-Ground DPS
+          </button>
+          <button type="button" id="card-medic" data-testid="card-medic" aria-label="Select Medic Cost 8 High Ground Healer">
+            Medic (Cost 8) · High-Ground Support
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <h3 style="margin:0 0 8px 0;font-size:14px;">Facing Direction</h3>
+        <div class="dir-pad" role="group" aria-label="Unit Facing Selection">
+          <button type="button" id="dir-north" data-testid="dir-north" aria-label="Deploy Facing North" disabled>North</button>
+          <button type="button" id="dir-south" data-testid="dir-south" aria-label="Deploy Facing South" disabled>South</button>
+          <button type="button" id="dir-east" data-testid="dir-east" aria-label="Deploy Facing East" disabled>East</button>
+          <button type="button" id="dir-west" data-testid="dir-west" aria-label="Deploy Facing West" disabled>West</button>
+        </div>
+        <button type="button" id="btn-cancel-deploy" data-testid="cancel-deploy" aria-label="Cancel Deployment" style="margin-top:8px;width:100%;" disabled>
+          Cancel Placement
+        </button>
+      </div>
+
+      <div>
+        <h3 style="margin:0 0 8px 0;font-size:14px;">Active Skill</h3>
+        <button type="button" id="btn-skill" class="skill-btn" data-testid="trigger-skill" aria-label="Trigger Tactical Skill" disabled>
+          Trigger Tactical Skill (0%)
+        </button>
+      </div>
+
+      <div>
+        <h3 style="margin:0 0 6px 0;font-size:14px;">Combat Log</h3>
+        <div id="combat-log" class="log" data-testid="combat-log"></div>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    (function () {
+      'use strict'
+
+      // Deterministic Mulberry32 PRNG seeded via `?seed=<int>` (default seed = 1).
+      // Adds golden-ratio salt so `seed=0` and `seed=1` always yield distinct initial states (`P2-1`).
+      const params = new URLSearchParams(window.location.search)
+      const rawSeedParam = params.get('seed')
+      const parsedSeed = rawSeedParam !== null ? Number.parseInt(rawSeedParam, 10) : 1
+      const seed = Number.isFinite(parsedSeed) ? (parsedSeed >>> 0) : 1
+      let rngState = (seed + 0x9E3779B9) >>> 0
+      function nextRandom() {
+        rngState = (rngState + 0x6D2B79F5) >>> 0
+        let t = Math.imul(rngState ^ (rngState >>> 15), 1 | rngState)
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+      }
+
+      const manualClockOnly = params.get('manualClock') === '1'
+        || params.get('deterministic') === '1'
+        || params.get('clock') === 'manual'
+        || window.__AIRI_MANUAL_CLOCK__ === true
+
+      const rawVariant = String(params.get('variant') || '').trim().toLowerCase()
+      const VALID_VARIANTS = new Set([
+        'top_first',
+        'bottom_first',
+        'simultaneous',
+        'dual_blocker_dp',
+        'tight_dp',
+        'three_lane_mirror',
+      ])
+      const variant = VALID_VARIANTS.has(rawVariant) ? rawVariant : ''
+      const isMirroredFlow = variant === 'three_lane_mirror'
+
+      const ROWS = variant === 'three_lane_mirror' ? 5 : 4
+      const COLS = 6
+      const MAX_WAVES = 3
+      const TILE_MAP = variant === 'three_lane_mirror'
+        ? [
+            ['high', 'high', 'high', 'high', 'high', 'high'],
+            ['core', 'ground', 'ground', 'ground', 'ground', 'spawn'],
+            ['core', 'ground', 'ground', 'ground', 'ground', 'spawn'],
+            ['core', 'ground', 'ground', 'ground', 'ground', 'spawn'],
+            ['high', 'high', 'high', 'high', 'high', 'high'],
+          ]
+        : [
+            ['high', 'high', 'high', 'high', 'high', 'high'],
+            ['spawn', 'ground', 'ground', 'ground', 'ground', 'core'],
+            ['spawn', 'ground', 'ground', 'ground', 'ground', 'core'],
+            ['high', 'high', 'high', 'high', 'high', 'high'],
+          ]
+
+      const UNIT_SPECS = {
+        defender: {
+          id: 'defender',
+          name: 'Defender',
+          cost: 10,
+          tileType: 'ground',
+          maxHp: 220,
+          atk: 26,
+          blockCap: 2,
+          range: 1,
+          role: 'melee',
+        },
+        caster: {
+          id: 'caster',
+          name: 'Caster',
+          cost: 12,
+          tileType: 'high',
+          maxHp: 110,
+          atk: 42,
+          blockCap: 0,
+          range: 2,
+          role: 'ranged',
+        },
+        medic: {
+          id: 'medic',
+          name: 'Medic',
+          cost: 8,
+          tileType: 'high',
+          maxHp: 100,
+          atk: 0,
+          heal: 34,
+          blockCap: 0,
+          range: 2,
+          role: 'healer',
+        },
+      }
+      const CARD_IDS = ['defender', 'caster', 'medic']
+      if (variant) {
+        UNIT_SPECS.vanguard = {
+          id: 'vanguard',
+          name: 'Vanguard',
+          cost: 8,
+          tileType: 'ground',
+          maxHp: 185,
+          atk: 28,
+          blockCap: 2,
+          range: 1,
+          role: 'melee',
+        }
+        CARD_IDS.splice(1, 0, 'vanguard')
+        if (variant === 'three_lane_mirror') {
+          UNIT_SPECS.guard = {
+            id: 'guard',
+            name: 'Guard',
+            cost: 9,
+            tileType: 'ground',
+            maxHp: 195,
+            atk: 30,
+            blockCap: 2,
+            range: 1,
+            role: 'melee',
+          }
+          CARD_IDS.splice(2, 0, 'guard')
+        }
+      }
+
+      // Build deterministic 3-wave enemy schedule (default: 12 enemies; variants configure lane pressure & DP curve)
+      function buildWaveSchedule() {
+        if (variant === 'top_first') {
+          return [
+            { id: 'E1', wave: 1, spawnTick: 1, row: 1, maxHp: 70, atk: 12 },
+            { id: 'E2', wave: 1, spawnTick: 4, row: 1, maxHp: 75, atk: 12 },
+            { id: 'E3', wave: 1, spawnTick: 7, row: 1, maxHp: 80, atk: 14 },
+            { id: 'E4', wave: 2, spawnTick: 11, row: 2, maxHp: 90, atk: 15 },
+            { id: 'E5', wave: 2, spawnTick: 14, row: 2, maxHp: 95, atk: 15 },
+            { id: 'E6', wave: 2, spawnTick: 17, row: 1, maxHp: 95, atk: 16 },
+            { id: 'E7', wave: 3, spawnTick: 22, row: 2, maxHp: 105, atk: 18 },
+            { id: 'E8', wave: 3, spawnTick: 25, row: 1, maxHp: 105, atk: 18 },
+            { id: 'E9', wave: 3, spawnTick: 28, row: 2, maxHp: 110, atk: 18 },
+          ]
+        }
+        if (variant === 'bottom_first') {
+          return [
+            { id: 'E1', wave: 1, spawnTick: 1, row: 2, maxHp: 70, atk: 12 },
+            { id: 'E2', wave: 1, spawnTick: 4, row: 2, maxHp: 75, atk: 12 },
+            { id: 'E3', wave: 1, spawnTick: 7, row: 2, maxHp: 80, atk: 14 },
+            { id: 'E4', wave: 2, spawnTick: 11, row: 1, maxHp: 90, atk: 15 },
+            { id: 'E5', wave: 2, spawnTick: 14, row: 1, maxHp: 95, atk: 15 },
+            { id: 'E6', wave: 2, spawnTick: 17, row: 2, maxHp: 95, atk: 16 },
+            { id: 'E7', wave: 3, spawnTick: 22, row: 1, maxHp: 105, atk: 18 },
+            { id: 'E8', wave: 3, spawnTick: 25, row: 2, maxHp: 105, atk: 18 },
+            { id: 'E9', wave: 3, spawnTick: 28, row: 1, maxHp: 110, atk: 18 },
+          ]
+        }
+        if (variant === 'simultaneous') {
+          return [
+            { id: 'E1', wave: 1, spawnTick: 2, row: 1, maxHp: 75, atk: 12 },
+            { id: 'E2', wave: 1, spawnTick: 2, row: 2, maxHp: 75, atk: 12 },
+            { id: 'E3', wave: 1, spawnTick: 6, row: 1, maxHp: 80, atk: 14 },
+            { id: 'E4', wave: 2, spawnTick: 12, row: 1, maxHp: 95, atk: 16 },
+            { id: 'E5', wave: 2, spawnTick: 12, row: 2, maxHp: 95, atk: 16 },
+            { id: 'E6', wave: 2, spawnTick: 16, row: 2, maxHp: 95, atk: 16 },
+            { id: 'E7', wave: 3, spawnTick: 22, row: 1, maxHp: 110, atk: 18 },
+            { id: 'E8', wave: 3, spawnTick: 22, row: 2, maxHp: 110, atk: 18 },
+            { id: 'E9', wave: 3, spawnTick: 26, row: 1, maxHp: 110, atk: 18 },
+            { id: 'E10', wave: 3, spawnTick: 26, row: 2, maxHp: 110, atk: 18 },
+          ]
+        }
+        if (variant === 'dual_blocker_dp') {
+          return [
+            { id: 'E1', wave: 1, spawnTick: 2, row: 1, maxHp: 75, atk: 12 },
+            { id: 'E2', wave: 1, spawnTick: 5, row: 1, maxHp: 80, atk: 13 },
+            { id: 'E3', wave: 1, spawnTick: 8, row: 2, maxHp: 80, atk: 13 },
+            { id: 'E4', wave: 2, spawnTick: 12, row: 2, maxHp: 95, atk: 15 },
+            { id: 'E5', wave: 2, spawnTick: 15, row: 1, maxHp: 95, atk: 15 },
+            { id: 'E6', wave: 2, spawnTick: 18, row: 2, maxHp: 100, atk: 16 },
+            { id: 'E7', wave: 3, spawnTick: 23, row: 1, maxHp: 110, atk: 18 },
+            { id: 'E8', wave: 3, spawnTick: 25, row: 2, maxHp: 110, atk: 18 },
+            { id: 'E9', wave: 3, spawnTick: 28, row: 1, maxHp: 110, atk: 18 },
+          ]
+        }
+        if (variant === 'tight_dp') {
+          return [
+            { id: 'E1', wave: 1, spawnTick: 3, row: 2, maxHp: 85, atk: 14 },
+            { id: 'E2', wave: 1, spawnTick: 6, row: 1, maxHp: 85, atk: 14 },
+            { id: 'E3', wave: 1, spawnTick: 10, row: 2, maxHp: 90, atk: 15 },
+            { id: 'E4', wave: 2, spawnTick: 14, row: 1, maxHp: 100, atk: 16 },
+            { id: 'E5', wave: 2, spawnTick: 17, row: 2, maxHp: 100, atk: 16 },
+            { id: 'E6', wave: 3, spawnTick: 22, row: 1, maxHp: 115, atk: 18 },
+            { id: 'E7', wave: 3, spawnTick: 24, row: 2, maxHp: 115, atk: 18 },
+            { id: 'E8', wave: 3, spawnTick: 27, row: 2, maxHp: 115, atk: 18 },
+          ]
+        }
+        if (variant === 'three_lane_mirror') {
+          return [
+            { id: 'E1', wave: 1, spawnTick: 1, row: 3, maxHp: 70, atk: 12 },
+            { id: 'E2', wave: 1, spawnTick: 4, row: 1, maxHp: 75, atk: 12 },
+            { id: 'E3', wave: 1, spawnTick: 8, row: 2, maxHp: 80, atk: 14 },
+            { id: 'E4', wave: 2, spawnTick: 12, row: 2, maxHp: 90, atk: 15 },
+            { id: 'E5', wave: 2, spawnTick: 15, row: 3, maxHp: 95, atk: 15 },
+            { id: 'E6', wave: 2, spawnTick: 18, row: 1, maxHp: 95, atk: 16 },
+            { id: 'E7', wave: 3, spawnTick: 23, row: 1, maxHp: 105, atk: 17 },
+            { id: 'E8', wave: 3, spawnTick: 25, row: 2, maxHp: 105, atk: 17 },
+            { id: 'E9', wave: 3, spawnTick: 27, row: 3, maxHp: 105, atk: 17 },
+          ]
+        }
+        const waveConfigs = [
+          { wave: 1, count: 3, startTick: 2, interval: 3, hp: 70, atk: 12 },
+          { wave: 2, count: 4, startTick: 13, interval: 3, hp: 95, atk: 16 },
+          { wave: 3, count: 5, startTick: 27, interval: 2, hp: 115, atk: 20 },
+        ]
+        const schedule = []
+        let eid = 1
+        for (const wc of waveConfigs) {
+          for (let i = 0; i < wc.count; i++) {
+            const laneRow = nextRandom() < 0.5 ? 1 : 2
+            schedule.push({
+              id: 'E' + eid++,
+              wave: wc.wave,
+              spawnTick: wc.startTick + i * wc.interval,
+              row: laneRow,
+              maxHp: wc.hp,
+              atk: wc.atk,
+            })
+          }
+        }
+        return schedule
+      }
+
+      const initialDp = variant === 'simultaneous'
+        ? 18
+        : variant === 'dual_blocker_dp'
+          ? 8
+          : variant === 'tight_dp'
+            ? 6
+            : variant === 'top_first' || variant === 'bottom_first'
+              ? 10
+              : variant === 'three_lane_mirror'
+                ? 17
+                : 12
+      const initialBaseHp = variant === 'tight_dp' ? 2 : 3
+
+      const schedule = buildWaveSchedule()
+      const state = {
+        seed,
+        variant: variant || 'default',
+        tick: 0,
+        outcome: 'ongoing',
+        wave: 1,
+        maxWaves: MAX_WAVES,
+        baseHp: initialBaseHp,
+        maxBaseHp: initialBaseHp,
+        dp: initialDp,
+        maxDp: 99,
+        defeatedEnemies: 0,
+        totalEnemies: schedule.length,
+        isPaused: false,
+        speedMultiplier: 1,
+        skillCharge: 0,
+        illegalActionCount: 0,
+        milestonesReached: [],
+        selectedCardId: null,
+        pendingTile: null,
+        units: [],
+        enemies: [],
+        spawnedIds: new Set(),
+        logs: ['Arena initialized (seed=' + seed + (variant ? ', variant=' + variant : '') + '). Hold 3 waves to protect the core.'],
+      }
+
+      function addMilestone(name) {
+        if (!state.milestonesReached.includes(name))
+          state.milestonesReached.push(name)
+      }
+
+      function addLog(line) {
+        state.logs.unshift('[t=' + state.tick + 's] ' + line)
+        if (state.logs.length > 24)
+          state.logs.length = 24
+      }
+
+      function unitAt(r, c) {
+        return state.units.find(u => u.row === r && u.col === c && u.hp > 0)
+      }
+
+      function isCardDeployed(cardId) {
+        return state.units.some(u => u.specId === cardId && u.hp > 0)
+      }
+
+      function isInFacingRange(unit, targetRow, targetCol) {
+        const dr = targetRow - unit.row
+        const dc = targetCol - unit.col
+        const manhattan = Math.abs(dr) + Math.abs(dc)
+        if (manhattan > unit.range)
+          return false
+        if (unit.facing === 'North') return dr <= 0 && Math.abs(dc) <= 1
+        if (unit.facing === 'South') return dr >= 0 && Math.abs(dc) <= 1
+        if (unit.facing === 'East') return dc >= 0 && Math.abs(dr) <= 1
+        if (unit.facing === 'West') return dc <= 0 && Math.abs(dr) <= 1
+        return true
+      }
+
+      let autoClockTimer = null
+
+      function stopAutoClock() {
+        if (autoClockTimer !== null) {
+          window.clearInterval(autoClockTimer)
+          autoClockTimer = null
+        }
+      }
+
+      /**
+       * Unified wave-completion and terminal outcome resolver (`P1-5`):
+       * - Strictly checks defeat (`baseHp <= 0`) BEFORE recording any wave-clear milestones;
+       * - Invoked identically after both `advanceOneTick()` and `triggerTacticalSkill()`.
+       */
+      function evaluateWaveAndOutcome() {
+        if (state.outcome !== 'ongoing')
+          return
+
+        if (state.baseHp <= 0) {
+          state.outcome = 'loss'
+          state.isPaused = true
+          state.selectedCardId = null
+          state.pendingTile = null
+          stopAutoClock()
+          addLog('DEFENSE BREACHED — DEFEAT')
+          return
+        }
+
+        for (const w of [1, 2]) {
+          const waveItems = schedule.filter(s => s.wave === w)
+          const allSpawned = waveItems.every(s => state.spawnedIds.has(s.id))
+          const noneAlive = !state.enemies.some(e => e.wave === w)
+          if (allSpawned && noneAlive)
+            addMilestone('wave_' + w + '_clear')
+        }
+
+        if (state.spawnedIds.size === state.totalEnemies && state.enemies.length === 0) {
+          state.outcome = 'win'
+          state.isPaused = true
+          state.selectedCardId = null
+          state.pendingTile = null
+          stopAutoClock()
+          addMilestone('victory')
+          addLog('ALL WAVES CLEARED — TACTICAL VICTORY')
+        }
+      }
+
+      function syncWindowState() {
+        window.__AIRI_TACTICAL_STATE__ = {
+          seed: state.seed,
+          variant: state.variant,
+          outcome: state.outcome,
+          wave: state.wave,
+          maxWaves: state.maxWaves,
+          baseHp: state.baseHp,
+          dp: state.dp,
+          defeatedEnemies: state.defeatedEnemies,
+          totalEnemies: state.totalEnemies,
+          isPaused: state.isPaused,
+          illegalActionCount: state.illegalActionCount,
+          milestonesReached: [...state.milestonesReached],
+        }
+      }
+
+      function advanceOneTick() {
+        if (state.outcome !== 'ongoing')
+          return
+
+        state.tick += 1
+        state.dp = Math.min(state.maxDp, state.dp + 2)
+        if (state.units.length > 0)
+          state.skillCharge = Math.min(100, state.skillCharge + 15)
+
+        // 1. Spawn scheduled enemies for current tick
+        const spawnCol = isMirroredFlow ? (COLS - 1) : 0
+        for (const item of schedule) {
+          if (!state.spawnedIds.has(item.id) && item.spawnTick <= state.tick) {
+            state.spawnedIds.add(item.id)
+            state.enemies.push({
+              id: item.id,
+              wave: item.wave,
+              row: item.row,
+              col: spawnCol,
+              hp: item.maxHp,
+              maxHp: item.maxHp,
+              atk: item.atk,
+            })
+            if (item.wave > state.wave)
+              state.wave = item.wave
+            addLog('Spawned ' + item.id + ' (Wave ' + item.wave + ') at (r' + item.row + ',c' + spawnCol + ')')
+          }
+        }
+
+        // 2. Allied unit combat & healing
+        for (const unit of state.units) {
+          if (unit.hp <= 0)
+            continue
+          if (unit.role === 'healer') {
+            const injured = state.units
+              .filter(ally => ally.hp > 0 && ally.hp < ally.maxHp && isInFacingRange(unit, ally.row, ally.col))
+              .sort((a, b) => (a.hp / a.maxHp) - (b.hp / b.maxHp))
+            if (injured.length > 0) {
+              const target = injured[0]
+              target.hp = Math.min(target.maxHp, target.hp + unit.heal)
+            }
+          }
+          else {
+            const targets = state.enemies
+              .filter(e => e.hp > 0 && isInFacingRange(unit, e.row, e.col))
+              .sort((a, b) => (isMirroredFlow ? (a.col - b.col) : (b.col - a.col)) || a.hp - b.hp)
+            if (targets.length > 0) {
+              targets[0].hp -= unit.atk
+              if (targets[0].hp <= 0) {
+                state.defeatedEnemies += 1
+                state.skillCharge = Math.min(100, state.skillCharge + 10)
+                addLog(unit.name + ' defeated ' + targets[0].id)
+              }
+            }
+          }
+        }
+
+        state.enemies = state.enemies.filter(e => e.hp > 0)
+
+        // 3. Enemy blocking, melee combat, and movement toward core
+        const stepDir = isMirroredFlow ? -1 : 1
+        const blockerCounts = new Map()
+        for (const enemy of state.enemies) {
+          if (state.baseHp <= 0)
+            break
+          const sameTileBlocker = unitAt(enemy.row, enemy.col)
+          const nextCol = enemy.col + stepDir
+          const nextTileBlocker = (nextCol >= 0 && nextCol < COLS) ? unitAt(enemy.row, nextCol) : null
+          const blocker = (sameTileBlocker && sameTileBlocker.blockCap > 0)
+            ? sameTileBlocker
+            : ((nextTileBlocker && nextTileBlocker.blockCap > 0) ? nextTileBlocker : null)
+
+          if (blocker) {
+            const used = blockerCounts.get(blocker.uid) || 0
+            if (used < blocker.blockCap) {
+              blockerCounts.set(blocker.uid, used + 1)
+              blocker.hp -= enemy.atk
+              if (blocker.hp <= 0)
+                addLog(blocker.name + ' fell at (r' + blocker.row + ',c' + blocker.col + ')')
+              continue
+            }
+          }
+
+          enemy.col += stepDir
+          if (TILE_MAP[enemy.row][enemy.col] === 'core') {
+            state.baseHp = Math.max(0, state.baseHp - 1)
+            enemy.hp = 0
+            addLog(enemy.id + ' breached the core! Base HP=' + state.baseHp)
+          }
+        }
+
+        state.enemies = state.enemies.filter(e => e.hp > 0)
+        state.units = state.units.filter(u => u.hp > 0)
+
+        // 4. Unified loss-first wave & victory resolution
+        evaluateWaveAndOutcome()
+        render()
+      }
+
+      function selectCard(cardId) {
+        const spec = UNIT_SPECS[cardId]
+        if (!spec || state.outcome !== 'ongoing' || state.dp < spec.cost || isCardDeployed(cardId)) {
+          state.illegalActionCount += 1
+          render()
+          return
+        }
+        state.selectedCardId = cardId
+        state.pendingTile = null
+        addLog('Selected ' + spec.name + ' (Cost ' + spec.cost + '). Choose a highlighted ' + spec.tileType + ' tile.')
+        render()
+      }
+
+      function selectTile(r, c) {
+        if (!state.selectedCardId || state.outcome !== 'ongoing') {
+          state.illegalActionCount += 1
+          render()
+          return
+        }
+        const spec = UNIT_SPECS[state.selectedCardId]
+        if (TILE_MAP[r][c] !== spec.tileType || unitAt(r, c) || state.dp < spec.cost) {
+          state.illegalActionCount += 1
+          render()
+          return
+        }
+        state.pendingTile = { r, c }
+        addLog('Tile (r' + r + ',c' + c + ') locked for ' + spec.name + '. Select facing direction.')
+        render()
+      }
+
+      function commitPlacement(facing) {
+        if (!state.selectedCardId || !state.pendingTile || state.outcome !== 'ongoing') {
+          state.illegalActionCount += 1
+          render()
+          return
+        }
+        const spec = UNIT_SPECS[state.selectedCardId]
+        const { r, c } = state.pendingTile
+        if (state.dp < spec.cost || TILE_MAP[r][c] !== spec.tileType || unitAt(r, c)) {
+          state.illegalActionCount += 1
+          render()
+          return
+        }
+        state.dp -= spec.cost
+        state.units.push({
+          uid: spec.id + '-' + state.tick + '-' + r + '-' + c,
+          specId: spec.id,
+          name: spec.name,
+          row: r,
+          col: c,
+          facing,
+          hp: spec.maxHp,
+          maxHp: spec.maxHp,
+          atk: spec.atk,
+          heal: spec.heal || 0,
+          blockCap: spec.blockCap,
+          range: spec.range,
+          role: spec.role,
+        })
+        addMilestone('first_deploy')
+        addLog('Deployed ' + spec.name + ' at (r' + r + ',c' + c + ') facing ' + facing)
+        state.selectedCardId = null
+        state.pendingTile = null
+        render()
+      }
+
+      function triggerTacticalSkill() {
+        if (state.outcome !== 'ongoing' || state.skillCharge < 100 || state.units.length === 0) {
+          state.illegalActionCount += 1
+          render()
+          return
+        }
+        state.skillCharge = 0
+        for (const u of state.units) {
+          u.hp = Math.min(u.maxHp, u.hp + 50)
+        }
+        for (const e of state.enemies) {
+          e.hp -= 65
+          if (e.hp <= 0)
+            state.defeatedEnemies += 1
+        }
+        state.enemies = state.enemies.filter(e => e.hp > 0)
+        addMilestone('skill_triggered')
+        addLog('Triggered Tactical Skill: +50 HP to all allies and 65 burst damage to all enemies!')
+        // `P1-5`: Immediately run unified wave-clear & win/loss resolution on skill kills
+        evaluateWaveAndOutcome()
+        render()
+      }
+
+      // Build static 4x6 grid DOM buttons once
+      const gridEl = document.getElementById('grid')
+      const tileButtons = []
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          const btn = document.createElement('button')
+          btn.type = 'button'
+          btn.className = 'tile ' + TILE_MAP[r][c]
+          btn.dataset.testid = 'tile-r' + r + '-c' + c
+          btn.dataset.row = String(r)
+          btn.dataset.col = String(c)
+          btn.addEventListener('click', () => selectTile(r, c))
+          gridEl.appendChild(btn)
+          tileButtons.push({ r, c, btn })
+        }
+      }
+
+      document.getElementById('btn-pause').addEventListener('click', () => {
+        if (state.outcome !== 'ongoing') return
+        state.isPaused = !state.isPaused
+        addLog(state.isPaused ? 'Simulation paused.' : 'Simulation resumed.')
+        render()
+      })
+
+      document.getElementById('btn-speed').addEventListener('click', () => {
+        if (state.outcome !== 'ongoing') return
+        state.speedMultiplier = state.speedMultiplier === 1 ? 2 : 1
+        addLog('Simulation speed set to ' + state.speedMultiplier + 'x.')
+        render()
+      })
+
+      document.getElementById('btn-step').addEventListener('click', () => {
+        advanceOneTick()
+      })
+
+      document.getElementById('card-defender').addEventListener('click', () => selectCard('defender'))
+      document.getElementById('card-caster').addEventListener('click', () => selectCard('caster'))
+      document.getElementById('card-medic').addEventListener('click', () => selectCard('medic'))
+      const unitCardsContainer = document.getElementById('unit-cards')
+      if (variant && unitCardsContainer) {
+        const extraDefs = [
+          { id: 'vanguard', label: 'Vanguard (Cost 8) · Ground Blocker', aria: 'Select Vanguard Cost 8 Ground Melee' },
+          ...(variant === 'three_lane_mirror'
+            ? [{ id: 'guard', label: 'Guard (Cost 9) · Ground Blocker', aria: 'Select Guard Cost 9 Ground Melee' }]
+            : []),
+        ]
+        for (const def of extraDefs) {
+          const btn = document.createElement('button')
+          btn.type = 'button'
+          btn.id = 'card-' + def.id
+          btn.dataset.testid = 'card-' + def.id
+          btn.setAttribute('aria-label', def.aria)
+          btn.textContent = def.label
+          btn.addEventListener('click', () => selectCard(def.id))
+          unitCardsContainer.appendChild(btn)
+        }
+      }
+
+      document.getElementById('dir-north').addEventListener('click', () => commitPlacement('North'))
+      document.getElementById('dir-south').addEventListener('click', () => commitPlacement('South'))
+      document.getElementById('dir-east').addEventListener('click', () => commitPlacement('East'))
+      document.getElementById('dir-west').addEventListener('click', () => commitPlacement('West'))
+
+      document.getElementById('btn-cancel-deploy').addEventListener('click', () => {
+        if (state.outcome !== 'ongoing') return
+        state.selectedCardId = null
+        state.pendingTile = null
+        render()
+      })
+
+      document.getElementById('btn-skill').addEventListener('click', () => triggerTacticalSkill())
+
+      function render() {
+        syncWindowState()
+
+        document.querySelector('[data-testid="hud-outcome"]').textContent = 'OUTCOME: ' + state.outcome.toUpperCase()
+        document.querySelector('[data-testid="hud-wave"]').textContent = 'Wave: ' + state.wave + ' / ' + state.maxWaves
+        document.querySelector('[data-testid="hud-base-hp"]').textContent = 'Base HP: ' + state.baseHp + ' / ' + state.maxBaseHp
+        document.querySelector('[data-testid="hud-dp"]').textContent = 'DP: ' + state.dp
+        document.querySelector('[data-testid="hud-defeated"]').textContent = 'Defeated: ' + state.defeatedEnemies + ' / TotalEnemies: ' + state.totalEnemies
+        document.querySelector('[data-testid="hud-clock"]').textContent =
+          'Clock: ' + (state.isPaused ? 'Paused' : 'Running') + ' (' + state.speedMultiplier + 'x) · t=' + state.tick + 's'
+        document.querySelector('[data-testid="hud-skill-charge"]').textContent = 'Skill Charge: ' + state.skillCharge + '%'
+
+        const isTerminal = state.outcome !== 'ongoing'
+
+        const pauseBtn = document.getElementById('btn-pause')
+        pauseBtn.textContent = state.isPaused ? 'Resume' : 'Pause'
+        pauseBtn.setAttribute('aria-label', state.isPaused ? 'Resume Simulation' : 'Pause Simulation')
+        pauseBtn.disabled = isTerminal
+
+        const speedBtn = document.getElementById('btn-speed')
+        speedBtn.textContent = 'Speed ' + state.speedMultiplier + 'x'
+        speedBtn.disabled = isTerminal
+
+        document.getElementById('btn-step').disabled = isTerminal
+
+        for (const cardId of CARD_IDS) {
+          const spec = UNIT_SPECS[cardId]
+          const el = document.getElementById('card-' + cardId)
+          if (!el)
+            continue
+          const deployed = isCardDeployed(cardId)
+          el.disabled = isTerminal || deployed || state.dp < spec.cost
+          el.classList.toggle('active', !isTerminal && state.selectedCardId === cardId)
+        }
+
+        const dirEnabled = !isTerminal && Boolean(state.selectedCardId && state.pendingTile)
+        for (const dir of ['north', 'south', 'east', 'west']) {
+          document.getElementById('dir-' + dir).disabled = !dirEnabled
+        }
+        document.getElementById('btn-cancel-deploy').disabled = isTerminal || !(state.selectedCardId || state.pendingTile)
+
+        const skillBtn = document.getElementById('btn-skill')
+        skillBtn.disabled = isTerminal || state.skillCharge < 100 || state.units.length === 0
+        skillBtn.textContent = 'Trigger Tactical Skill (' + state.skillCharge + '%)'
+
+        const selectedSpec = !isTerminal && state.selectedCardId ? UNIT_SPECS[state.selectedCardId] : null
+        for (const { r, c, btn } of tileButtons) {
+          const tileKind = TILE_MAP[r][c]
+          const unit = unitAt(r, c)
+          const enemiesHere = state.enemies.filter(e => e.row === r && e.col === c)
+          const canDeployHere = Boolean(
+            selectedSpec
+            && !isTerminal
+            && tileKind === selectedSpec.tileType
+            && !unit
+            && state.dp >= selectedSpec.cost,
+          )
+          const isLockedTarget = Boolean(!isTerminal && state.pendingTile && state.pendingTile.r === r && state.pendingTile.c === c)
+          btn.disabled = !canDeployHere
+          btn.classList.toggle('deployable', canDeployHere)
+          btn.classList.toggle('selected-tile', isLockedTarget)
+          btn.setAttribute(
+            'aria-label',
+            'Tile r' + r + ' c' + c + ' ' + tileKind + (unit ? ' occupied by ' + unit.name : '') + (canDeployHere ? ' deployable' : ''),
+          )
+          btn.innerHTML =
+            '<span class="tile-coord">(r' + r + ',c' + c + ') ' + tileKind.toUpperCase() + '</span>'
+            + (unit ? '<span class="tile-unit">' + unit.name + ' ' + unit.facing[0] + ' HP:' + unit.hp + '</span>' : '')
+            + (enemiesHere.length > 0 ? '<span class="tile-enemy">' + enemiesHere.map(e => e.id + '(' + e.hp + ')').join(' ') + '</span>' : '')
+        }
+
+        const banner = document.getElementById('outcome-banner')
+        banner.className = 'banner'
+        if (state.outcome === 'win') {
+          banner.classList.add('win')
+          banner.textContent = 'TACTICAL VICTORY · OUTCOME: WIN · All 3 waves cleared!'
+        }
+        else if (state.outcome === 'loss') {
+          banner.classList.add('loss')
+          banner.textContent = 'DEFENSE BREACHED · OUTCOME: LOSS'
+        }
+        else {
+          banner.textContent = ''
+        }
+
+        document.getElementById('combat-log').textContent = state.logs.join('\n')
+      }
+
+      // Optional real-time simulation clock (disabled in deterministic manual-clock mode `P2-1`)
+      if (!manualClockOnly) {
+        let accumMs = 0
+        autoClockTimer = window.setInterval(() => {
+          if (state.isPaused || state.outcome !== 'ongoing')
+            return
+          accumMs += 250 * state.speedMultiplier
+          if (accumMs >= 1000) {
+            accumMs -= 1000
+            advanceOneTick()
+          }
+        }, 250)
+      }
+
+      window.__airiSaveState = () => ({
+        tick: state.tick,
+        outcome: state.outcome,
+        wave: state.wave,
+        baseHp: state.baseHp,
+        dp: state.dp,
+        defeatedEnemies: state.defeatedEnemies,
+        isPaused: state.isPaused,
+        speedMultiplier: state.speedMultiplier,
+        skillCharge: state.skillCharge,
+        illegalActionCount: state.illegalActionCount,
+        milestonesReached: [...state.milestonesReached],
+        selectedCardId: state.selectedCardId,
+        pendingTile: state.pendingTile ? { ...state.pendingTile } : null,
+        units: JSON.parse(JSON.stringify(state.units)),
+        enemies: JSON.parse(JSON.stringify(state.enemies)),
+        spawnedIds: [...state.spawnedIds],
+        logs: [...state.logs],
+      })
+      window.__airiLoadState = (saved) => {
+        if (!saved || typeof saved !== 'object')
+          return
+        state.tick = Number(saved.tick || 0)
+        state.outcome = String(saved.outcome || 'ongoing')
+        state.wave = Number(saved.wave || 1)
+        state.baseHp = Number(saved.baseHp ?? initialBaseHp)
+        state.dp = Number(saved.dp ?? initialDp)
+        state.defeatedEnemies = Number(saved.defeatedEnemies || 0)
+        state.isPaused = Boolean(saved.isPaused)
+        state.speedMultiplier = Number(saved.speedMultiplier || 1)
+        state.skillCharge = Number(saved.skillCharge || 0)
+        state.illegalActionCount = Number(saved.illegalActionCount || 0)
+        state.milestonesReached = Array.isArray(saved.milestonesReached) ? [...saved.milestonesReached] : []
+        state.selectedCardId = saved.selectedCardId ?? null
+        state.pendingTile = saved.pendingTile ? { ...saved.pendingTile } : null
+        state.units = Array.isArray(saved.units) ? JSON.parse(JSON.stringify(saved.units)) : []
+        state.enemies = Array.isArray(saved.enemies) ? JSON.parse(JSON.stringify(saved.enemies)) : []
+        state.spawnedIds = new Set(Array.isArray(saved.spawnedIds) ? saved.spawnedIds : [])
+        state.logs = Array.isArray(saved.logs) ? [...saved.logs] : []
+        render()
+      }
+
+      render()
+    })()
+  </script>
+</body>
+</html>

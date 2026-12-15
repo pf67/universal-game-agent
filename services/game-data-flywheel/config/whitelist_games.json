@@ -1,0 +1,88 @@
+{
+  "games": [
+    {
+      "game_id": "pokemon_leafgreen",
+      "genre": "pokemon",
+      "display_name": "宝可梦 火红/叶绿 (GBA)",
+      "control_mode": "keyboard",
+      "process_names": ["visualboyadvance-m.exe", "mgba.exe", "retroarch.exe"],
+      "window_title_keywords": ["pokemon", "leafgreen", "firered", "宝可梦", "叶绿", "火红", "visualboyadvance", "mgba"],
+      "system_prompt_hint": "2D像素回合制宝可梦RPG。常用键位: Z=A确认, X=B取消, 方向键移动, ENTER=Start菜单, BACKSPACE=Select。",
+      "key_map": {
+        "a": "Z",
+        "b": "X",
+        "up": "UP",
+        "down": "DOWN",
+        "left": "LEFT",
+        "right": "RIGHT",
+        "start": "ENTER",
+        "select": "BACKSPACE",
+        "l": "A",
+        "r": "S"
+      }
+    },
+    {
+      "game_id": "slay_the_spire",
+      "genre": "card",
+      "display_name": "杀戮尖塔 (Slay the Spire)",
+      "control_mode": "mouse",
+      "process_names": ["slaythespire.exe"],
+      "window_title_keywords": ["slay the spire", "杀戮尖塔"],
+      "system_prompt_hint": "回合制Roguelike卡牌构筑游戏。观察能量费用、手牌效果、敌人意图与格挡值，通过拖拽或点击出牌、结束回合与路线选图。"
+    },
+    {
+      "game_id": "witch_journey_card",
+      "genre": "card",
+      "display_name": "魔女-终末之旅 (卡牌AVG)",
+      "control_mode": "mouse",
+      "process_names": [],
+      "window_title_keywords": ["魔女", "终末之旅"],
+      "system_prompt_hint": "卡牌构筑结合AVG剧情。识别手牌费用、敌我状态、商店/事件选项，点击或拖拽完成出牌与对话分支选择。"
+    },
+    {
+      "game_id": "innocent_court_avg",
+      "genre": "avg",
+      "display_name": "无罪之庭 (法庭AVG)",
+      "control_mode": "mouse",
+      "process_names": [],
+      "window_title_keywords": ["无罪之庭"],
+      "system_prompt_hint": "法庭推理AVG。阅读证词矛盾，在证物栏切换并出示对应证物，点击推进对话与关键分支选择。"
+    },
+    {
+      "game_id": "ace_attorney_avg",
+      "genre": "avg",
+      "display_name": "逆转裁判 (Ace Attorney)",
+      "control_mode": "hybrid",
+      "process_names": ["pwaat.exe", "ajtrilogy.exe"],
+      "window_title_keywords": ["phoenix wright", "ace attorney", "逆转裁判"],
+      "system_prompt_hint": "法庭推理文字冒险AVG。在寻问环节识别证言破绽，威慑或出示正确证物。"
+    },
+    {
+      "game_id": "hidden_world_hegemony",
+      "genre": "card",
+      "display_name": "隐秘世界 · 霸权 (Secret World: Hegemony)",
+      "control_mode": "mouse",
+      "process_names": [],
+      "window_title_keywords": ["隐秘世界", "SECRET WORLD", "HEGEMONY"],
+      "system_prompt_hint": "网页版1v1地区争夺策略卡牌（纯DOM/ARIA）。建立资产产费与忠诚，明置/秘密派遣角色到三大地区，经调查◈/战斗⚔/势力⚑三阶段结算争夺8点胜分；严格仅限人机陪练。"
+    },
+    {
+      "game_id": "hearthstone",
+      "genre": "card",
+      "display_name": "炉石传说 (Hearthstone)",
+      "control_mode": "mouse",
+      "process_names": ["hearthstone.exe"],
+      "window_title_keywords": ["hearthstone", "炉石传说"],
+      "system_prompt_hint": "回合制策略卡牌对战游戏。管理法力水晶、手牌与随从场面，通过拖拽打出法术/随从并指定攻击目标，或点击英雄技能与结束回合按钮。"
+    },
+    {
+      "game_id": "arknights",
+      "genre": "strategy",
+      "display_name": "明日方舟 (Arknights)",
+      "control_mode": "mouse",
+      "process_names": ["arknights.exe", "dnplayer.exe", "mumuplayer.exe"],
+      "window_title_keywords": ["arknights", "明日方舟"],
+      "system_prompt_hint": "实时网格塔防策略游戏。观察部署费用(DP)与敌方波次路线，通过二段拖拽完成干员部署（从底部干员栏拖至战场绿格，再从格子中心向四向轮盘拖拽选定攻击朝向），并在合适时机点击干员开启技能或撤退。"
+    }
+  ]
+}

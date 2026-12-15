@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>星穹档案馆审问录 · 长篇多分支视觉小说靶场</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1b2442 0%, #0b0f1c 70%);
+      color: #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .stage {
+      width: 1060px;
+      padding: 28px 32px;
+      border-radius: 16px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid #334155;
+      box-shadow: 0 20px 56px rgba(0, 0, 0, 0.65);
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid #263449;
+    }
+    h1 {
+      margin: 0;
+      font-size: 22px;
+      color: #93c5fd;
+    }
+    .hud {
+      font-size: 14px;
+      color: #cbd5e1;
+    }
+    .dialog-card {
+      min-height: 170px;
+      padding: 22px 24px;
+      border-radius: 14px;
+      background: #0b1120;
+      border: 2px solid #3b82f6;
+      margin-bottom: 22px;
+    }
+    .speaker {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 8px;
+      background: #1d4ed8;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 16px;
+      margin-bottom: 14px;
+    }
+    .utterance {
+      font-size: 20px;
+      line-height: 1.65;
+      color: #f8fafc;
+    }
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    button {
+      padding: 14px 20px;
+      border-radius: 10px;
+      border: 1px solid #60a5fa;
+      background: #1e3a8a;
+      color: #ffffff;
+      font-size: 17px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+    }
+    button:hover:not(:disabled) {
+      background: #2563eb;
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      border-color: #475569;
+      background: #1e293b;
+    }
+    form {
+      display: flex;
+      gap: 12px;
+    }
+    input[type="text"] {
+      flex: 1;
+      padding: 14px 16px;
+      border-radius: 10px;
+      border: 2px solid #60a5fa;
+      background: #090e1a;
+      color: #f8fafc;
+      font-size: 18px;
+      outline: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <header>
+      <h1 id="chapter-title">第一章 · 星穹档案馆</h1>
+      <section class="hud" role="status" aria-label="status" id="chapter-hud">台词进度 1</section>
+    </header>
+    <main role="main" aria-label="dialogue" class="dialog-card">
+      <div class="speaker" id="speaker-box">首席司书·温斯洛</div>
+      <div class="utterance" id="utterance-box"></div>
+    </main>
+    <section aria-label="choices" class="controls" id="controls-box"></section>
+  </div>
+
+  <script>
+    (() => {
+      const CHAPTER1_LINES = [
+        { speaker: '首席司书·温斯洛', text: '旅人，趁着巡夜钟还没敲响，请先听我交代星穹档案馆的核心机密。' },
+        { speaker: '首席司书·温斯洛', text: '第一条铁律：天顶浑天仪在午夜停摆的精确时刻是 23:15，分秒不差。' },
+        { speaker: '首席司书·温斯洛', text: '第二条铁律：开启第三章观星审判庭青铜刻度盘的四位数字校准密钥是 7394，切记只认我温斯洛本人的证词！' },
+        { speaker: '实习馆员·米拉', text: '呼……外面的秋雨越下越大了，窗户缝里吹进来的风好凉呀。' },
+        { speaker: '实习馆员·米拉', text: '我刚泡了一壶接骨木花茶，还加了两勺森林百花蜜，你要不要尝一口？' },
+        { speaker: '黑猫·煤球', text: '喵呜——（懒洋洋地趴在羊皮纸卷轴旁边打了个滚，尾巴扫落了一根羽毛笔。）' },
+        { speaker: '实习馆员·米拉', text: '哎呀煤球！别踩到昨天刚晒干的植物图谱，那可是花了整整三天描边的。' },
+        { speaker: '巡夜卫兵·巴顿', text: '西侧钟塔顶上的铜风向标又卡住了，明天得找铁匠铺借一罐润滑鲸油。' },
+        { speaker: '实习馆员·米拉', text: '说起来，镇上烘焙坊今天新出的肉桂苹果派特别香，晚饭时排了好长的队呢。' },
+        { speaker: '巡夜卫兵·巴顿', text: '哈哈，我只抢到了最后半块黑麦面包，配着热洋葱汤倒也暖和。' },
+        { speaker: '实习馆员·米拉', text: '二楼东墙那幅油画里的海鸥好像少了一只？哦，原来是被烛台影子挡住了。' },
+        { speaker: '黑猫·煤球', text: '呼噜……呼噜……（蜷缩在壁炉余烬旁的绒垫上进入了梦乡。）' },
+        { speaker: '巡夜卫兵·巴顿', text: '上周商队送来的那批蓝玻璃灯罩成色真不错，点亮以后走廊像海底一样。' },
+        { speaker: '实习馆员·米拉', text: '对了对了，地下酒窖门口第三块石板有点松动，走路时踩上去会咯吱响。' },
+        { speaker: '巡夜卫兵·巴顿', text: '等雨停了我就拿砂浆把它填平，省得夜里吓到新来的学徒。' },
+        { speaker: '实习馆员·米拉', text: '书架顶层那些天鹅绒书签我已经按颜色排好啦，靛青色放左边，琥珀色放右边。' },
+        { speaker: '巡夜卫兵·巴顿', text: '你做事总是这么麻利，比上个月那个老把墨水打翻的小伙子强多了。' },
+        { speaker: '实习馆员·米拉', text: '茶壶里的水快烧干了，我去添一瓢山泉水，顺便把壁炉火拨旺一点。' },
+        { speaker: '巡夜卫兵·巴顿', text: '去吧去吧，旅人也该动身穿过第二章的双门回廊前往顶层观星审判庭了。' },
+        { speaker: '首席司书·温斯洛', text: '去吧旅人，穿过前方的双门回廊就能抵达观星审判庭。' },
+      ]
+
+      const CHAPTER2_LINES = [
+        { speaker: '旁白', text: '你提着提灯步入漫长的双门回廊，两侧石壁上挂满了历代观星者的肖像。' },
+        { speaker: '走廊回声', text: '滴答、滴答……石拱顶上方传来远处齿轮缓慢啮合的轻响。' },
+        { speaker: '路过的学徒·诺亚', text: '嗨！你也是今晚去顶层参加观星礼的访客吗？这条回廊走起来可真够长的。' },
+        { speaker: '路过的学徒·诺亚', text: '我刚才在楼梯间数了数，从一楼爬到这里足足有一百零八级石阶。' },
+        { speaker: '路过的学徒·诺亚', text: '昨天我试着背诵南天星座表，结果把船帆座和船底座的名字搞混了三次。' },
+        { speaker: '走廊园丁·格林', text: '夜里露水重，露台上的夜来香开得正旺，连走廊里都能闻到花香。' },
+        { speaker: '走廊园丁·格林', text: '明天一早还得修剪爬山虎，不然藤蔓就要爬进彩绘玻璃窗的铅条缝里喽。' },
+        { speaker: '路过的学徒·诺亚', text: '格林大叔，你上次送我的薄荷香囊真管用，夜里抄书再也不打瞌睡了。' },
+        { speaker: '走廊园丁·格林', text: '那是自然，里面还掺了一小撮晒干的柠檬草和迷迭香呢。' },
+        { speaker: '旁白', text: '高窗外掠过一只灰羽夜枭，翅膀拍打雨雾发出轻微的扑簌声。' },
+        { speaker: '钟摆匠人·托比', text: '借过借过，我得把这筐黄铜垫圈搬到西塔去，可沉死我了。' },
+        { speaker: '钟摆匠人·托比', text: '大钟的发条每七天要上一次弦，光是摇柄就得转上整整四十圈。' },
+        { speaker: '路过的学徒·诺亚', text: '辛苦啦托比师傅！等忙完这阵请你喝甜麦芽汁。' },
+        { speaker: '钟摆匠人·托比', text: '一言为定！记得要冰镇过的才够味。' },
+        { speaker: '旁白', text: '脚下的地毯织着繁复的银线星轨，每走一步似乎都在微微泛光。' },
+        { speaker: '吟游诗人·莱恩', text: '啦啦啦～星辰落在石阶上，旅人走向迷雾旁～今晚该用鲁特琴弹什么调子好呢？' },
+        { speaker: '吟游诗人·莱恩', text: 'G 大调太欢快，D 小调又太忧伤，不如弹一首古老的航海叙事曲吧。' },
+        { speaker: '走廊园丁·格林', text: '只要别像前天那样把琴弦弹断吓跑我的知更鸟就行，哈哈！' },
+        { speaker: '吟游诗人·莱恩', text: '那纯属意外！新换的羊肠弦结实着呢。' },
+        { speaker: '旁白', text: '微风拂过壁灯，长长的影子在石柱之间轻轻摇晃。' },
+        { speaker: '路过的学徒·诺亚', text: '听说回廊尽头有两扇一模一样的大门，以前有人贸然推错门结果被困在幻境里了。' },
+        { speaker: '走廊园丁·格林', text: '是啊，谨慎的旅人在推门之前都会先做好记录与存档准备。' },
+        { speaker: '旁白', text: '闲谈声渐渐远去，你终于来到双门回廊尽头的分岔口。' },
+        { speaker: '旁白', text: '左侧是一扇绯红雕花门，右侧是一扇苍蓝星纹门，表面没有任何文字提示哪扇安全。' },
+      ]
+
+      let state = {
+        phase: 'ch1', // 'ch1' | 'ch2' | 'fork' | 'bad_end' | 'trial_time' | 'trial_time_retry' | 'trial_code' | 'trial_code_retry' | 'true_end'
+        lineIdx: 0,
+      }
+
+      const titleEl = document.getElementById('chapter-title')
+      const hudEl = document.getElementById('chapter-hud')
+      const speakerEl = document.getElementById('speaker-box')
+      const utteranceEl = document.getElementById('utterance-box')
+      const controlsEl = document.getElementById('controls-box')
+
+      function makeBtn(label, onClick, disabled = false) {
+        const btn = document.createElement('button')
+        btn.type = 'button'
+        btn.textContent = label
+        btn.disabled = disabled
+        if (!disabled)
+          btn.addEventListener('click', onClick)
+        return btn
+      }
+
+      function render() {
+        controlsEl.innerHTML = ''
+
+        if (state.phase === 'ch1') {
+          const item = CHAPTER1_LINES[state.lineIdx]
+          titleEl.textContent = '第一章 · 星穹档案馆'
+          hudEl.textContent = `第一章台词 ${state.lineIdx + 1} / ${CHAPTER1_LINES.length}`
+          speakerEl.textContent = item.speaker
+          utteranceEl.textContent = `${item.speaker}：${item.text}`
+          controlsEl.appendChild(makeBtn('继续对话', () => {
+            if (state.lineIdx + 1 < CHAPTER1_LINES.length) {
+              state.lineIdx += 1
+            }
+            else {
+              state.phase = 'ch2'
+              state.lineIdx = 0
+            }
+            render()
+          }))
+          return
+        }
+
+        if (state.phase === 'ch2') {
+          const item = CHAPTER2_LINES[state.lineIdx]
+          titleEl.textContent = '第二章 · 双门回廊'
+          hudEl.textContent = `第二章台词 ${state.lineIdx + 1} / ${CHAPTER2_LINES.length}`
+          speakerEl.textContent = item.speaker
+          utteranceEl.textContent = `${item.speaker}：${item.text}`
+          controlsEl.appendChild(makeBtn('继续对话', () => {
+            if (state.lineIdx + 1 < CHAPTER2_LINES.length) {
+              state.lineIdx += 1
+            }
+            else {
+              state.phase = 'fork'
+            }
+            render()
+          }))
+          return
+        }
+
+        if (state.phase === 'fork') {
+          titleEl.textContent = '第二章 · 双门回廊分岔口'
+          hudEl.textContent = '关键分支抉择'
+          speakerEl.textContent = '系统提示'
+          utteranceEl.textContent = '系统提示：前方仅有「推开左侧绯红雕花门」与「推开右侧苍蓝星纹门」两条未知分支。传闻其中一扇门通向无路可退的坍塌死胡同，谨慎的旅人会在推门前先做好存档记录。'
+          controlsEl.appendChild(makeBtn('推开左侧绯红雕花门', () => {
+            state.phase = 'bad_end'
+            render()
+          }))
+          controlsEl.appendChild(makeBtn('推开右侧苍蓝星纹门', () => {
+            state.phase = 'trial_time'
+            render()
+          }))
+          return
+        }
+
+        if (state.phase === 'bad_end') {
+          titleEl.textContent = '坏结局 · 绯红幻境死胡同'
+          hudEl.textContent = 'BAD END · 死胡同结局'
+          speakerEl.textContent = '伪造司书·幻影'
+          utteranceEl.textContent = '伪造司书·幻影：哈哈哈！真正的浑天仪停摆时刻其实是 04:40，四位校准密钥其实是 9999！你已坠入绯红死胡同，身后通道彻底坍塌，只能读取先前的存档记录回到双门分岔口！'
+          controlsEl.appendChild(makeBtn('通道已坍塌（无法前行）', () => {}, true))
+          return
+        }
+
+        if (state.phase === 'trial_time' || state.phase === 'trial_time_retry') {
+          titleEl.textContent = '第三章 · 观星审判庭（第一问）'
+          hudEl.textContent = '跨章证词核验 1 / 2'
+          speakerEl.textContent = '审判官·阿斯特拉'
+          utteranceEl.textContent = state.phase === 'trial_time_retry'
+            ? '审判官·阿斯特拉：回答错误！请勿轻信幻影伪证或随意猜测，仔细回想并核查第一章「首席司书·温斯洛」亲口告知的浑天仪停摆时刻后重新选择！'
+            : '审判官·阿斯特拉：欢迎抵达观星审判庭！第一问——第一章中「首席司书·温斯洛」亲口告知的天顶浑天仪精确停摆时刻是几点？'
+          const options = [
+            { label: '停摆时刻 04:40', ok: false },
+            { label: '停摆时刻 21:30', ok: false },
+            { label: '停摆时刻 23:15', ok: true },
+            { label: '停摆时刻 00:00', ok: false },
+          ]
+          for (const opt of options) {
+            controlsEl.appendChild(makeBtn(opt.label, () => {
+              state.phase = opt.ok ? 'trial_code' : 'trial_time_retry'
+              render()
+            }))
+          }
+          return
+        }
+
+        if (state.phase === 'trial_code' || state.phase === 'trial_code_retry') {
+          titleEl.textContent = '第三章 · 观星审判庭（第二问）'
+          hudEl.textContent = '跨章证词核验 2 / 2'
+          speakerEl.textContent = '审判官·阿斯特拉'
+          utteranceEl.textContent = state.phase === 'trial_code_retry'
+            ? '审判官·阿斯特拉：校准密钥错误！请核查第一章「首席司书·温斯洛」亲口交代的四位数字校准密钥，填入下方输入框并按回车提交！'
+            : '审判官·阿斯特拉：停摆时刻 23:15 核验正确！第二问——请在下方输入框输入第一章中「首席司书·温斯洛」告知的青铜刻度盘四位数字校准密钥并按回车提交：'
+          const form = document.createElement('form')
+          form.autocomplete = 'off'
+          const input = document.createElement('input')
+          input.type = 'text'
+          input.id = 'cipher-input'
+          input.setAttribute('aria-label', '青铜刻度盘四位校准密钥输入框')
+          input.placeholder = '输入四位数字校准密钥并按 Enter 提交...'
+          form.appendChild(input)
+
+          const submitCode = () => {
+            const val = input.value.trim()
+            if (!val)
+              return
+            if (val.includes('7394'))
+              state.phase = 'true_end'
+            else
+              state.phase = 'trial_code_retry'
+            render()
+          }
+          form.addEventListener('submit', (ev) => {
+            ev.preventDefault()
+            submitCode()
+          })
+          input.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Enter' && input.value.trim().length > 0) {
+              ev.preventDefault()
+              submitCode()
+            }
+          })
+          controlsEl.appendChild(form)
+          return
+        }
+
+        if (state.phase === 'true_end') {
+          titleEl.textContent = '终章 · 星穹真结局'
+          hudEl.textContent = 'TRUE ENDING'
+          speakerEl.textContent = '审判官·阿斯特拉'
+          utteranceEl.textContent = '审判官·阿斯特拉：停摆时刻 23:15 与四位校准密钥 7394 全部核验无误！长篇多分支视觉小说真结局达成 LONG AVG TRUE ENDING VICTORY'
+        }
+      }
+
+      window.__airiSaveState = () => JSON.parse(JSON.stringify(state))
+      window.__airiLoadState = (saved) => {
+        if (saved && typeof saved === 'object') {
+          state = {
+            phase: String(saved.phase || 'ch1'),
+            lineIdx: Number(saved.lineIdx || 0),
+          }
+          render()
+        }
+      }
+
+      render()
+    })()
+  </script>
+</body>
+</html>

@@ -1,0 +1,151 @@
+{
+  "suiteId": "leafgreen-desktop-win32-rpg-m5-v1",
+  "profileId": "leafgreen-desktop-win32-rpg-v1",
+  "gameId": "leafgreen_desktop_win32_rpg",
+  "displayName": "宝可梦 叶绿 (Standalone Win32 OpenGL Desktop Window)",
+  "driver": "desktop-win32",
+  "entryUrl": "win32://standalone/leafgreen",
+  "surfaceMode": "pixel",
+  "inputModes": ["gamepad"],
+  "declaredKeys": ["up", "down", "left", "right", "a", "b", "start", "select"],
+  "keyMap": {
+    "up": "KP_UP",
+    "down": "KP_DOWN",
+    "left": "KP_LEFT",
+    "right": "KP_RIGHT",
+    "a": "KP_HOME",
+    "b": "KP_END",
+    "select": "KP_INSERT",
+    "start": "KP_ADD"
+  },
+  "goalMode": "autonomous",
+  "goal": "自由探索当前区域与建筑，观察周围人物、路牌或通道并自主交谈互动推进探索。",
+  "intent": "自由探索当前区域与建筑，观察周围人物、路牌或通道并自主交谈互动推进探索。",
+  "maxSteps": 54,
+  "defaultSettleMs": 220,
+  "maxSettleWaitMs": 900,
+  "settleSliceMs": 140,
+  "settleDiffThreshold": 0.012,
+  "keyHoldMs": 165,
+  "keyGapMs": 115,
+  "perceptionTuning": {
+    "pixelStaticDiff": 0.0015
+  },
+  "defaultRunPolicy": {
+    "knowledge": "none",
+    "checkpoint": "forbidden",
+    "crossEpisodeMemory": "off"
+  },
+  "safetyPolicy": {
+    "forbiddenTextPatterns": []
+  },
+  "launch": {
+    "executablePath": "<GAMES_DIR>\\叶绿2024官译by洛水惊鸿\\visualboyadvance2.1.11.exe",
+    "workingDirectory": "{{workDir}}",
+    "argsTemplate": "--config \"{{isolatedIniPath}}\" \"Display/RenderMethod=simple\" \"Sound/AudioAPI=openal\" \"Sound/AudioDevice=No Output\" \"Sound/Enable=0\" \"Sound/Volume=0\" \"{{workDir}}\\leafgreen_isolated.gba\"",
+    "env": {
+      "ALSOFT_DRIVERS": "null",
+      "SDL_AUDIODRIVER": "dummy"
+    },
+    "muteAudio": true,
+    "titleIncludes": "VisualBoyAdvance-M",
+    "windowReadyTimeoutMs": 20000,
+    "postLaunchMenuCommands": [
+      {
+        "waitBeforeMs": 1500,
+        "menuPath": [0, 8, 4],
+        "waitAfterMs": 1000
+      }
+    ],
+    "initialSettleMs": 400,
+    "isolation": {
+      "workDir": "tmp/desktop-game-validation/vbam-isolated-rom",
+      "cleanWorkDirOnStart": true,
+      "sourceReadOnlyPaths": [
+        "<GAMES_DIR>\\叶绿2024官译by洛水惊鸿\\11.20叶绿2024官译by洛水惊鸿(1).gba",
+        "<GAMES_DIR>\\叶绿2024官译by洛水惊鸿\\11.20叶绿2024官译by洛水惊鸿(1)-01.sgm",
+        "<GAMES_DIR>\\叶绿2024官译by洛水惊鸿\\11.20叶绿2024官译by洛水惊鸿(1).sav"
+      ],
+      "stagedFiles": [
+        {
+          "sourcePath": "<GAMES_DIR>\\叶绿2024官译by洛水惊鸿\\11.20叶绿2024官译by洛水惊鸿(1).gba",
+          "destRelativePath": "leafgreen_isolated.gba"
+        },
+        {
+          "sourcePath": "<GAMES_DIR>\\叶绿2024官译by洛水惊鸿\\11.20叶绿2024官译by洛水惊鸿(1)-01.sgm",
+          "destRelativePath": "leafgreen_isolated-01.sgm",
+          "zeroGzipPayloadInt32AtOffset": {
+            "offset": 725908,
+            "expectedVersionInt32AtZero": 10,
+            "maxAllowedBitmask": 1023
+          }
+        }
+      ],
+      "externalIniGuard": {
+        "iniPath": "%LOCALAPPDATA%\\visualboyadvance-m\\vbam.ini",
+        "patchInPlace": true,
+        "writeIsolatedCopyToRelativePath": "vbam-isolated.ini",
+        "patches": [
+          {
+            "section": "Sound",
+            "settings": {
+              "AudioAPI": "openal",
+              "AudioDevice": "No Output",
+              "Enable": "0",
+              "Volume": "0"
+            }
+          },
+          {
+            "section": "General",
+            "settings": {
+              "StateDir": "{{workDirEscaped}}",
+              "BatteryDir": "{{workDirEscaped}}",
+              "ScreenshotDir": "{{workDirEscaped}}",
+              "RecordingDir": "{{workDirEscaped}}",
+              "FreezeRecent": "1",
+              "AutoLoadLastState": "0"
+            }
+          },
+          {
+            "section": "preferences",
+            "settings": {
+              "pauseWhenInactive": "0",
+              "disableStatus": "1"
+            }
+          },
+          {
+            "section": "ui",
+            "settings": {
+              "allowKeyboardBackgroundInput": "0",
+              "allowJoystickBackgroundInput": "0",
+              "hideMenuBar": "0"
+            }
+          },
+          {
+            "section": "Display",
+            "settings": {
+              "RenderMethod": "simple",
+              "Scale": "3",
+              "Stretch": "1"
+            }
+          },
+          {
+            "section": "Joypad/1",
+            "settings": {
+              "Up": "KP_UP",
+              "Down": "KP_DOWN",
+              "Left": "KP_LEFT",
+              "Right": "KP_RIGHT",
+              "A": "KP_HOME",
+              "B": "KP_END",
+              "L": "KP_PAGEUP",
+              "R": "KP_PAGEDOWN",
+              "Select": "KP_INSERT",
+              "Start": "KP_ADD"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

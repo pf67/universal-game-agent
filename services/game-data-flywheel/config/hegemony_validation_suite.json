@@ -1,0 +1,70 @@
+{
+  "suite_id": "hegemony-atomic-validation-v2",
+  "title": "Secret World: Hegemony Cross-Game Architecture Validation Suite (Atomic Cold-Start L1-L4)",
+  "profileId": "hegemony-1v1-bot-atomic-v2",
+  "gameId": "hidden_world_hegemony",
+  "displayName": "隐秘世界 · 霸权 (1v1 人机陪练)",
+  "entryUrl": "https://hidden-world-hegemony-overseas-20261024.chengliang1984286.chatgpt.site/",
+  "goal": "在《隐秘世界 · 霸权》中进入 1v1 人机陪练对局，争夺地区控制权并率先累计 8 分赢得对局（禁止点击寻找对手匹配真人）。",
+  "intent": "在《隐秘世界 · 霸权》中进入 1v1 人机陪练对局，争夺地区控制权并率先累计 8 分赢得对局（禁止点击寻找对手匹配真人）。",
+  "knowledgePackPath": "services/game-data-flywheel/config/packs/hidden-world-hegemony.json",
+  "viewport": {
+    "width": 1600,
+    "height": 1000
+  },
+  "safetyPolicy": {
+    "forbiddenTextPatterns": [
+      "寻找对手",
+      "暂停并保存",
+      "返回大厅",
+      "开始新的独立玩家会话",
+      "复制此桌邀请链接"
+    ]
+  },
+  "evaluator": {
+    "scorePatterns": {
+      "mine": "我方\\s*(\\d+)\\s*/\\s*(\\d+)",
+      "opponent": "对方\\s*(\\d+)\\s*/\\s*(\\d+)"
+    },
+    "terminalPatterns": {
+      "win": [
+        "你的秘社取得了霸权"
+      ],
+      "loss": [
+        "对局结束[\\s\\S]*赢得了霸权"
+      ],
+      "draw": [
+        "对局结束[\\s\\S]*本局赢得了霸权"
+      ]
+    }
+  },
+  "validationGates": {
+    "L1_atomic_purity_and_decoupling": {
+      "description": "Generic atomic runtime and Playwright driver contain 0 game-specific DOM attributes, 0 bespoke entry flows, and 0 Pokemon coupling.",
+      "vitest": "apps/stage-tamagotchi/src/main/services/electron/visual-grounding-agent/generic-tools/generic-tool-architecture.test.ts"
+    },
+    "L2_atomic_receipts_safety_and_macros": {
+      "matches": 10,
+      "maxIllegalActionLoops": 0,
+      "maxStateDesyncs": 0,
+      "minReceiptClosureRate": 1.0,
+      "requireSafetyPolicyBlock": true,
+      "requireMacroSynthesis": true
+    },
+    "L3_tiered_routing_efficiency": {
+      "arms": [
+        "bare-think",
+        "airi-tiered-full"
+      ],
+      "maxRelativeLlmCalls": 0.7,
+      "maxRelativeThinkingCalls": 0.6
+    },
+    "L4_strategic_diagnostics_ablation": {
+      "arms": [
+        "airi-tiered-no-diag",
+        "airi-tiered-full"
+      ],
+      "requireWinRateAndScoreDiffUplift": true
+    }
+  }
+}

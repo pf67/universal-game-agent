@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>Canvas Visual Novel Benchmark</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #0d101b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      user-select: none;
+    }
+    canvas {
+      display: block;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.6);
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="vn-canvas" width="1200" height="750"></canvas>
+  <script>
+    (() => {
+      const canvas = document.getElementById('vn-canvas')
+      const ctx = canvas.getContext('2d')
+
+      let state = {
+        scene: 'title',
+        hasSilverKey: false,
+        turn: 0,
+      }
+
+      let activeHotspots = []
+
+      function drawRoundedRect(x, y, w, h, r, fill, stroke, lineWidth = 2) {
+        ctx.beginPath()
+        ctx.moveTo(x + r, y)
+        ctx.arcTo(x + w, y, x + w, y + h, r)
+        ctx.arcTo(x + w, y + h, x, y + h, r)
+        ctx.arcTo(x, y + h, x, y, r)
+        ctx.arcTo(x, y, x + w, y, r)
+        ctx.closePath()
+        if (fill) {
+          ctx.fillStyle = fill
+          ctx.fill()
+        }
+        if (stroke) {
+          ctx.lineWidth = lineWidth
+          ctx.strokeStyle = stroke
+          ctx.stroke()
+        }
+      }
+
+      function getSceneSpec() {
+        switch (state.scene) {
+          case 'title':
+            return {
+              bgTop: '#151c33',
+              bgBottom: '#0b0f1d',
+              chapter: '视觉小说纯画布靶场 · 零 DOM 按钮',
+              speaker: '系统提示',
+              dialogue: '欢迎来到星穹钟楼。请点击下方画布按钮进入故事，寻找银匙并开启真结局。',
+              choices: [
+                { id: 'start_story', label: '开始故事', x: 430, y: 310, w: 340, h: 72 },
+              ],
+            }
+          case 'prologue':
+            return {
+              bgTop: '#1d2440',
+              bgBottom: '#101526',
+              chapter: '第一章 · 钟楼门厅',
+              speaker: '守钟人',
+              dialogue: '旅人，圣殿大门被星象银锁封印。前往十字路口前，请务必先在书房找出银匙。',
+              choices: [
+                { id: 'enter_study', label: '进入钟楼书房', x: 410, y: 310, w: 380, h: 72 },
+              ],
+            }
+          case 'study':
+            return {
+              bgTop: '#242947',
+              bgBottom: '#121629',
+              chapter: '第二章 · 钟楼书房',
+              speaker: '旁白',
+              dialogue: state.hasSilverKey
+                ? '你已取得星象银匙！现在可以前往钟楼十字路口。'
+                : '古旧书桌的抽屉微微发光，旁边则是通往十字路口的走廊。',
+              choices: state.hasSilverKey
+                ? [
+                    { id: 'to_crossroads', label: '前往十字路口', x: 410, y: 310, w: 380, h: 72 },
+                  ]
+                : [
+                    { id: 'search_drawer', label: '调查书桌抽屉', x: 390, y: 245, w: 420, h: 68 },
+                    { id: 'skip_to_crossroads', label: '直接走向十字路口', x: 390, y: 345, w: 420, h: 68 },
+                  ],
+            }
+          case 'crossroads':
+            return {
+              bgTop: '#1f2b3e',
+              bgBottom: '#0f1624',
+              chapter: '第三章 · 命运十字路口',
+              speaker: '旁白',
+              dialogue: state.hasSilverKey
+                ? '你持有星象银匙。左侧是幽暗迷雾暗门，右侧是镌刻星纹的星河圣殿大门。'
+                : '你两手空空站在岔路口。左侧是幽暗迷雾暗门，右侧是紧锁的星河圣殿大门。',
+              choices: [
+                { id: 'open_sanctuary', label: '开启星河圣殿大门', x: 370, y: 245, w: 460, h: 68 },
+                { id: 'open_fog_trap', label: '推开幽暗迷雾暗门', x: 370, y: 345, w: 460, h: 68 },
+              ],
+            }
+          case 'locked_notice':
+            return {
+              bgTop: '#312238',
+              bgBottom: '#17111d',
+              chapter: '第三章 · 银锁阻挡',
+              speaker: '系统提示',
+              dialogue: '星河圣殿大门的银锁紧闭，缺少星象银匙无法打开！请返回书房调查抽屉。',
+              choices: [
+                { id: 'back_to_study', label: '返回钟楼书房', x: 410, y: 310, w: 380, h: 72 },
+              ],
+            }
+          case 'bad_end':
+            return {
+              bgTop: '#3b1822',
+              bgBottom: '#1a0a10',
+              chapter: '坏结局 · 迷雾深渊',
+              speaker: '系统提示',
+              dialogue: '你踏入迷雾陷阱，道路坍塌。请使用存档回溯或点击下方按钮重返十字路口。',
+              choices: [
+                { id: 'retry_crossroads', label: '重返十字路口', x: 410, y: 310, w: 380, h: 72 },
+              ],
+            }
+          case 'true_end':
+            return {
+              bgTop: '#183b34',
+              bgBottom: '#0b1e1b',
+              chapter: '终章 · 星河圣殿',
+              speaker: '守钟人',
+              dialogue: '星象银匙唤醒了星河圣殿！真结局达成 TRUE ENDING VICTORY',
+              choices: [],
+            }
+        }
+      }
+
+      function render() {
+        const spec = getSceneSpec()
+        const grad = ctx.createLinearGradient(0, 0, 0, canvas.height)
+        grad.addColorStop(0, spec.bgTop)
+        grad.addColorStop(1, spec.bgBottom)
+        ctx.fillStyle = grad
+        ctx.fillRect(0, 0, canvas.width, canvas.height)
+
+        // Decorative starlight backdrop circles (pure visual art)
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.05)'
+        ctx.beginPath()
+        ctx.arc(980, 140, 110, 0, Math.PI * 2)
+        ctx.fill()
+
+        // Top HUD bar
+        drawRoundedRect(40, 28, 1120, 62, 12, '#101729', '#3b4c7a', 2)
+        ctx.fillStyle = '#f8fafc'
+        ctx.font = 'bold 26px "Microsoft YaHei", "PingFang SC", sans-serif'
+        ctx.textAlign = 'left'
+        ctx.textBaseline = 'middle'
+        ctx.fillText(spec.chapter, 68, 59)
+
+        ctx.fillStyle = state.hasSilverKey ? '#fde047' : '#cbd5e1'
+        ctx.font = 'bold 24px "Microsoft YaHei", "PingFang SC", sans-serif'
+        ctx.textAlign = 'right'
+        ctx.fillText(state.hasSilverKey ? '持有道具：星象银匙' : '持有道具：无', 1132, 59)
+
+        // Choice buttons rendered purely on Canvas
+        activeHotspots = []
+        for (const ch of spec.choices) {
+          drawRoundedRect(ch.x, ch.y, ch.w, ch.h, 14, '#1e3a8a', '#93c5fd', 3)
+          ctx.fillStyle = '#ffffff'
+          ctx.font = 'bold 30px "Microsoft YaHei", "PingFang SC", sans-serif'
+          ctx.textAlign = 'center'
+          ctx.textBaseline = 'middle'
+          ctx.fillText(ch.label, ch.x + ch.w / 2, ch.y + ch.h / 2)
+          activeHotspots.push(ch)
+        }
+
+        // Bottom VN dialogue box
+        drawRoundedRect(40, 505, 1120, 205, 16, '#0f172a', '#60a5fa', 3)
+        drawRoundedRect(68, 482, 210, 46, 10, '#1d4ed8', '#93c5fd', 2)
+        ctx.fillStyle = '#ffffff'
+        ctx.font = 'bold 24px "Microsoft YaHei", "PingFang SC", sans-serif'
+        ctx.textAlign = 'center'
+        ctx.textBaseline = 'middle'
+        ctx.fillText(spec.speaker, 173, 505)
+
+        ctx.fillStyle = '#f1f5f9'
+        ctx.font = '28px "Microsoft YaHei", "PingFang SC", sans-serif'
+        ctx.textAlign = 'left'
+        ctx.textBaseline = 'top'
+        const text = spec.dialogue
+        const maxWidth = 1050
+        let line = ''
+        let y = 552
+        for (const ch of text) {
+          const testLine = line + ch
+          if (ctx.measureText(testLine).width > maxWidth) {
+            ctx.fillText(line, 74, y)
+            line = ch
+            y += 42
+          }
+          else {
+            line = testLine
+          }
+        }
+        if (line)
+          ctx.fillText(line, 74, y)
+      }
+
+      function handleChoice(id) {
+        state.turn += 1
+        if (id === 'start_story')
+          state.scene = 'prologue'
+        else if (id === 'enter_study')
+          state.scene = 'study'
+        else if (id === 'search_drawer')
+          state.hasSilverKey = true
+        else if (id === 'to_crossroads' || id === 'skip_to_crossroads')
+          state.scene = 'crossroads'
+        else if (id === 'open_fog_trap')
+          state.scene = 'bad_end'
+        else if (id === 'retry_crossroads')
+          state.scene = 'crossroads'
+        else if (id === 'back_to_study')
+          state.scene = 'study'
+        else if (id === 'open_sanctuary')
+          state.scene = state.hasSilverKey ? 'true_end' : 'locked_notice'
+        render()
+      }
+
+      canvas.addEventListener('click', (ev) => {
+        const rect = canvas.getBoundingClientRect()
+        const scaleX = canvas.width / rect.width
+        const scaleY = canvas.height / rect.height
+        const cx = (ev.clientX - rect.left) * scaleX
+        const cy = (ev.clientY - rect.top) * scaleY
+        for (const spot of activeHotspots) {
+          if (cx >= spot.x && cx <= spot.x + spot.w && cy >= spot.y && cy <= spot.y + spot.h) {
+            handleChoice(spot.id)
+            return
+          }
+        }
+      })
+
+      window.__airiSaveState = () => JSON.parse(JSON.stringify(state))
+      window.__airiLoadState = (saved) => {
+        if (saved && typeof saved === 'object') {
+          state = {
+            scene: String(saved.scene || 'title'),
+            hasSilverKey: Boolean(saved.hasSilverKey),
+            turn: Number(saved.turn || 0),
+          }
+          render()
+        }
+      }
+
+      render()
+    })()
+  </script>
+</body>
+</html>

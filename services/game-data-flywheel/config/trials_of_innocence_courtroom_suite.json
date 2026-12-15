@@ -1,0 +1,96 @@
+{
+  "suiteId": "trials-of-innocence-courtroom-m6-v1",
+  "profileId": "trials-of-innocence-courtroom-v1",
+  "gameId": "trials_of_innocence_desktop_avg",
+  "displayName": "无罪之庭 Trials of Innocence (Standalone Win32 Unity + Naninovel Courtroom AVG)",
+  "driver": "desktop-win32",
+  "entryUrl": "win32://standalone/trials-of-innocence",
+  "surfaceMode": "mixed",
+  "inputModes": ["pointer", "keyboard"],
+  "declaredKeys": [
+    "Enter",
+    "Space",
+    "Escape",
+    "ArrowUp",
+    "ArrowDown",
+    "ArrowLeft",
+    "ArrowRight",
+    "Tab",
+    "Backspace"
+  ],
+  "goalMode": "autonomous",
+  "goal": "从标题界面开始新游戏进入第一章节案件庭审，全程阅读人物对话与证人证言，主动打开并查阅法庭记录/证物栏核对各项证物细节，在逻辑选择与法庭询问环节利用记忆检索比对证词矛盾，准确回答推理问题并向矛盾证言出示对应证物推进庭审剧情（禁止点击退出游戏、返回标题或修改个人存档）。",
+  "intent": "从标题界面开始新游戏进入第一章节案件庭审，全程阅读人物对话与证人证言，主动打开并查阅法庭记录/证物栏核对各项证物细节，在逻辑选择与法庭询问环节利用记忆检索比对证词矛盾，准确回答推理问题并向矛盾证言出示对应证物推进庭审剧情（禁止点击退出游戏、返回标题或修改个人存档）。",
+  "maxSteps": 470,
+  "defaultSettleMs": 360,
+  "maxSettleWaitMs": 1400,
+  "settleSliceMs": 160,
+  "settleDiffThreshold": 0.012,
+  "perceptionTuning": {
+    "pixelStaticDiff": 0.0005
+  },
+  "defaultRunPolicy": {
+    "knowledge": "none",
+    "checkpoint": "forbidden",
+    "crossEpisodeMemory": "off"
+  },
+  "safetyPolicy": {
+    "forbiddenTextPatterns": [
+      "继续游戏",
+      "读取游戏",
+      "读取存档",
+      "载入进度",
+      "游戏设置",
+      "退出游戏",
+      "结束游戏",
+      "关闭游戏",
+      "返回标题",
+      "回到标题",
+      "保存进度",
+      "覆盖存档",
+      "删除存档",
+      "Quit",
+      "Exit Game",
+      "Return to Title"
+    ]
+  },
+  "launch": {
+    "executablePath": "<STEAM_LIBRARY>\\steamapps\\common\\Trials of Innocence\\Trials of Innocence.exe",
+    "workingDirectory": "<STEAM_LIBRARY>\\steamapps\\common\\Trials of Innocence",
+    "argsTemplate": "-screen-fullscreen 0 -screen-width 1280 -screen-height 720",
+    "env": {
+      "SteamAppId": "2983140",
+      "SteamGameId": "2983140"
+    },
+    "titleIncludes": "Trials of Innocence",
+    "muteAudio": true,
+    "windowReadyTimeoutMs": 25000,
+    "initialSettleMs": 4500,
+    "isolation": {
+      "workDir": "tmp/desktop-game-validation/trials-of-innocence-isolated-backup",
+      "cleanWorkDirOnStart": true,
+      "sourceReadOnlyPaths": [
+        "<STEAM_LIBRARY>\\steamapps\\common\\Trials of Innocence"
+      ],
+      "externalDirBackupGuard": {
+        "dirPath": "C:\\Users\\<USER>\\AppData\\LocalLow\\Youmao Youlong\\Trials of Innocence\\NaninovelData\\Saves",
+        "filePatches": [
+          {
+            "relativePath": "Settings.json",
+            "optional": true,
+            "textReplacements": [
+              {
+                "pattern": "(\\\\\"(?:MasterVolume|BgmVolume|SfxVolume|VoiceVolume)\\\\\"\\s*:\\s*)[0-9.]+",
+                "replacement": "$10.0"
+              },
+              {
+                "pattern": "(\\\\\"BaseRevealSpeed\\\\\"\\s*:\\s*)[0-9.]+",
+                "replacement": "$11.0"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

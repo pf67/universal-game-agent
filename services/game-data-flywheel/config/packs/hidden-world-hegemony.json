@@ -1,0 +1,42 @@
+{
+  "packId": "hidden-world-hegemony",
+  "gameId": "hidden_world_hegemony",
+  "version": "1.0.0",
+  "description": "Declarative game mechanics & UI walkthrough rules for Secret World: Hegemony (1v1 Bot Match). Strictly isolated from cold-start runs unless RunPolicy.knowledge === 'pack'.",
+  "defaultIntent": "在《隐秘世界 · 霸权》中进入 1v1 人机陪练对局，争夺地区控制权并率先累计 8 分赢得对局（绝对禁止点击寻找对手匹配真人）。",
+  "consequenceOverrides": {
+    "online_match": [
+      "寻找对手"
+    ],
+    "reversible_nav": [
+      "关闭卡牌详情",
+      "上手指南"
+    ]
+  },
+  "rules": [
+    {
+      "ruleId": "hegemony-lobby-entry",
+      "keywords": ["人机陪练", "开始陪练", "选择模式", "创建牌桌", "请人机入座"],
+      "priority": 10,
+      "summary": "大厅与开局：先点击「人机陪练」→ 确认 1v1 人机模式并点击「开始陪练」（若排队不可用则点「创建牌桌 →」→「请人机入座」→「准备」→「开始游戏」；绝不点击「寻找对手」）。"
+    },
+    {
+      "ruleId": "hegemony-mulligan-and-skip-toggle",
+      "keywords": ["保留全部手牌", "再调度", "跳过无关", "盯着点"],
+      "priority": 9,
+      "summary": "调度与自动响应：开局再调度弹窗直接点击「保留全部手牌」；对局全程保持「跳过无关」处于开启状态（绝不取消勾选「跳过无关」，也不要点击「盯着点」），以自动跳过无行动的响应空窗。"
+    },
+    {
+      "ruleId": "hegemony-economy-and-dispatch",
+      "keywords": ["建立资产", "秘密派遣", "明置派遣", "合法落点", "尚未选择地区", "费用不足", "选牌行动", "查看手牌", "派遣"],
+      "priority": 12,
+      "summary": "产费与夺区核心循环：(1) 资产未满 4 张时，优先在主要阶段点选一张手牌并点击「建立资产」扩充每回合可用费用；(2) 费用足够时，点选高战力/高势力角色手牌 → 点击「明置派遣」或「秘密派遣」→ 仅在出现 highlighted 或 +badge=\"合法落点\" 时点击对应的「查看地区1/2/3 ...」选定落点并确认提交（未选派遣动作前绝不空点「查看地区1/2/3」看详情弹窗，若误开详情立即点「关闭卡牌详情」）。"
+    },
+    {
+      "ruleId": "hegemony-contest-and-pass",
+      "keywords": ["让过", "不连锁，让过", "知道了", "确认选择", "前往完成选择", "对抗中", "控制阈值"],
+      "priority": 8,
+      "summary": "结算推进与夺分：集中兵力在控制阈值较低或我方已领先的地区累计调查(◈)/战斗(⚔)/势力(⚑)达标夺分（率先 8 分获胜）；候选结算弹窗选满目标后点击「确认选择」/「前往完成选择 ↑」/「知道了」；当前窗口无牌可出或费用耗尽时直接点击「让过」/「不连锁，让过」推进回合。"
+    }
+  ]
+}

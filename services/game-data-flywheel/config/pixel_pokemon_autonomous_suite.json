@@ -1,0 +1,40 @@
+{
+  "suiteId": "pixel-pokemon-autonomous-m4-v1",
+  "displayName": "Pokemon FireRed (Autonomous Zero-Spoiler Exploration + LeadLedger & Topology Frontier)",
+  "driver": "vbam-headless",
+  "wslDistro": "Ubuntu-24.04",
+  "vbamBinary": "/home/<USER>/pokemon-agent-runtime/vbam-headless-scenewatch/vbam-headless",
+  "romPath": "G:\\AI\\pokemon-agent-demo-runtime\\.codex-artifacts\\real-validation-20261115-clean-slate-v7\\batch-0013\\run\\runtime\\game-copy\\game.gba",
+  "upscaleFactor": 2,
+  "goalMode": "autonomous",
+  "defaultRunPolicy": {
+    "knowledge": "none",
+    "checkpoint": "forbidden",
+    "crossEpisodeMemory": "off"
+  },
+  "safetyPolicy": {
+    "forbiddenTextPatterns": []
+  },
+  "scenarios": [
+    {
+      "scenarioId": "A1_autonomous_indoor_npc",
+      "title": "A1 · 无剧透室内自主探索与人物互动",
+      "category": "autonomous_indoor_exploration",
+      "statePath": "G:\\AI\\pokemon-agent-demo-runtime\\.codex-artifacts\\weight-space-paired-collection-002\\center-enter\\before.sgm",
+      "intent": "自由探索当前室内场景，观察周围人物或设施并自主上前交谈互动以推进事件。",
+      "goal": "当前位于宝可梦中心室内门口，向上走到柜台前面向接待员交互，完成对话确认恢复并推进到恢复结束、对话框关闭为止。",
+      "goalMode": "autonomous",
+      "maxSteps": 30
+    },
+    {
+      "scenarioId": "A2_autonomous_forest_discovery",
+      "title": "A2 · 无剧透野外道路自主探索与搜寻推进",
+      "category": "autonomous_overworld_exploration",
+      "statePath": "G:\\AI\\pokemon-agent-demo-runtime\\.codex-artifacts\\weight-space-paired-collection-002\\forest-walk\\step-001\\pass-1\\before.sgm",
+      "intent": "自由探索当前野外道路与林间空地，搜寻并调查可见物品后继续沿通道推进探索。",
+      "goal": "当前位于森林道路，先走到右下方花丛旁的可见可拾取道具旁交互拾取道具，关闭提示后继续向北推进。",
+      "goalMode": "autonomous",
+      "maxSteps": 42
+    }
+  ]
+}

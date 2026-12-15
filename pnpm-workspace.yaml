@@ -1,0 +1,16 @@
+packages:
+  - packages/*
+  - '!**/dist/**'
+
+catalog:
+  tsdown: ^0.20.3
+  tsx: ^4.21.0
+  valibot: 1.2.0
+
+catalogs:
+  vitest:
+    vitest: ^4.0.18
+
+onlyBuiltDependencies:
+  - esbuild
+  - sharp

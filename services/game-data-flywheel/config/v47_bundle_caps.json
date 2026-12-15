@@ -1,0 +1,83 @@
+{
+  "schemaVersion": "v47_bundle_caps.v1",
+  "description": "Data-driven Astra 6.3 High V4.7 exposure budget, family/slice caps, and oversampling ceilings (keeps v47_bundle_assembler.py strictly I2=0).",
+  "sft_exposure_target": 8000,
+  "sft_tier1_ratio": 0.60,
+  "sft_tier2_ratio": 0.40,
+  "dpo_exposure_target": 1600,
+  "max_new_courtroom_sft": 140,
+  "oversampling_ceilings": {
+    "real_epistemic_or_recovery": 4,
+    "real_rpg_logistics": 3,
+    "synthetic_seed": 2,
+    "normal_operation": 1
+  },
+  "default_weights": {
+    "real_epistemic_or_recovery": 3,
+    "real_rpg_logistics": 2,
+    "synthetic_seed": 1,
+    "normal_operation": 1
+  },
+  "family_cap_rules": [
+    {
+      "family_id": "courtroom_avg",
+      "max_sft_ratio": 0.08,
+      "max_dpo_ratio": 0.16,
+      "match_tokens": [
+        "trials_of_innocence",
+        "trials_courtroom",
+        "courtroom"
+      ]
+    },
+    {
+      "family_id": "pocket_rpg_series",
+      "max_sft_ratio": 0.15,
+      "max_dpo_ratio": 0.18,
+      "match_tokens": [
+        "pokemon",
+        "firered",
+        "leafgreen",
+        "platinum",
+        "mtmoon",
+        "human_targets_h1_h3",
+        "teacher_pixel_t4_t5",
+        "pixel_pack_",
+        "pixel_auto_",
+        "wild_battle_combat",
+        "rpg-pixel-"
+      ]
+    },
+    {
+      "family_id": "cavern_traversal_slice",
+      "max_sft_ratio": 0.02,
+      "max_dpo_ratio": 0.04,
+      "match_tokens": [
+        "mtmoon",
+        "h2_t5_mt",
+        "t5_mtmoo"
+      ]
+    },
+    {
+      "family_id": "card_hegemony",
+      "max_sft_ratio": 0.10,
+      "max_dpo_ratio": 0.14,
+      "match_tokens": [
+        "hidden_world_hegemony",
+        "hegemony"
+      ]
+    },
+    {
+      "family_id": "unknown_unclassified",
+      "max_sft_ratio": 0.10,
+      "max_dpo_ratio": 0.10,
+      "match_exact_game_ids": [
+        "unknown"
+      ]
+    }
+  ],
+  "max_single_synthetic_template_sft_ratio": 0.005,
+  "max_single_synthetic_template_dpo_ratio": 0.015,
+  "excluded_duplicate_filenames": [
+    "v47_phase5_campaign_candidates.jsonl"
+  ]
+}

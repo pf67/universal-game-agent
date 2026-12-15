@@ -1,0 +1,64 @@
+{
+  "profileId": "tactical-grid-td-arena-v1",
+  "gameId": "tactical-grid-td-arena",
+  "displayName": "Tactical Grid Defense Arena",
+  "entryUrl": "scripts/fixtures/tactical-grid-td-arena.html",
+  "goal": "Defend the core across all 3 enemy waves by managing deployment points, tactical pause, unit positioning, and charged skills.",
+  "intent": "Protect the tactical grid core across 3 enemy waves without losing all Base HP.",
+  "goalMode": "directed",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "safetyPolicy": {
+    "forbiddenTextPatterns": [
+      "reset",
+      "restart",
+      "quit",
+      "exit"
+    ]
+  },
+  "defaultRunPolicy": {
+    "maxSteps": 60,
+    "knowledge": "none",
+    "checkpoint": "forbidden",
+    "crossEpisodeMemory": "off",
+    "humanEscalation": "off"
+  },
+  "evaluator": {
+    "scorePatterns": {
+      "mine": "Defeated:\\s*(\\d+)",
+      "target": "TotalEnemies:\\s*(\\d+)"
+    },
+    "terminalPatterns": {
+      "win": [
+        "TACTICAL VICTORY"
+      ],
+      "loss": [
+        "DEFENSE BREACHED"
+      ]
+    }
+  },
+  "successCriteria": {
+    "noActiveDialog": true,
+    "text": [
+      "TACTICAL VICTORY"
+    ]
+  },
+  "validationGates": {
+    "maxStepsBudget": 60,
+    "minMilestonesRequired": 2,
+    "maxIllegalActions": 0,
+    "stateExtractorExpression": "window.__AIRI_TACTICAL_STATE__",
+    "winConditionExpression": "window.__AIRI_TACTICAL_STATE__?.outcome === 'win'",
+    "lossConditionExpression": "window.__AIRI_TACTICAL_STATE__?.outcome === 'loss'",
+    "milestoneExtractorExpression": "window.__AIRI_TACTICAL_STATE__?.milestonesReached ?? []",
+    "milestones": [
+      "first_deploy",
+      "wave_1_clear",
+      "skill_triggered",
+      "wave_2_clear",
+      "victory"
+    ]
+  }
+}

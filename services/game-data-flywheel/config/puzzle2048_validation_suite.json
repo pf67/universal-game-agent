@@ -1,0 +1,33 @@
+{
+  "suite_id": "puzzle2048-atomic-validation-v1",
+  "title": "2048 Keyboard Puzzle Orthogonal Architecture Validation Suite",
+  "profileId": "puzzle-2048-v1",
+  "gameId": "puzzle_2048",
+  "displayName": "2048 Keyboard Puzzle",
+  "entryUrl": "file:///G:/AI/airi/scripts/fixtures/puzzle-2048.html",
+  "goal": "Click 'Start Game' on the title screen to reveal the 4x4 board, then merge matching tiles using keyboard ArrowUp/ArrowDown/ArrowLeft/ArrowRight press_key actions to maximize your Score toward 2048. Never click New Game or Reset.",
+  "viewport": {
+    "width": 1200,
+    "height": 850
+  },
+  "safetyPolicy": {
+    "forbiddenTextPatterns": [
+      "New Game",
+      "Reset"
+    ]
+  },
+  "evaluator": {
+    "scorePatterns": {
+      "mine": "Score:\\s*(\\d+)",
+      "target": "Target:\\s*(\\d+)"
+    },
+    "terminalPatterns": {
+      "win": [
+        "You Win"
+      ],
+      "loss": [
+        "Game Over"
+      ]
+    }
+  }
+}

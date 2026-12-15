@@ -1,0 +1,49 @@
+# Dependencies & build artifacts
+node_modules/
+**/dist/
+*.tsbuildinfo
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Secrets & local environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+
+# Local runtime outputs, recordings, weights, ROMs & personal game saves
+tmp/
+.codex-artifacts/
+*.basalt
+*.gguf
+*.safetensors
+*.pt
+*.pth
+*.onnx
+*.tar
+*.tar.gz
+*.zip
+*.gba
+*.sgm
+*.sav
+*.rmmzsave
+*.rpgsave
+*.nson
+*.rvdata2
+*.sqlite
+*.sqlite3
+*.db
+
+# OS & IDE files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
