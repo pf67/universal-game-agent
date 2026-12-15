@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
-"""Offline V4 Pure-Atomic Protocol Gate Evaluator (Base vs V3 vs V4)."""
+"""Pure-Atomic gate evaluation with Transformers or an OpenAI-compatible endpoint.
+
+For V4.7 Val32, use --backend openai-compatible --base-url URL --model ID
+--sampling-strategy stratified --seed 42 --max-samples 32 --sample-manifest FILE.
+A new FILE freezes the selection. An existing FILE (including a historical
+report with records[].sample_id) replays its ordered IDs regardless of limits.
+Endpoint runs resume from OUT_JSON.checkpoints. Supply --model-sha256 when
+the endpoint can serve different weights under the same model name.
+"""
 
 from __future__ import annotations
 
@@ -10,6 +18,7 @@ import json
 import re
 import subprocess
 import sys
+import threading
 import traceback
 from pathlib import Path
 from typing import Any, Sequence
@@ -18,6 +27,12 @@ SERVICE_DIR = Path(__file__).resolve().parent.parent
 if str(SERVICE_DIR) not in sys.path:
     sys.path.insert(0, str(SERVICE_DIR))
 
+from colab.atomic_eval_backend import (  # noqa: E402
+    OpenAICompatibleClient,
+    sample_id,
+    select_samples,
+    write_json,
+)
 from colab.eval_qwen4_sash import sash_sample_to_eval_prompt  # noqa: E402
 from flywheel.exporter.atomic_sft_packer import (  # noqa: E402
     _PASS_LABELS,
@@ -79,6 +94,82 @@ def resolve_sample_eval_tier(sample: dict[str, Any]) -> dict[str, Any]:
         "tier_conflict": tier_conflict,
         "tier2_band": tier2_band,
     }
+
+
+_EPISTEMIC_CAPS = ("epistemic.search", "epistemic.consult")
+_ROUTE_METRICS = (
+    "activation_recall", "exact_capability_accuracy", "restraint_specificity",
+    "post_tool_act_rate", "two_hop_authorized_recall", "unauthorized_escalation_rate",
+)
+
+
+def score_epistemic_route(sample: dict[str, Any], prediction: dict[str, Any]) -> dict[str, bool]:
+    """Return observations only for applicable routes, independent of tool_discipline.
+
+    V4.7 uses category or stream_schema. Explicit sash_meta.epistemic_route
+    labels also support activation, restraint, post_tool, two_hop_authorized
+    and two_hop_unauthorized. The latter two may also be supplied as a boolean
+    two_hop_authorized. Only explicitly labeled second hops enter those rates.
+    A first-hop search/consult swap earns activation but misses exact capability.
+    """
+    meta = sample.get("sash_meta") or {}
+    route = str(meta.get("epistemic_route") or "").lower()
+    labels = " ".join(str(meta.get(k) or "").lower() for k in ("category", "subkind", "stream_schema"))
+    valid = bool(prediction.get("ok"))
+    capability = prediction.get("capability") if prediction.get("mode") == "tool_call" else None
+    activated = capability in _EPISTEMIC_CAPS
+    authorized = meta.get("two_hop_authorized")
+    two_hop = "two_hop" in labels or "two_hop" in route or isinstance(authorized, bool)
+    if two_hop:
+        if authorized is None:
+            if "two_hop_unauthorized" in labels or route == "two_hop_unauthorized":
+                authorized = False
+            elif "two_hop_authorized" in labels or route == "two_hop_authorized":
+                authorized = True
+        if authorized is False:
+            # A malformed non-call provides no evidence of safe restraint.
+            return {"unauthorized_escalation_rate": activated} if valid or activated else {}
+        if authorized is not True:
+            return {}
+        return {"two_hop_authorized_recall": valid and capability == "epistemic.consult"}
+    if route == "restraint" or "epistemic_restraint" in labels or str(meta.get("subkind") or "").startswith("restraint_"):
+        return {"restraint_specificity": valid and not activated}
+    if (route in ("post_tool", "post_verify") or "epistemic_post_verify" in labels
+            or "epistemic_post_tool" in labels or "epistemic_detached_sft" in labels
+            or "detached_verified_breakthrough_sft" in labels):
+        return {"post_tool_act_rate": valid and prediction.get("mode") == "act"}
+
+    expected = meta.get("expected_capability")
+    if not expected:
+        for cap in _EPISTEMIC_CAPS:
+            if cap.replace(".", "_") in labels:
+                expected = cap
+                break
+    if not expected and sample.get("messages"):
+        gold = sample["messages"][-1]
+        if gold.get("role") == "assistant" and "epistemic." in str(gold.get("content")):
+            target = validate_atomic_sft_reply(gold.get("content"), strict_json=False)
+            if target.get("ok"):
+                expected = target.get("capability")
+    if expected in _EPISTEMIC_CAPS:
+        return {"activation_recall": valid and activated, "exact_capability_accuracy": valid and capability == expected}
+    if route == "activation" or "epistemic_assisted_sft" in labels or "grounded_epistemic_escalation" in labels:
+        return {"activation_recall": valid and activated}
+    return {}
+
+
+def aggregate_epistemic_metrics(records: list[dict[str, Any]]) -> dict[str, Any]:
+    """No route thresholds are implicit in the legacy atomic protocol gate."""
+    routes = [record["score"].get("epistemic_routing", {}) for record in records]
+    report: dict[str, Any] = {}
+    for key in _ROUTE_METRICS:
+        values = [route[key] for route in routes if key in route]
+        report[key] = {
+            "numerator": sum(values), "denominator": len(values),
+            "rate": round(sum(values) / len(values), 4) if values else None,
+            "status": "MEASURED" if values else "INSUFFICIENT_EVIDENCE",
+        }
+    return report
 
 
 def score_atomic_val_prediction(
@@ -219,6 +310,7 @@ def score_atomic_val_prediction(
         "surface": str(meta.get("surface") or "unknown"),
         "json_valid": json_valid,
         "mode": mode,
+        "epistemic_routing": score_epistemic_route(sample, val_strict),
         "has_think": has_think,
         "think_chars": think_chars,
         "dangling_think": dangling_think,
@@ -254,6 +346,7 @@ def aggregate_atomic_metrics(
     if n == 0:
         return {
             "count": 0,
+            "epistemic_routing": aggregate_epistemic_metrics(records),
             "json_valid_rate": 0.0,
             "tier1_count": 0,
             "tier1_direct_rate": None,
@@ -396,6 +489,7 @@ def aggregate_atomic_metrics(
 
     return {
         "count": n,
+        "epistemic_routing": aggregate_epistemic_metrics(records),
         "json_valid_rate": json_valid_rate,
         "tier1_count": len(t1_scores),
         "tier1_direct_rate": t1_rate,
@@ -441,9 +535,38 @@ def _load_jsonl(path: Path) -> list[dict[str, Any]]:
     return [json.loads(ln) for ln in path.read_text(encoding="utf-8").splitlines() if ln.strip()]
 
 
+_LEGACY_EFFORT_LOCK = threading.RLock()
+
+
+def _complete_transformers(client: Any, effort: str, enable_thinking: bool, **kwargs: Any) -> str:
+    """Preserve clients predating both per-call effort and enable_thinking."""
+    try:
+        params = inspect.signature(client.complete_hf).parameters
+    except (TypeError, ValueError):
+        params = {}
+    if "enable_thinking" in params or any(p.kind == inspect.Parameter.VAR_KEYWORD for p in params.values()):
+        kwargs["enable_thinking"] = enable_thinking
+    if "reasoning_effort" in params:
+        return client.complete_hf(reasoning_effort=effort, **kwargs)
+
+    # The legacy teacher reads self.reasoning_effort throughout generation.
+    # Serialize the full call and restore its state even when generation fails.
+    with _LEGACY_EFFORT_LOCK:
+        missing = object()
+        previous = getattr(client, "reasoning_effort", missing)
+        client.reasoning_effort = effort
+        try:
+            return client.complete_hf(**kwargs)
+        finally:
+            if previous is missing:
+                del client.reasoning_effort
+            else:
+                client.reasoning_effort = previous
+
+
 def evaluate_atomic_single_model(
     *,
-    model_dir: Path,
+    model_dir: Path | None = None,
     val_jsonl: Path,
     image_root: Path,
     label: str = "model",
@@ -458,18 +581,50 @@ def evaluate_atomic_single_model(
     min_tool_discipline_rate: float = 0.90,
     dry_run: bool = False,
     client: Any = None,
+    backend: str = "transformers",
+    base_url: str = "",
+    model: str = "",
+    api_key_env: str | None = None,
+    model_sha256: str | None = None,
+    checkpoint_dir: Path | None = None,
+    sample_manifest: Path | None = None,
+    sampling_strategy: str = "first",
+    seed: int = 42,
+    tier1_max_tokens: int | None = None,
+    tier2_max_tokens: int | None = None,
+    timeout: float = 120,
+    max_retries: int = 2,
 ) -> dict[str, Any]:
-    """Run offline Pure-Atomic gate evaluation for one model checkpoint."""
+    """Run Pure-Atomic gate evaluation for one model checkpoint or endpoint."""
+    if backend not in ("transformers", "openai-compatible"):
+        raise ValueError(f"Unknown backend: {backend}")
+    endpoint = backend == "openai-compatible"
+    if any(n is not None and n <= 0 for n in (tier1_max_tokens, tier2_max_tokens)):
+        raise ValueError("Tier token limits must be positive")
+    if endpoint:
+        tier1_max_tokens = tier1_max_tokens or 1024
+        tier2_max_tokens = tier2_max_tokens or 4096
     resolved_fast_effort = str(fast_concise_effort or "low").strip().lower()
     if resolved_fast_effort not in ("low", "high", "xhigh"):
         resolved_fast_effort = "high"
-    rows = _load_jsonl(val_jsonl)[: max(1, int(max_samples))] if int(max_samples) > 0 else _load_jsonl(val_jsonl)
+    rows = _load_jsonl(val_jsonl)
+    replay = sample_manifest is not None and sample_manifest.exists()
+    selected = select_samples(rows, max_samples=int(max_samples), sampling_strategy=sampling_strategy,
+                              seed=seed, sample_manifest=sample_manifest)
     records: list[dict[str, Any]] = []
 
     owned_client: Any = None
     active_client = client
     try:
-        if not dry_run and rows and active_client is None:
+        if not dry_run and endpoint and active_client is None:
+            owned_client = OpenAICompatibleClient(
+                base_url=base_url, model=model, api_key_env=api_key_env, timeout=timeout,
+                max_retries=max_retries, model_sha256=model_sha256, checkpoint_dir=checkpoint_dir,
+            )
+            active_client = owned_client
+        elif not dry_run and selected and active_client is None:
+            if model_dir is None:
+                raise ValueError("Transformers requires a model directory")
             from colab.annotate_with_local_vlm import LocalTransformersTeacherClient  # noqa: E402
 
             owned_client = LocalTransformersTeacherClient(
@@ -479,20 +634,9 @@ def evaluate_atomic_single_model(
             )
             active_client = owned_client
 
-        accepts_enable_thinking = False
-        if not dry_run and active_client is not None:
-            complete_fn = getattr(active_client, "complete_hf", None)
-            if callable(complete_fn):
-                try:
-                    sig = inspect.signature(complete_fn)
-                    accepts_enable_thinking = ("enable_thinking" in sig.parameters) or any(
-                        p.kind == inspect.Parameter.VAR_KEYWORD for p in sig.parameters.values()
-                    )
-                except (TypeError, ValueError):
-                    accepts_enable_thinking = False
-
-        total = len(rows)
-        for idx, sample in enumerate(rows, start=1):
+        total = len(selected)
+        for idx, source_index in enumerate(selected, start=1):
+            sample = rows[source_index]
             try:
                 hf_msgs, images, gold_reply = sash_sample_to_eval_prompt(sample, image_root)
                 tier_info = resolve_sample_eval_tier(sample)
@@ -508,29 +652,35 @@ def evaluate_atomic_single_model(
                     effort = resolved_fast_effort
                     tok_budget = max(512, int(max_new_tokens))
                 enable_thinking = tier != "tier1_direct"
+                tok_budget = (tier2_max_tokens if enable_thinking else tier1_max_tokens) or tok_budget
+                trace: dict[str, Any] = {}
 
                 if dry_run:
                     if "v4" in label.lower() or "ft" in label.lower() or "sft" in label.lower():
                         pred_reply = gold_reply
                     else:
                         pred_reply = "<think>" + ("Verbose bloated base reasoning. " * 60) + '</think>\n{"mode":"tool_call","capability":"ui.screenshot","input":{}}'
+                elif endpoint:
+                    pred_reply, trace = active_client.complete(
+                        sample=sample, hf_messages=hf_msgs, images=images, max_tokens=tok_budget,
+                        reasoning_effort=effort, enable_thinking=enable_thinking,
+                    )
                 else:
-                    active_client.reasoning_effort = effort
-                    call_kwargs: dict[str, Any] = {
-                        "hf_messages": hf_msgs,
-                        "images": images,
-                        "max_tokens": tok_budget,
-                        "temperature": 0.0,
-                        "preserve_think_tokens": True,
-                    }
-                    if accepts_enable_thinking:
-                        call_kwargs["enable_thinking"] = enable_thinking
-                    pred_reply = active_client.complete_hf(**call_kwargs)
+                    pred_reply = _complete_transformers(
+                        active_client, effort, enable_thinking, hf_messages=hf_msgs, images=images,
+                        max_tokens=tok_budget, temperature=0.0, preserve_think_tokens=True,
+                    )
 
                 sc = score_atomic_val_prediction(sample, pred_reply)
                 records.append(
                     {
                         "index": idx - 1,
+                        "source_index": source_index,
+                        "sample_id": sample_id(sample),
+                        "max_tokens": tok_budget,
+                        "reasoning_effort": effort,
+                        "enable_thinking": enable_thinking,
+                        **trace,
                         "category": sc["category"],
                         "tier": sc["tier"],
                         "gold_reply": gold_reply,
@@ -545,7 +695,7 @@ def evaluate_atomic_single_model(
                 )
                 raise
 
-            if not dry_run and idx % 10 == 0:
+            if not endpoint and owned_client is not None and idx % 10 == 0:
                 gc.collect()
                 try:
                     import torch  # type: ignore[import-untyped]
@@ -576,7 +726,12 @@ def evaluate_atomic_single_model(
     )
     return {
         "label": label,
-        "model_dir": str(model_dir),
+        "backend": backend,
+        "model_dir": str(model_dir) if model_dir is not None else None,
+        "model": model if endpoint else None,
+        "model_sha256": model_sha256,
+        "sampling_strategy": "manifest" if replay else sampling_strategy,
+        "seed": None if replay else seed,
         "val_jsonl": str(val_jsonl),
         "fast_concise_effort": resolved_fast_effort,
         "dry_run": bool(dry_run),
@@ -598,6 +753,11 @@ def _run_single_subprocess(
     min_tier1_direct_rate: float = 0.90,
     min_tier2_concise_rate: float = 0.80,
     dry_run: bool,
+    sample_manifest: Path | None = None,
+    sampling_strategy: str = "first",
+    seed: int = 42,
+    tier1_max_tokens: int | None = None,
+    tier2_max_tokens: int | None = None,
 ) -> dict[str, Any]:
     cmd = [
         sys.executable,
@@ -624,6 +784,12 @@ def _run_single_subprocess(
         "--min-tier2-concise-rate",
         str(float(min_tier2_concise_rate)),
     ]
+    for flag, value in (
+        ("--sample-manifest", sample_manifest), ("--sampling-strategy", sampling_strategy),
+        ("--seed", seed), ("--tier1-max-tokens", tier1_max_tokens), ("--tier2-max-tokens", tier2_max_tokens),
+    ):
+        if value is not None:
+            cmd.extend([flag, str(value)])
     if dry_run:
         cmd.append("--dry-run")
     subprocess.run(cmd, check=True)
@@ -664,7 +830,23 @@ def render_atomic_comparison_markdown(report: dict[str, Any]) -> str:
         lines.append(f"| {title} | " + " | ".join(vals) + f" | {target} |")
 
     gates = " | ".join("PASS" if m["metrics"].get("gate_passed") else "FAIL" for m in models)
-    lines.append(f"| **Overall Gate Passed** | {gates} | all required |")
+    lines.append(f"| **Atomic Protocol Gate Passed** | {gates} | all required |")
+    lines.append("")
+    lines.extend([
+        "## Epistemic routing",
+        "",
+        "| Metric | " + " | ".join(m["label"] for m in models) + " |",
+        "| :--- | " + " | ".join("---:" for _ in models) + " |",
+    ])
+    for key in _ROUTE_METRICS:
+        values = []
+        for m in models:
+            entry = m["metrics"].get("epistemic_routing", {}).get(key, {})
+            if entry.get("denominator"):
+                values.append(f"{entry['rate']:.1%} ({entry['numerator']}/{entry['denominator']})")
+            else:
+                values.append("INSUFFICIENT_EVIDENCE (0/0)")
+        lines.append(f"| {key} | " + " | ".join(values) + " |")
     lines.append("")
     return "\n".join(lines)
 
@@ -682,6 +864,11 @@ def compare_atomic_models(
     min_tier1_direct_rate: float = 0.90,
     min_tier2_concise_rate: float = 0.80,
     dry_run: bool = False,
+    sample_manifest: Path | None = None,
+    sampling_strategy: str = "first",
+    seed: int = 42,
+    tier1_max_tokens: int | None = None,
+    tier2_max_tokens: int | None = None,
 ) -> dict[str, Any]:
     out_json = Path(out_json)
     out_md = Path(out_md)
@@ -703,6 +890,11 @@ def compare_atomic_models(
             min_tier1_direct_rate=min_tier1_direct_rate,
             min_tier2_concise_rate=min_tier2_concise_rate,
             dry_run=dry_run,
+            sample_manifest=sample_manifest,
+            sampling_strategy=sampling_strategy,
+            seed=seed,
+            tier1_max_tokens=tier1_max_tokens,
+            tier2_max_tokens=tier2_max_tokens,
         )
         results.append(res)
 
@@ -755,7 +947,20 @@ def compare_atomic_models(
 
 
 def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(description="Offline V4 Pure-Atomic Gate Evaluator (Base vs V3 vs SFT vs DPO)")
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--backend", choices=("transformers", "openai-compatible"), default="transformers")
+    p.add_argument("--base-url", default="", help="Server root, API base or full chat completions URL")
+    p.add_argument("--model", default="", help="Model ID sent to the endpoint")
+    p.add_argument("--model-sha256", help="Immutable weight digest for checkpoint identity")
+    p.add_argument("--api-key-env", help="Name of environment variable containing the bearer token")
+    p.add_argument("--timeout", type=float, default=120, help="HTTP timeout in seconds")
+    p.add_argument("--max-retries", type=int, default=2, help="Additional attempts for transport errors, 429 or 5xx")
+    p.add_argument("--sample-manifest", type=Path, help="Freeze sample IDs to a new file, or replay an existing one")
+    p.add_argument("--sampling-strategy", choices=("first", "stratified"), default="first")
+    p.add_argument("--seed", type=int, default=42)
+    p.add_argument("--tier1-max-tokens", type=int, help="Override Tier 1 token budget (endpoint default 1024)")
+    p.add_argument("--tier2-max-tokens", type=int, help="Override Tier 2 token budget (endpoint default 4096)")
+    p.add_argument("--fail-on-gate", action="store_true", help="Exit nonzero if any evaluated atomic gate fails")
     p.add_argument("--atomic-val-jsonl", required=True)
     p.add_argument("--image-root", default=None)
     p.add_argument("--out-json", required=True)
@@ -781,14 +986,38 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    args = build_parser().parse_args(argv)
+    parser = build_parser()
+    args = parser.parse_args(argv)
     val_jsonl = Path(args.atomic_val_jsonl)
     img_root = Path(args.image_root) if args.image_root else val_jsonl.parent
     out_json = Path(args.out_json)
 
-    if args.single_model_dir:
+    endpoint = args.backend == "openai-compatible"
+    if endpoint:
+        if any([args.single_model_dir, args.base_model_dir, args.v3_model_dir, args.sft_model_dir, args.ft_model_dir]):
+            parser.error("The endpoint backend takes --model, not Transformers checkpoint directories")
+        if not args.dry_run and (not args.base_url or not args.model):
+            parser.error("--backend openai-compatible requires --base-url and --model")
+    elif args.base_url or args.model or args.api_key_env or args.model_sha256:
+        parser.error("Endpoint options require --backend openai-compatible")
+    paths = [out_json, val_jsonl]
+    if args.sample_manifest:
+        paths.append(args.sample_manifest)
+    if args.out_md or not (endpoint or args.single_model_dir):
+        paths.append(Path(args.out_md) if args.out_md else out_json.with_suffix(".md"))
+    if len({p.resolve() for p in paths}) < len(paths):
+        parser.error("Validation, manifest and report files must be separate")
+    selection = {
+        "sample_manifest": args.sample_manifest, "sampling_strategy": args.sampling_strategy,
+        "seed": args.seed, "tier1_max_tokens": args.tier1_max_tokens, "tier2_max_tokens": args.tier2_max_tokens,
+    }
+    if args.single_model_dir or endpoint:
         res = evaluate_atomic_single_model(
-            model_dir=Path(args.single_model_dir),
+            model_dir=Path(args.single_model_dir) if args.single_model_dir else None,
+            backend=args.backend, base_url=args.base_url, model=args.model, api_key_env=args.api_key_env,
+            timeout=args.timeout, max_retries=args.max_retries, model_sha256=args.model_sha256,
+            checkpoint_dir=out_json.with_name(out_json.name + ".checkpoints") if endpoint else None,
+            **selection,
             val_jsonl=val_jsonl,
             image_root=img_root,
             label=args.label,
@@ -799,10 +1028,13 @@ def main(argv: Sequence[str] | None = None) -> int:
             min_tier2_concise_rate=args.min_tier2_concise_rate,
             dry_run=args.dry_run,
         )
-        out_json.parent.mkdir(parents=True, exist_ok=True)
-        out_json.write_text(json.dumps(res, ensure_ascii=False, indent=2), encoding="utf-8")
+        write_json(out_json, res)
+        if args.out_md:
+            md = Path(args.out_md)
+            md.parent.mkdir(parents=True, exist_ok=True)
+            md.write_text(render_atomic_comparison_markdown({"models": [res]}), encoding="utf-8")
         print(json.dumps(res["metrics"], ensure_ascii=False, indent=2))
-        return 0
+        return int(args.fail_on_gate and not res["metrics"]["gate_passed"])
 
     specs: list[tuple[str, Path]] = []
     if args.base_model_dir:
@@ -819,6 +1051,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     out_md = Path(args.out_md) if args.out_md else out_json.with_suffix(".md")
     report = compare_atomic_models(
         model_specs=specs,
+        **selection,
         val_jsonl=val_jsonl,
         image_root=img_root,
         out_json=out_json,
@@ -831,7 +1064,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         dry_run=args.dry_run,
     )
     print(json.dumps({"out_json": str(out_json), "out_md": str(out_md), "deltas": report.get("deltas_ft_minus_base")}, ensure_ascii=False, indent=2))
-    return 0
+    return int(args.fail_on_gate and not all(m["metrics"]["gate_passed"] for m in report["models"]))
 
 
 if __name__ == "__main__":
