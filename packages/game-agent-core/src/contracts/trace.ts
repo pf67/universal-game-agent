@@ -403,7 +403,8 @@ export interface AtomicAgentSessionResult {
   assistedByRestore?: boolean
   checkpointsSaved?: number
   restoresUsed?: number
-  outcome: 'win' | 'loss' | 'draw' | 'completed' | 'completed_provisional' | 'max_steps'
+  outcome: 'win' | 'loss' | 'draw' | 'completed' | 'completed_provisional' | 'max_steps' | 'capture_blank_unsupported'
+  abortReason?: string
   completionSource?: CompletionSource
   criticCalls?: number
   criticTotalLatencyMs?: number

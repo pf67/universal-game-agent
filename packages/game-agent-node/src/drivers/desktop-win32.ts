@@ -2840,6 +2840,7 @@ export function createWin32WindowAtomicSurfaceDriver(
         frameNumber: frameSeq,
         meanLuminance: Number(analyzed.meanLuminance.toFixed(2)),
         isDarkFrame: analyzed.isDarkFrame,
+        ...(analyzed.isSolidWhiteBlank ? { isBlankFrame: true } : {}),
         perceptualHash: analyzed.perceptualHash,
         diffFromStart: Number(diffFromStart.toFixed(4)),
       },

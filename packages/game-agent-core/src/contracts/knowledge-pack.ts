@@ -21,6 +21,7 @@ export interface EpistemicPolicy {
   maxCampaignCost?: number
   escalationCooldownSteps?: number
   permitTtlSteps?: number
+  blankCaptureCircuitThreshold?: number
   allowVisualEvidence: boolean
   persistVerifiedKnowledge: boolean
 }
@@ -36,6 +37,7 @@ export const EpistemicPolicySchema = v.object({
   maxCampaignCost: v.optional(v.pipe(v.number(), v.minValue(0))),
   escalationCooldownSteps: v.optional(v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(256))),
   permitTtlSteps: v.optional(v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(64))),
+  blankCaptureCircuitThreshold: v.optional(v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(64))),
   allowVisualEvidence: v.boolean(),
   persistVerifiedKnowledge: v.boolean(),
 })

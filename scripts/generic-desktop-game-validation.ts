@@ -37,17 +37,20 @@ import {
   createPersistentGameMemoryStore,
   createWin32BackgroundInputChannel,
   createWin32WindowAtomicSurfaceDriver,
+  DEFAULT_DESKTOP_MAX_CONSECUTIVE_BLANK_FRAMES,
   DEFAULT_GEMINI_CRITIC_MODEL,
   DEFAULT_LOCAL_OCR_URL,
   loadConsequenceLexiconSync,
   loadGameKnowledgePackSync,
   loadGeminiApiKeyFromDotEnv,
+  parseNonNegativeIntegerCliOption,
   parsePositiveIntegerCliOption,
   parseRunPolicyCliFlags,
   parseStrictValidationCliArgs,
   resolveActiveModelIdentity,
   resolveEffectiveCliTuningAndGoalMode,
   resolveKernelGitCommitSync,
+  runDesktopMatchWithIsolationLifecycle,
   verifyDesktopIsolationReceipts,
 } from '@proj-airi/game-agent-node'
 
@@ -60,6 +63,7 @@ interface CliOptions {
   arm: AtomicAgentArmId
   matches: number
   maxSteps?: number
+  maxConsecutiveBlankFrames: number
   modelBaseUrl?: string
   model: string
   apiKeyEnv: string
@@ -110,6 +114,7 @@ const DESKTOP_CLI_VALUE_FLAGS = new Set([
   '--arm',
   '--matches',
   '--max-steps',
+  '--max-consecutive-blank-frames',
   '--model-base-url',
   '--model',
   '--api-key-env',
@@ -157,7 +162,7 @@ const DESKTOP_CLI_BOOLEAN_FLAGS = new Set([
   '--epistemic-allow-tun-fake-ip',
 ])
 
-function parseCliArgs(argv: string[]): CliOptions {
+export function parseCliArgs(argv: string[]): CliOptions {
   const { values: map, flags, booleanValues } = parseStrictValidationCliArgs(argv, {
     valueFlags: DESKTOP_CLI_VALUE_FLAGS,
     booleanFlags: DESKTOP_CLI_BOOLEAN_FLAGS,
@@ -191,6 +196,10 @@ function parseCliArgs(argv: string[]): CliOptions {
   const outDir = resolve(map.get('--out-dir') ?? `tmp/desktop-game-validation/${arm}-${Date.now()}`)
   const processId = parsePositiveIntegerCliOption('--pid', map.get('--pid'))
   const maxSteps = parsePositiveIntegerCliOption('--max-steps', map.get('--max-steps'))
+  const maxConsecutiveBlankFrames = parseNonNegativeIntegerCliOption(
+    '--max-consecutive-blank-frames',
+    map.get('--max-consecutive-blank-frames'),
+  ) ?? DEFAULT_DESKTOP_MAX_CONSECUTIVE_BLANK_FRAMES
   const matches = parsePositiveIntegerCliOption('--matches', map.get('--matches')) ?? 1
   const campaignBudget = parsePositiveIntegerCliOption('--campaign-budget', map.get('--campaign-budget'))
   const openVocabTimeoutMs = parsePositiveIntegerCliOption('--open-vocab-timeout-ms', map.get('--open-vocab-timeout-ms'))
@@ -202,6 +211,7 @@ function parseCliArgs(argv: string[]): CliOptions {
     arm,
     matches,
     maxSteps,
+    maxConsecutiveBlankFrames,
     modelBaseUrl: map.get('--model-base-url'),
     model: map.get('--model') ?? 'qwen4-35b-a3b',
     apiKeyEnv: map.get('--api-key-env') ?? 'OPENAI_API_KEY',
@@ -559,20 +569,17 @@ async function main() {
     await mkdir(screensDir, { recursive: true })
 
     const inputChannel = createWin32BackgroundInputChannel({ keyMap: rawSuite.keyMap })
-    let targetHandle: Awaited<ReturnType<typeof acquireDesktopValidationTarget>> | undefined
-    let driver: ReturnType<typeof createWin32WindowAtomicSurfaceDriver> | undefined
-    let isolationReceipt: IsolationGuardVerificationReceipt | undefined
+    const initialShotPath = resolve(screensDir, 'initial.png')
 
-    try {
-      targetHandle = await acquireDesktopValidationTarget({
+    const { result, telemetry, isolationReceipt } = await runDesktopMatchWithIsolationLifecycle({
+      acquireTarget: () => acquireDesktopValidationTarget({
         suite: rawSuite,
         inputChannel,
         explicitWindowId: opts.windowId,
         explicitProcessId: opts.processId,
         repoRoot,
-      })
-
-      driver = createWin32WindowAtomicSurfaceDriver({
+      }),
+      createDriver: targetHandle => createWin32WindowAtomicSurfaceDriver({
         windowId: targetHandle.windowId,
         screenshotDir: screensDir,
         ocrUrl: effectiveOcrUrl,
@@ -599,119 +606,114 @@ async function main() {
         },
         inputChannel,
         ownInputChannel: false,
-      })
+      }),
+      runMatch: async ({ target: targetHandle, driver }) => {
+        const initialObs = await driver.observe({ includeScreenshot: true })
+        if (initialObs.screenshotPath && existsSync(initialObs.screenshotPath))
+          await copyFile(initialObs.screenshotPath, initialShotPath)
 
-      const initialObs = await driver.observe({ includeScreenshot: true })
-      const initialShotPath = resolve(screensDir, 'initial.png')
-      if (initialObs.screenshotPath && existsSync(initialObs.screenshotPath))
-        await copyFile(initialObs.screenshotPath, initialShotPath)
+        const stepLogPath = resolve(matchDir, 'steps.jsonl')
+        await writeFile(stepLogPath, '', 'utf8')
+        const rawTurnLogPath = resolve(matchDir, 'sft_raw_turns.jsonl')
+        if (opts.dumpTrainingTrace)
+          await writeFile(rawTurnLogPath, '', 'utf8')
+        const matchRecoveryLogPath = resolve(matchDir, 'meta-recovery-events.jsonl')
+        const rootRecoveryLogPath = resolve(opts.outDir, 'meta-recovery-events.jsonl')
 
-      const stepLogPath = resolve(matchDir, 'steps.jsonl')
-      await writeFile(stepLogPath, '', 'utf8')
-      const rawTurnLogPath = resolve(matchDir, 'sft_raw_turns.jsonl')
-      if (opts.dumpTrainingTrace)
-        await writeFile(rawTurnLogPath, '', 'utf8')
-      const matchRecoveryLogPath = resolve(matchDir, 'meta-recovery-events.jsonl')
-      const rootRecoveryLogPath = resolve(opts.outDir, 'meta-recovery-events.jsonl')
-
-      const persistentDomainKey = resolvePersistentDomainKey(rawSuite.domainId, rawSuite.gameId, rawSuite.suiteId, rawSuite.profileId)
-      const loadedPersistentMemory = await persistentMemoryStore.loadForPolicy(persistentDomainKey, runPolicy)
-      const epistemicWiring = createCampaignEpistemicSessionWiring({
-        runPolicy,
-        mentorBaseUrl: opts.mentorBaseUrl,
-        mentorModel: opts.mentorModel,
-        mentorApiKeyEnv: opts.mentorApiKeyEnv,
-        ...(opts.epistemicAllowTunFakeIp !== undefined ? { allowTunFakeIp: opts.epistemicAllowTunFakeIp } : {}),
-      })
-      if (epistemicWiring.mentorConfigError) {
-        console.warn(`[epistemic] mentor disabled cleanly: ${epistemicWiring.mentorConfigError}`)
-      }
-      const { mentorConfigError: _ignoredMentorErr, ...sessionEpistemicWiring } = epistemicWiring
-      const result = await runAtomicGameAgentSession({
-        profile: {
-          ...rawSuite,
-          entryUrl: `win32://window/${targetHandle.windowId}`,
+        const persistentDomainKey = resolvePersistentDomainKey(rawSuite.domainId, rawSuite.gameId, rawSuite.suiteId, rawSuite.profileId)
+        const loadedPersistentMemory = await persistentMemoryStore.loadForPolicy(persistentDomainKey, runPolicy)
+        const epistemicWiring = createCampaignEpistemicSessionWiring({
+          runPolicy,
+          mentorBaseUrl: opts.mentorBaseUrl,
+          mentorModel: opts.mentorModel,
+          mentorApiKeyEnv: opts.mentorApiKeyEnv,
+          ...(opts.epistemicAllowTunFakeIp !== undefined ? { allowTunFakeIp: opts.epistemicAllowTunFakeIp } : {}),
+        })
+        if (epistemicWiring.mentorConfigError) {
+          console.warn(`[epistemic] mentor disabled cleanly: ${epistemicWiring.mentorConfigError}`)
+        }
+        const { mentorConfigError: _ignoredMentorErr, ...sessionEpistemicWiring } = epistemicWiring
+        const sessionResult = await runAtomicGameAgentSession({
+          profile: {
+            ...rawSuite,
+            entryUrl: `win32://window/${targetHandle.windowId}`,
+            goalMode,
+          },
+          driver,
+          modelAdapter,
+          curatorAdapter,
+          reflectorAdapter,
+          criticAdapter,
+          kernelCommit: kernelGitInfo.label,
+          modelIdentity,
+          criticConfig: criticAdapter?.metadata,
+          arm: opts.arm,
+          maxSteps,
+          maxConsecutiveBlankFrames: opts.maxConsecutiveBlankFrames,
+          sessionId: `${rawSuite.gameId}-${opts.arm}-m${matchIndex}`,
+          tuning: runtimeTuning,
+          runPolicy,
+          campaignMode: Boolean(runPolicy.campaign?.enabled),
+          autoInitialRecoveryCheckpoint: Boolean(runPolicy.campaign?.enabled && runPolicy.checkpoint === 'recovery'),
+          ...(runPolicy.campaign?.maxActions !== undefined ? { maxCampaignActions: runPolicy.campaign.maxActions } : {}),
+          ...sessionEpistemicWiring,
           goalMode,
-        },
-        driver,
-        modelAdapter,
-        curatorAdapter,
-        reflectorAdapter,
-        criticAdapter,
-        kernelCommit: kernelGitInfo.label,
-        modelIdentity,
-        criticConfig: criticAdapter?.metadata,
-        arm: opts.arm,
-        maxSteps,
-        sessionId: `${rawSuite.gameId}-${opts.arm}-m${matchIndex}`,
-        tuning: runtimeTuning,
-        runPolicy,
-        campaignMode: Boolean(runPolicy.campaign?.enabled),
-        autoInitialRecoveryCheckpoint: Boolean(runPolicy.campaign?.enabled && runPolicy.checkpoint === 'recovery'),
-        ...(runPolicy.campaign?.maxActions !== undefined ? { maxCampaignActions: runPolicy.campaign.maxActions } : {}),
-        ...sessionEpistemicWiring,
-        goalMode,
-        reflectionMode: opts.reflectionMode,
-        heartbeatMode: opts.heartbeatMode,
-        knowledgePack,
-        persistentDomainId: persistentDomainKey,
-        persistentMemory: loadedPersistentMemory,
-        persistentMemoryVerifier: persistentMemoryStore.verifier,
-        consequenceLexicon,
-        enableModelGoalCompletion: opts.arm !== 'heuristic-smoke',
-        dumpTrainingTrace: opts.dumpTrainingTrace,
-        onStepCompleted: async (stepTrace: AtomicAgentStepTrace) => {
-          await appendFile(stepLogPath, `${JSON.stringify(stepTrace)}\n`, 'utf8')
-        },
-        onRawTurn: opts.dumpTrainingTrace
-          ? async (rawTurn: AtomicRawTurnRecord) => {
-            await appendFile(rawTurnLogPath, `${JSON.stringify(rawTurn)}\n`, 'utf8')
-          }
-          : undefined,
-        onRecoveryEvent: async (ev: MetaRecoveryTrainingEvent) => {
-          const line = `${JSON.stringify(ev)}\n`
-          await appendFile(matchRecoveryLogPath, line, 'utf8')
-          await appendFile(rootRecoveryLogPath, line, 'utf8')
-        },
-      })
+          reflectionMode: opts.reflectionMode,
+          heartbeatMode: opts.heartbeatMode,
+          knowledgePack,
+          persistentDomainId: persistentDomainKey,
+          persistentMemory: loadedPersistentMemory,
+          persistentMemoryVerifier: persistentMemoryStore.verifier,
+          consequenceLexicon,
+          enableModelGoalCompletion: opts.arm !== 'heuristic-smoke',
+          dumpTrainingTrace: opts.dumpTrainingTrace,
+          onStepCompleted: async (stepTrace: AtomicAgentStepTrace) => {
+            await appendFile(stepLogPath, `${JSON.stringify(stepTrace)}\n`, 'utf8')
+          },
+          onRawTurn: opts.dumpTrainingTrace
+            ? async (rawTurn: AtomicRawTurnRecord) => {
+              await appendFile(rawTurnLogPath, `${JSON.stringify(rawTurn)}\n`, 'utf8')
+            }
+            : undefined,
+          onRecoveryEvent: async (ev: MetaRecoveryTrainingEvent) => {
+            const line = `${JSON.stringify(ev)}\n`
+            await appendFile(matchRecoveryLogPath, line, 'utf8')
+            await appendFile(rootRecoveryLogPath, line, 'utf8')
+          },
+        })
 
-      if (result.recoveryCapabilityDegradedReason) {
-        console.warn(`[campaign] recovery capability degraded: ${result.recoveryCapabilityDegradedReason}`)
-      }
-      await persistentMemoryStore.persistSessionForPolicy({
-        gameId: persistentDomainKey,
-        runPolicy,
-        result,
-      })
+        if (sessionResult.recoveryCapabilityDegradedReason) {
+          console.warn(`[campaign] recovery capability degraded: ${sessionResult.recoveryCapabilityDegradedReason}`)
+        }
+        if (sessionResult.outcome === 'capture_blank_unsupported') {
+          console.warn(
+            `[capture-guard] match ${matchIndex} terminated early after ${sessionResult.steps} step(s): outcome=${sessionResult.outcome} abortReason=${sessionResult.abortReason ?? 'sustained_blank_capture_circuit_breaker'}`,
+          )
+        }
+        await persistentMemoryStore.persistSessionForPolicy({
+          gameId: persistentDomainKey,
+          runPolicy,
+          result: sessionResult,
+        })
+        return sessionResult
+      },
+      disposeInputChannel: () => inputChannel.dispose(),
+    })
 
-      const telemetry = driver.getTelemetry()
-      await driver.close?.().catch(() => undefined)
-      driver = undefined
+    await writeFile(resolve(matchDir, 'match-summary.json'), JSON.stringify({
+      ...result,
+      win32Telemetry: telemetry,
+      isolationReceipt,
+    }, null, 2), 'utf8')
 
-      isolationReceipt = await targetHandle.cleanup()
-      targetHandle = undefined
-
-      await writeFile(resolve(matchDir, 'match-summary.json'), JSON.stringify({
-        ...result,
-        win32Telemetry: telemetry,
-        isolationReceipt,
-      }, null, 2), 'utf8')
-
-      matchResults.push({
-        matchIndex,
-        result,
-        telemetry,
-        isolationReceipt,
-        initialScreenshot: existsSync(initialShotPath) ? initialShotPath : undefined,
-        finalScreenshot: result.trace.at(-1)?.screenshotPath,
-      })
-    }
-    finally {
-      await driver?.close?.().catch(() => undefined)
-      if (targetHandle)
-        isolationReceipt = await targetHandle.cleanup().catch(() => undefined)
-      inputChannel.dispose()
-    }
+    matchResults.push({
+      matchIndex,
+      result,
+      telemetry,
+      isolationReceipt,
+      initialScreenshot: existsSync(initialShotPath) ? initialShotPath : undefined,
+      finalScreenshot: result.trace.at(-1)?.screenshotPath,
+    })
   }
 
   const totalSteps = matchResults.reduce((s, r) => s + r.result.steps, 0)
@@ -734,6 +736,7 @@ async function main() {
     : 1
   const completedCount = matchResults.filter(r => r.result.outcome === 'win' || r.result.outcome === 'completed').length
   const completedProvisionalCount = matchResults.filter(r => r.result.outcome === 'completed_provisional').length
+  const captureBlankUnsupportedCount = matchResults.filter(r => r.result.outcome === 'capture_blank_unsupported').length
   const totalLatencyMs = matchResults.reduce((s, r) => s + r.result.totalLatencyMs, 0)
 
   const foregroundStealCount = matchResults.reduce((s, r) => s + r.telemetry.foregroundStealCount, 0)
@@ -806,8 +809,10 @@ async function main() {
     },
     packPath: opts.packPath,
     matches: opts.matches,
+    maxConsecutiveBlankFrames: opts.maxConsecutiveBlankFrames,
     completedCount,
     completedProvisionalCount,
+    captureBlankUnsupportedCount,
     steps: totalSteps,
     llmCalls: totalLlmCalls,
     curatorCalls: totalCuratorCalls,
@@ -839,6 +844,7 @@ async function main() {
     matchSummaries: matchResults.map(m => ({
       matchIndex: m.matchIndex,
       outcome: m.result.outcome,
+      ...(m.result.abortReason ? { abortReason: m.result.abortReason } : {}),
       steps: m.result.steps,
       llmCalls: m.result.llmCalls,
       curatorCalls: m.result.curatorCalls ?? 0,

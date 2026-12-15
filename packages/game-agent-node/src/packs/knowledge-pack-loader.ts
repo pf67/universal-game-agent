@@ -148,6 +148,21 @@ export function parsePositiveIntegerCliOption(flagName: string, raw?: string): n
   return parsed
 }
 
+/**
+ * Strictly parses a non-negative safe integer CLI option (`>= 0`, rejects `NaN`, floats, < 0, or non-digits).
+ */
+export function parseNonNegativeIntegerCliOption(flagName: string, raw?: string): number | undefined {
+  if (raw === undefined)
+    return undefined
+  const trimmed = raw.trim()
+  if (!/^\d+$/.test(trimmed))
+    throw new Error(`Invalid integer value "${raw}" for ${flagName}. Expected a non-negative integer >= 0.`)
+  const parsed = Number(trimmed)
+  if (!Number.isSafeInteger(parsed) || parsed < 0)
+    throw new Error(`Invalid integer value "${raw}" for ${flagName}. Expected a non-negative integer >= 0.`)
+  return parsed
+}
+
 function normalizeCliCheckpointFlag(raw?: string): RunCheckpointMode | undefined {
   if (raw === undefined)
     return undefined

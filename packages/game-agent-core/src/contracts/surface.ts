@@ -61,6 +61,7 @@ export interface AtomicFrameMetrics {
   frameNumber?: number
   meanLuminance?: number
   isDarkFrame?: boolean
+  isBlankFrame?: boolean
   perceptualHash?: string
   diffFromStart?: number
 }

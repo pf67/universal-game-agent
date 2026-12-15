@@ -154,6 +154,7 @@ import {
 import {
   createEpistemicSupervisor,
   createTrustedObservedEvidenceFromSurface,
+  DEFAULT_EPISTEMIC_BLANK_CAPTURE_CIRCUIT_THRESHOLD,
 } from '../epistemic/epistemic-supervisor'
 import {
   captureLogisticsCheckpoint,
@@ -262,6 +263,7 @@ export interface RunAtomicGameAgentSessionParams {
   criticAdapter?: CompletionCriticAdapter
   arm: AtomicAgentArmId
   maxSteps: number
+  maxConsecutiveBlankFrames?: number
   sessionId?: string
   tuning?: PartialRuntimeTuning
   runPolicy?: Partial<RunPolicy>
@@ -1118,6 +1120,15 @@ export async function runAtomicGameAgentSession(
     stateDesyncs: 0,
     closedReceipts: 0,
     finalOutcome: 'max_steps',
+    maxConsecutiveBlankFrames: (
+      typeof params.maxConsecutiveBlankFrames === 'number'
+      && Number.isSafeInteger(params.maxConsecutiveBlankFrames)
+      && params.maxConsecutiveBlankFrames > 0
+    )
+      ? params.maxConsecutiveBlankFrames
+      : 0,
+    consecutiveBlankCaptureSteps: 0,
+    totalRealUiChanges: 0,
     criticCalls: cont?.executionClocks?.criticCalls ?? 0,
     proactiveCriticCalls: cont?.executionClocks?.proactiveCriticCalls ?? 0,
     criticTotalLatencyMs: 0,
@@ -1427,6 +1438,20 @@ export async function runAtomicGameAgentSession(
     const capCheck = normalizeAuthorizedExternalCapability(capability, rawInput)
     if (!capCheck.ok)
       return { allowed: false, skippedReason: capCheck.skippedReason }
+    const blankCircuitThreshold = resolvedEpistemicPolicy.blankCaptureCircuitThreshold
+      ?? ctx.epistemicSupervisor?.sandbox.getBlankCaptureCircuitThreshold()
+      ?? DEFAULT_EPISTEMIC_BLANK_CAPTURE_CIRCUIT_THRESHOLD
+    const observedBlankStreak = Math.max(
+      ctx.consecutiveBlankCaptureSteps,
+      ctx.epistemicSupervisor?.sandbox.getConsecutiveBlankCaptureSteps() ?? 0,
+    )
+    if (
+      Number.isSafeInteger(blankCircuitThreshold)
+      && blankCircuitThreshold > 0
+      && observedBlankStreak >= blankCircuitThreshold
+    ) {
+      return { allowed: false, skippedReason: 'capture_blank_circuit_open' }
+    }
     if (
       resolvedEpistemicPolicy.maxRequestsPerCampaign !== undefined
       && ctx.campaignState.campaignBudget.externalRequestsSpent >= resolvedEpistemicPolicy.maxRequestsPerCampaign
@@ -2321,6 +2346,8 @@ export async function runAtomicGameAgentSession(
       }
       ctx.activeEpistemicAbortControllers.clear()
       ctx.epistemicBeforeObsId = undefined
+      ctx.consecutiveBlankCaptureSteps = 0
+      ctx.lastBlankCaptureStep = undefined
       if (ctx.logisticsEnabled) {
         ctx.logisticsState = reconcileLogisticsTimelineEpoch(ctx.logisticsState, {
           timelineEpoch: nextTimelineEpoch,
@@ -2856,6 +2883,7 @@ export async function runAtomicGameAgentSession(
     },
     getLatestObservation: () => ctx.latestPerceivedObservation,
     getObservedEvidenceMap: () => ctx.epistemicStepObservedRecords,
+    getConsecutiveBlankCaptureSteps: () => ctx.consecutiveBlankCaptureSteps,
     getLocalProbeGoalInstanceId: attemptId => (attemptId ? ctx.epistemicLocalProbeGoalInstances.get(attemptId) : undefined),
     isObstacleCooldownActive: (obstacleKey, stepIndex, cooldownSteps) => {
       const last = ctx.epistemicCooldownByObstacleKey.get(obstacleKey)
@@ -3488,6 +3516,7 @@ export async function runAtomicGameAgentSession(
     ...(ctx.checkpointsSaved > 0 ? { checkpointsSaved: ctx.checkpointsSaved } : {}),
     ...(ctx.restoresUsed > 0 ? { restoresUsed: ctx.restoresUsed } : {}),
     outcome: ctx.finalOutcome,
+    ...(ctx.abortReason ? { abortReason: ctx.abortReason } : {}),
     ...(ctx.completionSource ? { completionSource: ctx.completionSource } : {}),
     criticCalls: ctx.criticCalls,
     criticTotalLatencyMs: ctx.criticTotalLatencyMs,

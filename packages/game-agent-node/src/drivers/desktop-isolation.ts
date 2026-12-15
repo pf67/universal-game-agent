@@ -2592,6 +2592,76 @@ export function verifyDesktopIsolationReceipts(
   }
 }
 
+export const DEFAULT_DESKTOP_MAX_CONSECUTIVE_BLANK_FRAMES = 6
+
+export interface DesktopMatchLifecycleResult<TResult, TTelemetry> {
+  result: TResult
+  telemetry: TTelemetry
+  isolationReceipt?: IsolationGuardVerificationReceipt
+}
+
+/**
+ * Executes a single managed desktop match while guaranteeing that driver closure,
+ * target process termination, WAL rollback (`isolationReceipt`), and Win32 input
+ * channel disposal ALWAYS run in `finally` — including on blank-capture early abort
+ * or unexpected match errors (`M15-BLANK-CIRCUIT-BREAKER` + Guardrail `D5`).
+ */
+export async function runDesktopMatchWithIsolationLifecycle<
+  TTarget extends Pick<ManagedDesktopTargetHandle, 'windowId' | 'cleanup'>,
+  TDriver extends { close?: () => Promise<void>, getTelemetry: () => TTelemetry },
+  TResult,
+  TTelemetry,
+>(params: {
+  acquireTarget: () => Promise<TTarget>
+  createDriver: (target: TTarget) => TDriver
+  runMatch: (args: { target: TTarget, driver: TDriver }) => Promise<TResult>
+  disposeInputChannel: () => void
+}): Promise<DesktopMatchLifecycleResult<TResult, TTelemetry>> {
+  let target: TTarget | undefined
+  let driver: TDriver | undefined
+  let result!: TResult
+  let telemetry!: TTelemetry
+  let isolationReceipt: IsolationGuardVerificationReceipt | undefined
+  let matchErr: unknown
+  let hasMatchErr = false
+
+  try {
+    target = await params.acquireTarget()
+    driver = params.createDriver(target)
+    result = await params.runMatch({ target, driver })
+    telemetry = driver.getTelemetry()
+  }
+  catch (err) {
+    matchErr = err
+    hasMatchErr = true
+  }
+  finally {
+    try {
+      await driver?.close?.().catch(() => undefined)
+      if (target) {
+        if (hasMatchErr) {
+          isolationReceipt = await target.cleanup().catch(() => undefined)
+        }
+        else {
+          isolationReceipt = await target.cleanup()
+        }
+      }
+    }
+    finally {
+      params.disposeInputChannel()
+    }
+  }
+
+  if (hasMatchErr)
+    throw matchErr
+
+  return {
+    result,
+    telemetry,
+    isolationReceipt,
+  }
+}
+
 export async function acquireDesktopValidationTarget(params: {
   suite: DesktopGameSuiteConfig
   inputChannel: Win32BackgroundInputChannel

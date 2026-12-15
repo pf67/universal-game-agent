@@ -62,6 +62,72 @@ import {
 
 export const DEFAULT_TIMELINE_ID = 'tl-primary'
 export const DEFAULT_MAX_ATTRIBUTION_LAG_STEPS = 4
+export const DEFAULT_EPISTEMIC_BLANK_CAPTURE_CIRCUIT_THRESHOLD = 3
+
+export const BLANK_CAPTURE_EVIDENCE_MARKERS: ReadonlySet<string> = new Set([
+  'win32:capture_solid_white_blank',
+  'capture_solid_white_blank',
+  'capture:solid_white_blank',
+  'capture:blank_frame',
+  'capture_blank_frame',
+])
+
+export function isBlankCaptureEvidenceRef(ref: string): boolean {
+  const norm = ref.trim().toLowerCase()
+  if (!norm)
+    return false
+  if (BLANK_CAPTURE_EVIDENCE_MARKERS.has(norm))
+    return true
+  return norm.endsWith(':capture_solid_white_blank') || norm.endsWith(':capture_blank_frame')
+}
+
+export function isBlankCaptureSurfaceHash(surfaceHash: string | undefined): boolean {
+  if (typeof surfaceHash !== 'string')
+    return false
+  return surfaceHash.trim().toLowerCase() === 'win32-000000'
+}
+
+/**
+ * Generic (`I2 = 0`) blank/solid-white capture frame detector.
+ * Identifies broken capture outputs via explicit driver diagnostic markers
+ * (`win32:capture_solid_white_blank` / `frameMetrics.isBlankFrame`), legacy blank
+ * surface hash (`win32-000000`), or pure-white zero-gradient empty frames, while
+ * strictly excluding dark loading frames (`isDarkFrame === true`).
+ */
+export function isBlankCaptureObservation(
+  observation: Pick<
+    AtomicSurfaceObservation,
+    'surfaceHash' | 'frameMetrics' | 'evidenceRefs' | 'visibleTextBlocks' | 'elements'
+  > | undefined,
+): boolean {
+  if (!observation)
+    return false
+  const fm = observation.frameMetrics
+  if (fm?.isBlankFrame === true)
+    return true
+  if (
+    Array.isArray(observation.evidenceRefs)
+    && observation.evidenceRefs.some(ref => typeof ref === 'string' && isBlankCaptureEvidenceRef(ref))
+  ) {
+    return true
+  }
+  if (fm?.isDarkFrame !== true && isBlankCaptureSurfaceHash(observation.surfaceHash))
+    return true
+  if (
+    fm
+    && fm.isDarkFrame !== true
+    && typeof fm.meanLuminance === 'number'
+    && Number.isFinite(fm.meanLuminance)
+    && fm.meanLuminance >= 253
+    && typeof fm.perceptualHash === 'string'
+    && /^0+$/.test(fm.perceptualHash.trim())
+    && (observation.elements?.length ?? 0) === 0
+    && (observation.visibleTextBlocks?.length ?? 0) === 0
+  ) {
+    return true
+  }
+  return false
+}
 
 function deepFreezeWithVisited<T>(value: T, visited: WeakSet<object>): T {
   if (value === null || typeof value !== 'object')
@@ -229,6 +295,7 @@ export interface TrustedObservedEvidenceRecord {
   readonly allowedKeys?: readonly string[]
   readonly hasCanvas?: boolean
   readonly obstacleContextTag?: string
+  readonly isCaptureBlank?: boolean
 }
 
 export function createTrustedObservedEvidenceFromSurface(
@@ -249,6 +316,19 @@ export function createTrustedObservedEvidenceFromSurface(
   const rawSurfaceHash = observation.surfaceHash
   const rawTitle = observation.title
   const rawHasCanvas = observation.hasCanvas
+  const rawFrameMetrics = observation.frameMetrics
+  const snappedFrameMetrics = (rawFrameMetrics && typeof rawFrameMetrics === 'object')
+    ? {
+        isDarkFrame: rawFrameMetrics.isDarkFrame,
+        isBlankFrame: rawFrameMetrics.isBlankFrame,
+        meanLuminance: rawFrameMetrics.meanLuminance,
+        perceptualHash: rawFrameMetrics.perceptualHash,
+      }
+    : undefined
+  const rawObsEvidenceRefs = observation.evidenceRefs
+  const snappedObsEvidenceRefs = Array.isArray(rawObsEvidenceRefs)
+    ? rawObsEvidenceRefs.map(r => String(r))
+    : []
   const rawLayerV2 = observation.layerV2
   const rawNarrativeDelta = (rawLayerV2 && typeof rawLayerV2 === 'object')
     ? rawLayerV2.narrativeDelta
@@ -298,6 +378,21 @@ export function createTrustedObservedEvidenceFromSurface(
     }))
     .filter(el => Boolean(el.ref || el.name))
 
+  const isCaptureBlank = isBlankCaptureObservation({
+    surfaceHash: rawSurfaceHash,
+    frameMetrics: snappedFrameMetrics,
+    evidenceRefs: snappedObsEvidenceRefs,
+    visibleTextBlocks: snappedTextBlocks.map(text => ({ region: 'screen', text })),
+    elements: snappedElements.map(el => ({
+      ref: el.ref,
+      role: 'unknown',
+      tag: 'unknown',
+      name: el.name,
+      disabled: el.disabled,
+      bbox: { x: 0, y: 0, width: 0, height: 0 },
+    })),
+  })
+
   return deepFreeze({
     evidenceId: (rawMetaEvidenceId ?? `obs:${rawObservationId}`).trim(),
     timelineId: (rawMetaTimelineId ?? DEFAULT_TIMELINE_ID).trim(),
@@ -322,6 +417,7 @@ export function createTrustedObservedEvidenceFromSurface(
     ...(snappedAllowedKeys !== undefined ? { allowedKeys: snappedAllowedKeys } : {}),
     hasCanvas: rawHasCanvas,
     ...(rawMetaObstacleContextTag ? { obstacleContextTag: rawMetaObstacleContextTag } : {}),
+    ...(isCaptureBlank ? { isCaptureBlank: true } : {}),
   })
 }
 
@@ -390,6 +486,8 @@ export function computeObservationIntegrityDigest(record: TrustedObservedEvidenc
     hasCanvas: record.hasCanvas ?? null,
     hasObstacleContextTag: Object.hasOwn(record, 'obstacleContextTag') && record.obstacleContextTag !== undefined,
     obstacleContextTag: record.obstacleContextTag ?? null,
+    hasIsCaptureBlank: Object.hasOwn(record, 'isCaptureBlank') && record.isCaptureBlank !== undefined,
+    isCaptureBlank: record.isCaptureBlank ?? null,
   })
   const laneA = computeDeterministicDigestHex(losslessBasis)
   const laneB = computeDeterministicDigestHex(`obs-lossless-v2:${losslessBasis.length}:${losslessBasis}`)
@@ -453,6 +551,7 @@ function cloneAndFreezeSingleObservationRecord(
   const allowedKeys = rawAllowedKeys !== undefined ? [...rawAllowedKeys] : undefined
   const hasCanvas = rec.hasCanvas
   const obstacleContextTag = rec.obstacleContextTag
+  const isCaptureBlank = rec.isCaptureBlank
 
   return deepFreeze({
     evidenceId,
@@ -469,6 +568,7 @@ function cloneAndFreezeSingleObservationRecord(
     ...(allowedKeys !== undefined ? { allowedKeys } : {}),
     ...(hasCanvas !== undefined ? { hasCanvas } : {}),
     ...(obstacleContextTag !== undefined ? { obstacleContextTag } : {}),
+    ...(isCaptureBlank !== undefined ? { isCaptureBlank } : {}),
   })
 }
 
@@ -623,6 +723,9 @@ export interface EpistemicEscalationInput {
   isLockedResupplyOrRetreat?: boolean
   isTerminalRecoveryActive?: boolean
   isDarkFrame?: boolean
+  isCaptureBlank?: boolean
+  consecutiveBlankCaptureSteps?: number
+  blankCaptureCircuitThreshold?: number
   isLoadingTransition?: boolean
   hasTransientModelFormatError?: boolean
   hasTransientDriverError?: boolean
@@ -646,6 +749,7 @@ export type EpistemicEscalationRejectionReason
   = | 'invalid_step_clock'
     | 'invalid_epistemic_policy'
     | 'preempted_by_survival_or_resupply'
+    | 'capture_blank_circuit_open'
     | 'transient_loading_or_dark_frame'
     | 'transient_contract_or_format_failure'
     | 'steady_route_progress'
@@ -1032,6 +1136,9 @@ function captureSingleReadEscalationFields(
   const isLockedResupplyOrRetreat = full.isLockedResupplyOrRetreat
   const isTerminalRecoveryActive = full.isTerminalRecoveryActive
   const isDarkFrame = full.isDarkFrame
+  const isCaptureBlank = full.isCaptureBlank
+  const consecutiveBlankCaptureSteps = full.consecutiveBlankCaptureSteps
+  const blankCaptureCircuitThreshold = full.blankCaptureCircuitThreshold
   const isLoadingTransition = full.isLoadingTransition
   const hasTransientModelFormatError = full.hasTransientModelFormatError
   const hasTransientDriverError = full.hasTransientDriverError
@@ -1132,6 +1239,9 @@ function captureSingleReadEscalationFields(
       ...(isLockedResupplyOrRetreat !== undefined ? { isLockedResupplyOrRetreat } : {}),
       ...(isTerminalRecoveryActive !== undefined ? { isTerminalRecoveryActive } : {}),
       ...(isDarkFrame !== undefined ? { isDarkFrame } : {}),
+      ...(isCaptureBlank !== undefined ? { isCaptureBlank } : {}),
+      ...(consecutiveBlankCaptureSteps !== undefined ? { consecutiveBlankCaptureSteps } : {}),
+      ...(blankCaptureCircuitThreshold !== undefined ? { blankCaptureCircuitThreshold } : {}),
       ...(isLoadingTransition !== undefined ? { isLoadingTransition } : {}),
       ...(hasTransientModelFormatError !== undefined ? { hasTransientModelFormatError } : {}),
       ...(hasTransientDriverError !== undefined ? { hasTransientDriverError } : {}),
@@ -1178,6 +1288,39 @@ function isHypothesisBlockingEscalationAtStep(
     return false
   }
   return !isHypothesisExpiredAtStep(hypothesis, currentStep)
+}
+
+function isTrustedObservedEvidenceBlank(rec: TrustedObservedEvidenceRecord): boolean {
+  return rec.isCaptureBlank === true || isBlankCaptureSurfaceHash(rec.surfaceHash)
+}
+
+function countTrailingConsecutiveBlankObservationSteps(
+  observedById: Readonly<Record<string, TrustedObservedEvidenceRecord>> | undefined,
+  timelineId: string,
+  timelineEpoch: number,
+): number {
+  if (!observedById)
+    return 0
+  const stepBlankStatus = new Map<number, boolean>()
+  for (const rec of Object.values(observedById)) {
+    if (!rec || rec.timelineId !== timelineId || rec.timelineEpoch !== timelineEpoch)
+      continue
+    if (!isValidStepInteger(rec.stepIndex))
+      continue
+    const blank = isTrustedObservedEvidenceBlank(rec)
+    const prev = stepBlankStatus.get(rec.stepIndex)
+    // If any observation at the same step recovered (non-blank), treat that step as non-blank.
+    stepBlankStatus.set(rec.stepIndex, prev === undefined ? blank : (prev && blank))
+  }
+  const orderedSteps = [...stepBlankStatus.keys()].sort((a, b) => a - b)
+  let trailingBlankSteps = 0
+  for (let i = orderedSteps.length - 1; i >= 0; i--) {
+    if (stepBlankStatus.get(orderedSteps[i]!) === true)
+      trailingBlankSteps += 1
+    else
+      break
+  }
+  return trailingBlankSteps
 }
 
 export function detectAndAuthorizeEpistemicEscalation(
@@ -1250,6 +1393,52 @@ export function detectAndAuthorizeEpistemicEscalation(
       reservedCostMicros,
       semanticFingerprint,
       rejectionReason: 'preempted_by_survival_or_resupply',
+    }
+  }
+
+  const rawBlankCircuitThreshold = input.blankCaptureCircuitThreshold
+    ?? validPolicy.blankCaptureCircuitThreshold
+    ?? DEFAULT_EPISTEMIC_BLANK_CAPTURE_CIRCUIT_THRESHOLD
+  if (
+    !Number.isSafeInteger(rawBlankCircuitThreshold)
+    || rawBlankCircuitThreshold < 0
+    || rawBlankCircuitThreshold > 64
+  ) {
+    return {
+      authorized: false,
+      level: 'E0_local_micro',
+      voiScore: 0,
+      estimatedQueryCost: cQuery,
+      reservedCostMicros,
+      semanticFingerprint,
+      rejectionReason: 'capture_blank_circuit_open',
+    }
+  }
+  if (rawBlankCircuitThreshold > 0) {
+    const inferredBlankSteps = countTrailingConsecutiveBlankObservationSteps(
+      singleReadObservations,
+      timelineId,
+      input.timelineEpoch,
+    )
+    const reportedBlankSteps = (
+      typeof input.consecutiveBlankCaptureSteps === 'number'
+      && Number.isSafeInteger(input.consecutiveBlankCaptureSteps)
+      && input.consecutiveBlankCaptureSteps >= 0
+    )
+      ? input.consecutiveBlankCaptureSteps
+      : 0
+    const currentStepBlankMin = input.isCaptureBlank === true ? 1 : 0
+    const effectiveConsecutiveBlankSteps = Math.max(reportedBlankSteps, inferredBlankSteps, currentStepBlankMin)
+    if (effectiveConsecutiveBlankSteps >= rawBlankCircuitThreshold) {
+      return {
+        authorized: false,
+        level: 'E0_local_micro',
+        voiScore: 0,
+        estimatedQueryCost: cQuery,
+        reservedCostMicros,
+        semanticFingerprint,
+        rejectionReason: 'capture_blank_circuit_open',
+      }
     }
   }
 
@@ -3981,6 +4170,9 @@ export interface EpistemicHypothesisSandbox {
   getCampaignRequestsUsed: () => number
   getCampaignCostMicros: () => number
   getCampaignCostUsed: () => number
+  getConsecutiveBlankCaptureSteps: () => number
+  getBlankCaptureCircuitThreshold: () => number
+  isBlankCaptureCircuitOpen: (thresholdOverride?: number) => boolean
   getPriorEscalations: () => readonly RecordedImpasseEscalation[]
   getHypothesisFingerprintMap: () => Readonly<Record<string, string>>
   activateHypothesisForTesting: (
@@ -4485,6 +4677,7 @@ function createInternalEpistemicSandbox(options: {
   clockMs?: () => number
   defaultInFlightWatchdogSteps?: number
   defaultInFlightWatchdogMs?: number
+  blankCaptureCircuitThreshold?: number
 } = {}): InternalSandboxControlHooks {
   if (
     options.initialTimelineEpoch !== undefined
@@ -4522,13 +4715,22 @@ function createInternalEpistemicSandbox(options: {
   ) {
     throw new Error('Invalid defaultInFlightWatchdogMs: must be a safe integer in [100, 600000].')
   }
+  if (
+    options.blankCaptureCircuitThreshold !== undefined
+    && (!Number.isSafeInteger(options.blankCaptureCircuitThreshold) || options.blankCaptureCircuitThreshold < 0 || options.blankCaptureCircuitThreshold > 64)
+  ) {
+    throw new Error('Invalid blankCaptureCircuitThreshold: must be a safe integer in [0, 64].')
+  }
 
+  const defaultBlankCaptureCircuitThreshold = options.blankCaptureCircuitThreshold ?? DEFAULT_EPISTEMIC_BLANK_CAPTURE_CIRCUIT_THRESHOLD
   const nowWallMs = options.clockMs ?? Date.now
   let currentTimelineId = (options.initialTimelineId ?? DEFAULT_TIMELINE_ID).trim() || DEFAULT_TIMELINE_ID
   let currentTimelineEpoch = options.initialTimelineEpoch ?? 1
   let worldlineStep = options.initialStep ?? 0
   let monotonicCampaignStep = worldlineStep
   let ledgerSequenceCounter = 0
+  let consecutiveBlankCaptureSteps = 0
+  let lastBlankCaptureStep: number | undefined
   let hypothesisSeq = 0
   let proofSeq = 0
   let ticketSeq = 0
@@ -4542,6 +4744,22 @@ function createInternalEpistemicSandbox(options: {
 
   const recordBlockedReentrancyAttempt = (): void => {
     blockedReentrancyAttemptsCount += 1
+  }
+
+  const updateBlankCaptureStreakUnlocked = (
+    obs: AtomicSurfaceObservation,
+    stepIndex: number,
+  ): void => {
+    if (isBlankCaptureObservation(obs)) {
+      if (lastBlankCaptureStep === undefined || stepIndex > lastBlankCaptureStep) {
+        consecutiveBlankCaptureSteps += 1
+        lastBlankCaptureStep = stepIndex
+      }
+    }
+    else {
+      consecutiveBlankCaptureSteps = 0
+      lastBlankCaptureStep = undefined
+    }
   }
 
   const withSupervisorMutationLock = <T>(operationName: string, fn: () => T): T => {
@@ -5090,6 +5308,7 @@ function createInternalEpistemicSandbox(options: {
 
       trustedObservationLedger.set(obsId, frozenSnap)
       observationDigestById.set(obsId, incomingDigest)
+      updateBlankCaptureStreakUnlocked(plainSurfaceObs, rawStepIndex)
       if (recordedWhilePendingUnattributed)
         ambiguousOpenDispatchObservationIds.add(obsId)
       if (cleanOriginReceiptId !== undefined) {
@@ -5608,6 +5827,7 @@ function createInternalEpistemicSandbox(options: {
       if (!existingObs) {
         trustedObservationLedger.set(obsId, frozenAfterObs)
         observationDigestById.set(obsId, incomingObsDigest)
+        updateBlankCaptureStreakUnlocked(plainAfterSurfaceObs, rawAfterStepIndex)
         registerTrustedNativeSourceUnlocked(obsId, 'native_observation')
         for (const ref of cleanRefs) {
           evidenceRefOwnerObservationId.set(ref, obsId)
@@ -7725,6 +7945,8 @@ function createInternalEpistemicSandbox(options: {
       milestoneDigestById.clear()
       trustedVisualCaptureLedger.clear()
       visualCaptureDigestByObsId.clear()
+      consecutiveBlankCaptureSteps = 0
+      lastBlankCaptureStep = undefined
 
       for (const proofEntry of verifiedProofs.values()) {
         if (
@@ -8901,6 +9123,12 @@ function createInternalEpistemicSandbox(options: {
     getCampaignRequestsUsed: () => monotonicCampaignRequestsUsed,
     getCampaignCostMicros: () => monotonicCampaignCostMicros,
     getCampaignCostUsed: () => fromCostMicrosToUnits(monotonicCampaignCostMicros),
+    getConsecutiveBlankCaptureSteps: () => consecutiveBlankCaptureSteps,
+    getBlankCaptureCircuitThreshold: () => defaultBlankCaptureCircuitThreshold,
+    isBlankCaptureCircuitOpen: (thresholdOverride?: number) => {
+      const threshold = thresholdOverride ?? defaultBlankCaptureCircuitThreshold
+      return Number.isSafeInteger(threshold) && threshold > 0 && consecutiveBlankCaptureSteps >= threshold
+    },
     getPriorEscalations: () => [...priorEscalations],
     getHypothesisFingerprintMap: () => {
       const out: Record<string, string> = {}
@@ -8952,6 +9180,7 @@ export function createEpistemicHypothesisSandbox(options: {
   clockMs?: () => number
   defaultInFlightWatchdogSteps?: number
   defaultInFlightWatchdogMs?: number
+  blankCaptureCircuitThreshold?: number
 } = {}): EpistemicHypothesisSandbox {
   return createInternalEpistemicSandbox(options).sandbox
 }
@@ -9492,6 +9721,7 @@ export function createEpistemicSupervisorWithAuditor(options: {
   clockMs?: () => number
   defaultInFlightWatchdogSteps?: number
   defaultInFlightWatchdogMs?: number
+  blankCaptureCircuitThreshold?: number
 } = {}): {
   readonly supervisor: EpistemicSupervisor
   readonly quarantineAuditor: ExternalEvidenceQuarantineAuditor
@@ -9509,6 +9739,7 @@ export function createEpistemicSupervisorWithAuditor(options: {
     clockMs: options.clockMs,
     defaultInFlightWatchdogSteps: options.defaultInFlightWatchdogSteps,
     defaultInFlightWatchdogMs: options.defaultInFlightWatchdogMs,
+    blankCaptureCircuitThreshold: options.blankCaptureCircuitThreshold,
   })
   const { quarantine, auditor } = createExternalEvidenceQuarantineWithAuditor(internal.sandbox)
 
@@ -9617,6 +9848,14 @@ export function createEpistemicSupervisorWithAuditor(options: {
           }
         : undefined,
     )
+    const sandboxBlankCaptureSteps = internal.sandbox.getConsecutiveBlankCaptureSteps()
+    const effectiveBlankCircuitThreshold = inputRest.blankCaptureCircuitThreshold
+      ?? frozenPolicy.blankCaptureCircuitThreshold
+      ?? internal.sandbox.getBlankCaptureCircuitThreshold()
+    const effectiveBlankCaptureSteps = inputRest.consecutiveBlankCaptureSteps !== undefined
+      ? Math.max(inputRest.consecutiveBlankCaptureSteps, sandboxBlankCaptureSteps)
+      : sandboxBlankCaptureSteps
+
     const rawDecision = detectAndAuthorizeEpistemicEscalation({
       ...inputRest,
       policy: frozenPolicy,
@@ -9626,6 +9865,8 @@ export function createEpistemicSupervisorWithAuditor(options: {
       authoritativeRecoveryEvents: internal.sandbox.listTrustedRecoveryEvents(),
       timelineId: activeTl,
       timelineEpoch: activeEpoch,
+      consecutiveBlankCaptureSteps: effectiveBlankCaptureSteps,
+      blankCaptureCircuitThreshold: effectiveBlankCircuitThreshold,
       campaignRequestsUsed: preview.campaignRequestsUsed,
       campaignCostMicrosUsed: preview.campaignCostMicrosUsed,
       inFlightSemanticFingerprints: preview.inFlightFingerprints,
@@ -9889,6 +10130,7 @@ export function createEpistemicSupervisor(options: {
   clockMs?: () => number
   defaultInFlightWatchdogSteps?: number
   defaultInFlightWatchdogMs?: number
+  blankCaptureCircuitThreshold?: number
 } = {}): EpistemicSupervisor {
   return createEpistemicSupervisorWithAuditor(options).supervisor
 }

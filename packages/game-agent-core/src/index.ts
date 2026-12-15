@@ -160,6 +160,7 @@ export type {
   TrustedObservedEvidenceRecord,
 } from './epistemic/epistemic-supervisor'
 export {
+  BLANK_CAPTURE_EVIDENCE_MARKERS,
   buildGroundedEpistemicQuery,
   canonicalizeJsonValue as canonicalizeEpistemicJsonValue,
   computeCanonicalImpasseFingerprint,
@@ -179,6 +180,7 @@ export {
   createHostLeakGuard,
   createTrustedObservedEvidenceFromSurface,
   deepFreeze,
+  DEFAULT_EPISTEMIC_BLANK_CAPTURE_CIRCUIT_THRESHOLD,
   DEFAULT_MAX_ATTRIBUTION_LAG_STEPS,
   DEFAULT_TIMELINE_ID,
   deriveKnowledgeProvenance,
@@ -194,6 +196,9 @@ export {
   inspectRegisteredAffordancesEgressPrivacy,
   inspectStringEgressPrivacy,
   isAffordanceGroundedInAuthorizedObservations,
+  isBlankCaptureEvidenceRef,
+  isBlankCaptureObservation,
+  isBlankCaptureSurfaceHash,
   isSensitiveCredentialKeyName,
   sanitizeExternalTextForQuarantine,
 } from './epistemic/epistemic-supervisor'

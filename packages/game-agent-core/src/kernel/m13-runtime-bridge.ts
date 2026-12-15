@@ -61,6 +61,7 @@ import {
 } from '../epistemic/epistemic-contracts'
 import {
   createTrustedObservedEvidenceFromSurface,
+  isBlankCaptureObservation,
 } from '../epistemic/epistemic-supervisor'
 import {
   adjudicateServiceAnchorInteraction,
@@ -1295,6 +1296,9 @@ export function mapRunPolicyToEpistemicSandboxPolicy(params: {
     ...(rp.maxCampaignCost !== undefined ? { maxCampaignCost: rp.maxCampaignCost } : {}),
     escalationCooldownSteps: Math.max(1, Math.min(256, Math.trunc(rp.escalationCooldownSteps ?? 8))),
     permitTtlSteps: Math.max(1, Math.min(64, Math.trunc(rp.permitTtlSteps ?? 4))),
+    ...(rp.blankCaptureCircuitThreshold !== undefined
+      ? { blankCaptureCircuitThreshold: Math.max(0, Math.min(64, Math.trunc(rp.blankCaptureCircuitThreshold))) }
+      : {}),
     allowVisualEvidence: rp.allowVisualEvidence,
     persistVerifiedKnowledge: rp.persistVerifiedKnowledge,
   })
@@ -1708,6 +1712,7 @@ export interface BuildEpistemicAdvisoryParams {
   recentlyTriggeredReflection?: boolean
   isPreemptedBySurvivalOrLogisticsOrTerminal: boolean
   isDarkFrame?: boolean
+  isCaptureBlankCircuitOpen?: boolean
   scratchpad?: readonly string[]
   lastExternalResearchStep?: number
   isObstacleCooldownActive?: (obstacleKey: string, stepIndex: number, cooldownSteps: number) => boolean
@@ -1728,7 +1733,7 @@ export function buildEpistemicAdvisoryPromptBlock(
     return undefined
   if (!params.epistemicSupervisor)
     return undefined
-  if (params.isPreemptedBySurvivalOrLogisticsOrTerminal || params.isDarkFrame)
+  if (params.isPreemptedBySurvivalOrLogisticsOrTerminal || params.isDarkFrame || params.isCaptureBlankCircuitOpen)
     return undefined
 
   const sandboxPolicy = mapRunPolicyToEpistemicSandboxPolicy({
@@ -1737,6 +1742,8 @@ export function buildEpistemicAdvisoryPromptBlock(
     hasMentorAdapter: params.hasMentorAdapter,
   })
   if (sandboxPolicy.mode !== 'on_impasse')
+    return undefined
+  if (params.epistemicSupervisor.sandbox.isBlankCaptureCircuitOpen(sandboxPolicy.blankCaptureCircuitThreshold))
     return undefined
 
   const canConsult = params.hasMentorAdapter && sandboxPolicy.capabilities.includes('epistemic.consult')
@@ -1884,6 +1891,7 @@ export interface CoreEpistemicToolBridgeContext {
   }
   getLatestObservation: () => AtomicSurfaceObservation | undefined
   getObservedEvidenceMap: () => Readonly<Record<string, TrustedObservedEvidenceRecord>>
+  getConsecutiveBlankCaptureSteps?: () => number
   getLocalProbeGoalInstanceId?: (attemptId?: string) => string | undefined
   isObstacleCooldownActive?: (obstacleKey: string, stepIndex: number, cooldownSteps: number) => boolean
   recordObstacleEscalation?: (obstacleKey: string, stepIndex: number) => void
@@ -2105,6 +2113,11 @@ export function createCoreEpistemicToolAdapter(
             hasMentorAdapter: !isSearch && Boolean(bridge.mentorAdapter),
             requiresVisualConsultation: !isSearch && scopedSandboxPolicy.allowVisualEvidence,
             isDarkFrame: Boolean(obs.frameMetrics?.isDarkFrame),
+            isCaptureBlank: isBlankCaptureObservation(obs),
+            consecutiveBlankCaptureSteps: Math.max(
+              bridge.supervisor.sandbox.getConsecutiveBlankCaptureSteps(),
+              bridge.getConsecutiveBlankCaptureSteps?.() ?? 0,
+            ),
             activeLogisticsMode: logStatus.activeLogisticsMode,
             isEmergencySurvival: logStatus.isEmergencySurvival,
             isLockedResupplyOrRetreat: logStatus.isLockedResupplyOrRetreat,
@@ -2119,13 +2132,15 @@ export function createCoreEpistemicToolAdapter(
         const qRes = authResult.queryResult
         if (!dec.authorized || !qRes?.ok || !qRes.permit || !qRes.request) {
           const reason = dec.rejectionReason ?? qRes?.failureReason ?? 'missing_permit'
-          const mappedReason = reason === 'epistemic_budget_exhausted'
-            ? 'budget_exhausted'
-            : (reason === 'escalation_cooldown_active'
-                ? 'cooldown_active'
-                : (reason === 'epistemic_policy_off' || reason === 'no_epistemic_capability_available'
-                    ? 'policy_disabled'
-                    : 'missing_permit'))
+          const mappedReason = reason === 'capture_blank_circuit_open'
+            ? 'capture_blank_circuit_open'
+            : (reason === 'epistemic_budget_exhausted'
+                ? 'budget_exhausted'
+                : (reason === 'escalation_cooldown_active'
+                    ? 'cooldown_active'
+                    : (reason === 'epistemic_policy_off' || reason === 'no_epistemic_capability_available'
+                        ? 'policy_disabled'
+                        : 'missing_permit')))
           return buildSkippedDispatch(prepared, mappedReason)
         }
 

@@ -228,7 +228,10 @@ import {
   recordStepAndMaybeScheduleReflection,
 } from '../diagnostics/reflection/reflection-supervisor'
 import { buildSemanticObservationSketch } from '../diagnostics/reflection/temporal-evidence'
-import { createTrustedObservedEvidenceFromSurface } from '../epistemic/epistemic-supervisor'
+import {
+  createTrustedObservedEvidenceFromSurface,
+  isBlankCaptureObservation,
+} from '../epistemic/epistemic-supervisor'
 import {
   deriveStructuralPriorActionFromStep,
   queryCrossEpisodePriorsForPrompt,
@@ -596,7 +599,12 @@ export interface AtomicSessionRuntimeContext {
   illegalActionLoops: number
   stateDesyncs: number
   closedReceipts: number
-  finalOutcome: 'win' | 'loss' | 'draw' | 'completed' | 'completed_provisional' | 'max_steps'
+  finalOutcome: 'win' | 'loss' | 'draw' | 'completed' | 'completed_provisional' | 'max_steps' | 'capture_blank_unsupported'
+  abortReason?: string
+  maxConsecutiveBlankFrames: number
+  consecutiveBlankCaptureSteps: number
+  lastBlankCaptureStep?: number
+  totalRealUiChanges: number
   completionSource?: CompletionSource
   criticCalls: number
   proactiveCriticCalls: number
@@ -924,6 +932,7 @@ const ALLOWED_OPAQUE_SKIPPED_REASONS = new Set([
   'budget_exhausted',
   'policy_disabled',
   'missing_permit',
+  'capture_blank_circuit_open',
   'ungrounded_query',
   'provider_unavailable',
   'timeout',
@@ -2565,6 +2574,17 @@ export async function perceiveStage(
     entityTable: ctx.entityTable,
     memoryLedger: ctx.memoryLedger,
   })
+
+  if (isBlankCaptureObservation(observation)) {
+    if (ctx.lastBlankCaptureStep === undefined || cStepPerceive > ctx.lastBlankCaptureStep) {
+      ctx.consecutiveBlankCaptureSteps += 1
+      ctx.lastBlankCaptureStep = cStepPerceive
+    }
+  }
+  else {
+    ctx.consecutiveBlankCaptureSteps = 0
+    ctx.lastBlankCaptureStep = undefined
+  }
 
   if (ctx.epistemicSupervisor) {
     const activeGoalIdForObs = getActiveSubgoal(ctx.objectiveTree)?.objectiveId ?? ctx.campaignState.activeGoalId
@@ -4390,6 +4410,9 @@ export async function decideStage(
           recentlyTriggeredReflection: recentlyReflected,
           isPreemptedBySurvivalOrLogisticsOrTerminal: isPreemptedForEp,
           isDarkFrame: Boolean(observation.frameMetrics?.isDarkFrame),
+          isCaptureBlankCircuitOpen: ctx.epistemicSupervisor.sandbox.isBlankCaptureCircuitOpen(
+            ctx.runPolicy.epistemic?.blankCaptureCircuitThreshold,
+          ),
           scratchpad,
           lastExternalResearchStep: ctx.lastExternalResearchStep,
           isObstacleCooldownActive: (obstacleKey, curStep, cooldownSteps) => {
@@ -6186,6 +6209,20 @@ export async function verifyReflectAndTraceStage(
   // `M13-1-R6 P0-04.2`: Never emit `uiChanged = true` on unknown or failure-suppressed terminals
   // (physical frame changes remain separately recorded on `physicalUiChanged`)!
   const uiChanged = (!suppressPositiveCredit && !isUnverifiedUnknownTerminal) ? rawStepUiChanged : false
+  const afterIsBlankCapture = isBlankCaptureObservation(afterObs)
+  if (uiChanged && !afterIsBlankCapture) {
+    ctx.totalRealUiChanges += 1
+  }
+  if (afterIsBlankCapture) {
+    if (ctx.lastBlankCaptureStep === undefined || cStep > ctx.lastBlankCaptureStep) {
+      ctx.consecutiveBlankCaptureSteps += 1
+      ctx.lastBlankCaptureStep = cStep
+    }
+  }
+  else {
+    ctx.consecutiveBlankCaptureSteps = 0
+    ctx.lastBlankCaptureStep = undefined
+  }
 
   // `M13-1-R3 P1-10A`: Settle buffered closed-loop skill outcomes AFTER formal terminal classification!
   for (const pendingSkill of ctx.pendingSkillOutcomes) {
@@ -8217,6 +8254,18 @@ export async function verifyReflectAndTraceStage(
       await ctx.onRawTurn(rawTurnRecord)
     else
       ctx.pendingRawTurn = rawTurnRecord
+  }
+
+  if (
+    ctx.maxConsecutiveBlankFrames > 0
+    && ctx.consecutiveBlankCaptureSteps >= ctx.maxConsecutiveBlankFrames
+    && ctx.totalRealUiChanges === 0
+  ) {
+    ctx.finalOutcome = 'capture_blank_unsupported'
+    ctx.abortReason = 'sustained_blank_capture_circuit_breaker'
+    if (!ctx.diagnosticTriggers.includes('capture_blank_circuit_breaker'))
+      ctx.diagnosticTriggers.push('capture_blank_circuit_breaker')
+    return { shouldTerminate: true }
   }
 
   if (ctx.campaignEnabled && campaignTerm) {

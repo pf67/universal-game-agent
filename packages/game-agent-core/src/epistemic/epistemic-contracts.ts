@@ -65,6 +65,7 @@ export interface EpistemicPolicy {
   permitTtlSteps: number
   inFlightWatchdogSteps?: number
   inFlightWatchdogMs?: number
+  blankCaptureCircuitThreshold?: number
   allowVisualEvidence: boolean
   persistVerifiedKnowledge: boolean
 }
@@ -90,6 +91,7 @@ export const EpistemicPolicySchema = v.object({
   permitTtlSteps: createSafeBoundedIntegerSchema(1, 64),
   inFlightWatchdogSteps: v.optional(createSafeBoundedIntegerSchema(1, 512)),
   inFlightWatchdogMs: v.optional(createSafeBoundedIntegerSchema(100, 600_000)),
+  blankCaptureCircuitThreshold: v.optional(createSafeBoundedIntegerSchema(0, 64)),
   allowVisualEvidence: v.boolean(),
   persistVerifiedKnowledge: v.boolean(),
 })
@@ -152,6 +154,7 @@ export function snapshotAndValidateEpistemicPolicy(
     const rawPermitTtl = rec.permitTtlSteps
     const rawWatchdogSteps = rec.inFlightWatchdogSteps
     const rawWatchdogMs = rec.inFlightWatchdogMs
+    const rawBlankThreshold = rec.blankCaptureCircuitThreshold
     const rawAllowVisual = rec.allowVisualEvidence
     const rawPersistVerified = rec.persistVerifiedKnowledge
 
@@ -166,6 +169,7 @@ export function snapshotAndValidateEpistemicPolicy(
       permitTtlSteps: rawPermitTtl,
       ...(rawWatchdogSteps !== undefined ? { inFlightWatchdogSteps: rawWatchdogSteps } : {}),
       ...(rawWatchdogMs !== undefined ? { inFlightWatchdogMs: rawWatchdogMs } : {}),
+      ...(rawBlankThreshold !== undefined ? { blankCaptureCircuitThreshold: rawBlankThreshold } : {}),
       allowVisualEvidence: rawAllowVisual,
       persistVerifiedKnowledge: rawPersistVerified,
     }
@@ -214,6 +218,7 @@ export function resolveEpistemicPolicy(overrides?: Partial<EpistemicPolicy>): Ep
   const rawPermitTtl = hasKey('permitTtlSteps') ? rec.permitTtlSteps : undefined
   const rawWatchdogSteps = hasKey('inFlightWatchdogSteps') ? rec.inFlightWatchdogSteps : undefined
   const rawWatchdogMs = hasKey('inFlightWatchdogMs') ? rec.inFlightWatchdogMs : undefined
+  const rawBlankThreshold = hasKey('blankCaptureCircuitThreshold') ? rec.blankCaptureCircuitThreshold : undefined
   const rawAllowVisual = hasKey('allowVisualEvidence') ? rec.allowVisualEvidence : undefined
   const rawPersistVerified = hasKey('persistVerifiedKnowledge') ? rec.persistVerifiedKnowledge : undefined
 
@@ -228,6 +233,7 @@ export function resolveEpistemicPolicy(overrides?: Partial<EpistemicPolicy>): Ep
     permitTtlSteps: rawPermitTtl !== undefined ? rawPermitTtl : DEFAULT_EPISTEMIC_POLICY.permitTtlSteps,
     ...(rawWatchdogSteps !== undefined ? { inFlightWatchdogSteps: rawWatchdogSteps } : {}),
     ...(rawWatchdogMs !== undefined ? { inFlightWatchdogMs: rawWatchdogMs } : {}),
+    ...(rawBlankThreshold !== undefined ? { blankCaptureCircuitThreshold: rawBlankThreshold } : {}),
     allowVisualEvidence: rawAllowVisual !== undefined ? rawAllowVisual : DEFAULT_EPISTEMIC_POLICY.allowVisualEvidence,
     persistVerifiedKnowledge: rawPersistVerified !== undefined ? rawPersistVerified : DEFAULT_EPISTEMIC_POLICY.persistVerifiedKnowledge,
   }
