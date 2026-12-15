@@ -98,6 +98,7 @@ class V47BundleConfig:
     dpo_exposure_target: int = 1600
     max_new_courtroom_sft: int = 140
     new_event_val_ratio: float = 0.15
+    stratify_seed_events: bool = False
     max_est_tokens: int = 8192
     filter_over_max_est_tokens: bool = True
     oversampling_ceilings: dict[str, int] = field(
@@ -140,13 +141,16 @@ class V47BundleConfig:
         return cls()
 
 
-def _holdout_pattern() -> re.Pattern[str]:
+def holdout_patterns() -> dict[str, re.Pattern[str]]:
     """The mandatory benchmark policy is independent of all caller-supplied caps."""
     ids = json.loads(_HOLDOUTS_PATH.read_text(encoding="utf-8"))
     if not isinstance(ids, list) or not ids or not all(isinstance(x, str) and re.fullmatch(r"[a-z0-9_]+", x) for x in ids):
         raise ValueError("Invalid zero-shot holdout policy")
-    alternatives = "|".join(x.replace("_", "[^a-z0-9]*") for x in ids)
-    return re.compile(rf"(?<![a-z0-9])(?:{alternatives})(?![a-z0-9])")
+    return {x: re.compile(r"(?<![a-z0-9])" + x.replace("_", "[^a-z0-9]*") + r"(?![a-z0-9])") for x in ids}
+
+
+def _holdout_pattern() -> re.Pattern[str]:
+    return re.compile("|".join(p.pattern for p in holdout_patterns().values()))
 
 
 def _is_held_out(row: dict[str, Any], source: Path, pattern: re.Pattern[str]) -> bool:
@@ -623,6 +627,7 @@ def assemble_v47_bundle(
     epistemic_seed_jsonl: Path | str | None = None,
     cfg: V47BundleConfig | None = None,
     pack_tar_path: Path | str | None = None,
+    image_sources: dict[str, Path] | None = None,
 ) -> dict[str, Any]:
     """Assemble, cap, balance, verify zero-leakage, and optionally tar-pack the `V4.7` 8k/1.6k training bundle."""
     c = cfg or V47BundleConfig.load_default()
@@ -849,6 +854,17 @@ def assemble_v47_bundle(
             rng_ev.shuffle(shuffled_ev)
             n_hold = max(1, int(round(len(shuffled_ev) * float(c.new_event_val_ratio))))
             if n_hold < len(shuffled_ev):
+                # Small seed packs can disappear entirely in a large mixed lottery.
+                # Allocate by input source, never by validation scores or target labels.
+                # Keep the same shuffle, total event budget and atomic collision barrier.
+                if c.stratify_seed_events:
+                    seeds = [ek for ek in shuffled_ev if any(
+                        info["source_tag"] == "v47_epistemic_seed" for _, _, info in event_to_items[ek]
+                    )]
+                    quota = min(n_hold, max(1, round(len(seeds) * c.new_event_val_ratio))) if seeds else 0
+                    seed_set = set(seeds)
+                    others = [ek for ek in shuffled_ev if ek not in seed_set]
+                    shuffled_ev = seeds[:quota] + others + seeds[quota:]
                 new_val_event_keys.update(shuffled_ev[:n_hold])
                 for ek in new_val_event_keys:
                     for r, imgs, _inf in event_to_items[ek]:
@@ -1610,6 +1626,9 @@ def assemble_v47_bundle(
     _write_jsonl(p_val_full, final_val_full)
     _write_jsonl(p_dpo, final_dpo_train)
     _write_jsonl(p_dpo_val, final_dpo_val)
+    # Optional in-memory bindings for an independent disk audit without copying images.
+    if image_sources is not None:
+        image_sources.update(img_plan)
     p_manifest.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     if pack_tar_path is not None:
