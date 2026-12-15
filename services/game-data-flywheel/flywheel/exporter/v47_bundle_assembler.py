@@ -36,6 +36,7 @@ import random
 import re
 import sys
 import time
+import unicodedata
 from collections import Counter, defaultdict
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -47,6 +48,7 @@ SERVICE_DIR = Path(__file__).resolve().parent.parent.parent
 if str(SERVICE_DIR) not in sys.path:
     sys.path.insert(0, str(SERVICE_DIR))
 
+from flywheel.epistemic_routes import audit_route_coverage, valid_two_hop_target  # noqa: E402
 from flywheel.exporter.atomic_sft_packer import (  # noqa: E402
     _link_or_copy,
     audit_atomic_sample_m2_6,
@@ -79,6 +81,7 @@ from flywheel.harvest_m13_v47_campaigns import (  # noqa: E402
 )
 
 DEFAULT_V47_CAPS_PATH = SERVICE_DIR / "config" / "v47_bundle_caps.json"
+_HOLDOUTS_PATH = SERVICE_DIR / "config" / "zero_shot_holdouts.json"
 _TOOL_CAP_UNION_EXTRACT_RE = re.compile(r'\{"mode":"tool_call","capability":"([^"]+)"')
 _VALID_PROVENANCES = ("autonomous", "teacher_forced", "synthetic")
 _DEFAULT_EXCLUDED_DUP_FILENAMES = ("v47_phase5_campaign_candidates.jsonl",)
@@ -94,7 +97,7 @@ class V47BundleConfig:
     sft_tier2_ratio: float = 0.40
     dpo_exposure_target: int = 1600
     max_new_courtroom_sft: int = 140
-    new_event_val_ratio: float = 0.0
+    new_event_val_ratio: float = 0.15
     max_est_tokens: int = 8192
     filter_over_max_est_tokens: bool = True
     oversampling_ceilings: dict[str, int] = field(
@@ -135,6 +138,28 @@ class V47BundleConfig:
             raw = json.loads(p.read_text(encoding="utf-8"))
             return cls.from_dict(raw)
         return cls()
+
+
+def _holdout_pattern() -> re.Pattern[str]:
+    """The mandatory benchmark policy is independent of all caller-supplied caps."""
+    ids = json.loads(_HOLDOUTS_PATH.read_text(encoding="utf-8"))
+    if not isinstance(ids, list) or not ids or not all(isinstance(x, str) and re.fullmatch(r"[a-z0-9_]+", x) for x in ids):
+        raise ValueError("Invalid zero-shot holdout policy")
+    alternatives = "|".join(x.replace("_", "[^a-z0-9]*") for x in ids)
+    return re.compile(rf"(?<![a-z0-9])(?:{alternatives})(?![a-z0-9])")
+
+
+def _is_held_out(row: dict[str, Any], source: Path, pattern: re.Pattern[str]) -> bool:
+    # Check every independent identifier before recovery or image rebasing. A benign
+    # primary ID must never mask a conflicting run, secondary metadata or frame.
+    fields = [str(source), *map(str, row.get("images") or ())]
+    for data in (row, row.get("sash_meta"), row.get("dpo_meta"), row.get("metadata"), row.get("meta")):
+        if isinstance(data, dict):
+            fields.extend(str(value) for key, value in data.items() if key.replace("_", "").lower() in {
+                "game", "gameid", "gamekey", "gameslug", "groupkey", "runid", "scenarioid",
+                "episodeid", "trajectoryid", "sessionid", "source", "sourcetag", "sampleid",
+            })
+    return any(pattern.search(unicodedata.normalize("NFKC", value).casefold()) for value in fields)
 
 
 def recover_game_id_from_metadata(row: dict[str, Any]) -> tuple[str, bool]:
@@ -601,6 +626,9 @@ def assemble_v47_bundle(
 ) -> dict[str, Any]:
     """Assemble, cap, balance, verify zero-leakage, and optionally tar-pack the `V4.7` 8k/1.6k training bundle."""
     c = cfg or V47BundleConfig.load_default()
+    if not 0 <= float(c.new_event_val_ratio) < 1:
+        raise ValueError("new_event_val_ratio must be in [0, 1)")
+    held_out = _holdout_pattern()
     out_p = Path(out_dir).resolve()
     out_p.mkdir(parents=True, exist_ok=True)
     base_p = Path(v46_base_dir).resolve()
@@ -649,6 +677,13 @@ def assemble_v47_bundle(
     sha_cache: dict[Path, str] = {}
     size_cache: dict[Path, tuple[int, int]] = {}
     drop_stats: Counter[str] = Counter()
+    denied_by_source: Counter[str] = Counter()
+
+    def _deny_training_candidate(row: dict[str, Any], path: Path, tag: str) -> bool:
+        if not _is_held_out(row, path, held_out):
+            return False
+        denied_by_source[tag] += 1
+        return True
 
     def _load_split_file(
         path: Path,
@@ -659,9 +694,12 @@ def assemble_v47_bundle(
         def_prov: str | None,
         allow_legacy_cat: bool,
         filter_tokens: bool,
+        training: bool = False,
     ) -> list[tuple[dict[str, Any], list[tuple[str, Path, str]], dict[str, Any]]]:
         out_list: list[tuple[dict[str, Any], list[tuple[str, Path, str]], dict[str, Any]]] = []
         for raw in _read_jsonl(path):
+            if training and _deny_training_candidate(raw, path, tag):
+                continue
             item = _prepare_and_validate_row(
                 raw,
                 roots=roots,
@@ -715,6 +753,7 @@ def assemble_v47_bundle(
         base_roots,
         is_dpo=False,
         tag="v46_base_train",
+        training=True,
         def_prov=None,
         allow_legacy_cat=True,
         filter_tokens=bool(c.filter_over_max_est_tokens),
@@ -724,6 +763,7 @@ def assemble_v47_bundle(
         base_roots,
         is_dpo=True,
         tag="v46_base_dpo",
+        training=True,
         def_prov=None,
         allow_legacy_cat=True,
         filter_tokens=bool(c.filter_over_max_est_tokens),
@@ -755,6 +795,9 @@ def assemble_v47_bundle(
         sft_ok = 0
         dpo_ok = 0
         for raw in raw_rows:
+            # All staging/seed/extra rows are training candidates before the lottery.
+            if _deny_training_candidate(raw, jp, tag):
+                continue
             is_dpo = "rejected_response" in raw
             item = _prepare_and_validate_row(
                 raw,
@@ -788,7 +831,7 @@ def assemble_v47_bundle(
             }
         )
 
-    # 4. Atomic event/group-level holdout split for new events (optional `new_event_val_ratio > 0`)
+    # 4. Atomic event/group-level holdout split for new events (zero explicitly disables it)
     # Guarantees ALL 6 streams + restraint + routing rows of the SAME event stay together in ONE split!
     new_val_event_keys: set[str] = set()
     if float(c.new_event_val_ratio) > 0.0:
@@ -1443,7 +1486,19 @@ def assemble_v47_bundle(
                     missing_materialized_images += 1
 
     gate_failures: list[str] = []
+    if denied_by_source:
+        gate_failures.append(f"zero_shot_training_denied={dict(denied_by_source)}")
+    route_coverage = {
+        "val_fast": audit_route_coverage(final_val_fast),
+        "val_full": audit_route_coverage(final_val_full),
+    }
+    for split, report in route_coverage.items():
+        if report["missing"]:
+            gate_failures.append(f"INSUFFICIENT_EVIDENCE:{split}:{','.join(report['missing'])}")
     for sp_name, sp_rows, _ in all_splits:
+        invalid_hops = sum(not valid_two_hop_target(row) for row in sp_rows)
+        if invalid_hops:
+            gate_failures.append(f"invalid_two_hop_target:{sp_name}={invalid_hops}")
         if len(sp_rows) == 0:
             gate_failures.append(f"empty_split:{sp_name}")
         if any(not str(r.get("sample_id") or "").strip() for r in sp_rows):
@@ -1521,6 +1576,8 @@ def assemble_v47_bundle(
             "dpo_train": dpo_5d,
         },
         "anti_leakage": anti_leakage_res,
+        "zero_shot_training_denied": dict(denied_by_source),
+        "route_coverage": route_coverage,
         "drop_stats": dict(drop_stats),
         "cap_drop_stats": {
             "sft": dict(sft_cap_drops),
@@ -1580,6 +1637,7 @@ def _cli_main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--sft-target", type=int, default=None)
     parser.add_argument("--dpo-target", type=int, default=None)
     parser.add_argument("--max-est-tokens", type=int, default=None)
+    parser.add_argument("--new-event-val-ratio", type=float, help="Fraction of new events held out (default 0.15, zero disables).")
     parser.add_argument("--no-materialize-images", action="store_true")
     parser.add_argument("--pack-tar", default=None, help="Optional output .tar path (e.g. atomic_v4_7_bundle.tar).")
     args = parser.parse_args(list(argv) if argv is not None else None)
@@ -1591,6 +1649,8 @@ def _cli_main(argv: Sequence[str] | None = None) -> int:
         cfg.dpo_exposure_target = int(args.dpo_target)
     if args.max_est_tokens is not None:
         cfg.max_est_tokens = int(args.max_est_tokens)
+    if args.new_event_val_ratio is not None:
+        cfg.new_event_val_ratio = args.new_event_val_ratio
     if args.no_materialize_images:
         cfg.materialize_images = False
 
@@ -1607,6 +1667,7 @@ def _cli_main(argv: Sequence[str] | None = None) -> int:
         json.dumps(
             {
                 "gate_passed": manifest["gate_passed"],
+                "route_coverage": manifest["route_coverage"],
                 "counts": manifest["counts"],
                 "train_sft_5d": manifest["five_dimensional_distributions"]["train_sft"],
                 "dpo_train_5d": manifest["five_dimensional_distributions"]["dpo_train"],

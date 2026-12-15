@@ -6,6 +6,7 @@
   "sft_tier2_ratio": 0.40,
   "dpo_exposure_target": 1600,
   "max_new_courtroom_sft": 140,
+  "new_event_val_ratio": 0.15,
   "oversampling_ceilings": {
     "real_epistemic_or_recovery": 4,
     "real_rpg_logistics": 3,

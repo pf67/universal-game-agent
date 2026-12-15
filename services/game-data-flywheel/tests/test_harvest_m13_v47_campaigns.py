@@ -567,7 +567,7 @@ class TestHarvestM13V47Campaigns(unittest.TestCase):
             self.assertEqual(len(manifest["datasets"]), 2)
             self.assertEqual(manifest["datasets"][0]["source_class"], "live_v46_harvested")
             self.assertEqual(manifest["datasets"][1]["source_class"], "synthetic_epistemic_activation_seed")
-            self.assertEqual(manifest["datasets"][1]["total_rows"], 76)
+            self.assertEqual(manifest["datasets"][1]["total_rows"], 116)
             self.assertNotEqual(manifest["datasets"][0]["path"], manifest["datasets"][1]["path"])
 
             # Verify paired delta metrics for GAME_OMEGA & partial flag for GAME_PARTIAL
@@ -612,7 +612,8 @@ class TestHarvestM13V47Campaigns(unittest.TestCase):
             self.assertTrue(audit["all_gates_passed"], audit)
             self.assertEqual(audit["source_class"], "synthetic_epistemic_activation_seed")
             self.assertEqual(audit["scenario_count"], 8)
-            self.assertEqual(audit["total_emitted"], 76)
+            self.assertEqual(audit["total_emitted"], 116)
+            self.assertEqual(audit["invalid_two_hop_targets"], 0)
             self.assertEqual(audit["detached_canary_leaks"], 0)
             self.assertEqual(audit["whitelist_conflict_count"], 0)
             self.assertEqual(audit["fourth_bullet_count"], 0)
@@ -631,6 +632,7 @@ class TestHarvestM13V47Campaigns(unittest.TestCase):
                     "epistemic_unassisted_reproduction_sft.v1": 8,
                     "logistics_homeostatic_dpo.v1": 8,
                     "epistemic_restraint_sft.v1": 8,
+                    "epistemic_indicator_sft.v1": 40,
                     "epistemic_tool_routing_dpo.v1": 20,
                 },
             )
@@ -644,7 +646,7 @@ class TestHarvestM13V47Campaigns(unittest.TestCase):
                 for ln in Path(audit["seed_jsonl"]).read_text(encoding="utf-8").splitlines()
                 if ln.strip()
             ]
-            self.assertEqual(len(rows), 76)
+            self.assertEqual(len(rows), 116)
             stream_a_caps: list[str] = []
             m13_core_schemas = {
                 "epistemic_assisted_sft.v1",

@@ -286,7 +286,7 @@ class TestV47BundleAssemblerAndContractFixes(unittest.TestCase):
             (base_dir / "atomic_v4_6_dpo.jsonl").write_text("\n".join(json.dumps(x) for x in base_dpo) + "\n", encoding="utf-8")
             (base_dir / "atomic_v4_6_dpo_val.jsonl").write_text("\n".join(json.dumps(x) for x in base_dpo_val) + "\n", encoding="utf-8")
 
-            # Generate real 76-row I2=0 epistemic seed pack inside st7_dir
+            # Include the full synthetic routing pack in the event split.
             build_v47_epistemic_activation_seed_pack(st7_dir)
 
             # Create Step-B extra harvest JSONL (real-screenshot autonomous breakthrough)
@@ -546,11 +546,14 @@ class TestV47BundleAssemblerAndContractFixes(unittest.TestCase):
             ext_jsonl = ext_dir / "sft.jsonl"
             ext_jsonl.write_text(json.dumps(ext_row) + "\n", encoding="utf-8")
 
+            seed = build_v47_epistemic_activation_seed_pack(root / "seed")
             mf = assemble_v47_bundle(
                 out_dir=out_dir,
                 v46_base_dir=base_dir,
+                epistemic_seed_jsonl=seed["seed_jsonl"],
                 extra_harvest_jsonls=[ext_jsonl],
-                cfg=V47BundleConfig(sft_exposure_target=10, dpo_exposure_target=10, materialize_images=True),
+                # Leave room for the absolute-path row after scarce routing samples.
+                cfg=V47BundleConfig(sft_exposure_target=100, dpo_exposure_target=10, materialize_images=True),
                 pack_tar_path=tar_staging,
             )
             self.assertTrue(mf["gate_passed"], mf["gate_failures"])
